@@ -4,6 +4,8 @@ import { currentLanguage, localHref, t } from "./i18n.js";
 import "./rumors.css"; // own chunk: loads only with this view (the main CSS is at its size budget)
 import { formatDate } from "./format.ts";
 import { concertPath } from "./shared/paths.ts";
+import { showError } from "./toast.js";
+import { follow, isFollowing, unfollow } from "./rumor-follow.js";
 
 export const KINDS = ["tour", "album", "concert", "collab", "festival"];
 export const RELIABILITIES = ["official_hint", "media", "rumor"];
@@ -35,6 +37,24 @@ export function splitRumors(rumors) {
 export const filterRumors = (rumors, { kind = "", reliability = "" } = {}) =>
   rumors.filter((r) => (!kind || r.kind === kind) && (!reliability || r.reliability === reliability));
 
+/** Follow toggle (BOLO-191): local only, one click to undo. */
+function followButton(r, title) {
+  const b = node("button", { type: "button", class: "chip rumor-follow" });
+  const paint = () => {
+    const on = isFollowing(r.id);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = t(on ? "rumorUnfollow" : "rumorFollow");
+    b.setAttribute("aria-label", t(on ? "rumorUnfollowLabel" : "rumorFollowLabel", { title }));
+  };
+  b.addEventListener("click", () => {
+    if (isFollowing(r.id)) unfollow(r.id);
+    else if (!follow(r)) showError();
+    paint();
+  });
+  paint();
+  return b;
+}
+
 function card(r, bandNames) {
   const name = bandNames.get(r.band);
   const band = name ? link(`/bands/${encodeURIComponent(r.band)}`, name) : node("span", { textContent: r.band });
@@ -49,6 +69,7 @@ function card(r, bandNames) {
     node("p", { class: "rumor-dates" }, `${t("rumorFirstSeen", { date: date(r.first_seen) })} · ${t("rumorChecked", { date: date(r.checked_on) })}`),
     node("p", { class: "visually-hidden", textContent: t("rumorNotConfirmed") }),
     sources);
+  if (r.status === "rumor") li.append(followButton(r, text(r.title)));
   if (r.status === "confirmed" && r.confirmed_concert) {
     const a = link(concertPath(r.confirmed_concert), t("rumorSeeConcert"));
     a.className = "rumor-concert";
