@@ -554,5 +554,13 @@
   "rumorEmptyLink": "See tickets going on sale",
   "rumorBandHeading": "Rumoured",
   "rumorBandNote": "Unconfirmed: these are not concerts in the agenda.",
+  "rumorFollow": "Follow",
+  "rumorUnfollow": "Unfollow",
+  "rumorFollowLabel": "Follow this rumor: {{title}}",
+  "rumorUnfollowLabel": "Unfollow this rumor: {{title}}",
+  "rumorFollowConfirmed": "It's confirmed: {{name}}",
+  "rumorFollowConfirmedMany_one": "{{count}} rumor you followed was confirmed",
+  "rumorFollowConfirmedMany_other": "{{count}} rumors you followed were confirmed",
+  "rumorFollowSeeAll": "See rumors",
   "rumorAllLink": "All rumours"
 }

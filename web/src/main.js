@@ -82,4 +82,5 @@ startRouter((route) => show(route, true));
 hydrateIslands(listing); // BOLO-176: hearts on the server HTML, before (or without) the data
 show(parseRoute(location.pathname), false);
 whenActivated(suggestLanguage);
+whenActivated(() => import("./rumor-follow.js").then((m) => m.announceConfirmed()).catch(() => {}));
 registerServiceWorker();

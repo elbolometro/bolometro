@@ -554,5 +554,13 @@
   "rumorEmptyLink": "Mira las entradas que salen a la venta",
   "rumorBandHeading": "Se rumorea",
   "rumorBandNote": "Sin confirmar: no son conciertos de la agenda.",
+  "rumorFollow": "Seguir",
+  "rumorUnfollow": "Dejar de seguir",
+  "rumorFollowLabel": "Seguir este rumor: {{title}}",
+  "rumorUnfollowLabel": "Dejar de seguir este rumor: {{title}}",
+  "rumorFollowConfirmed": "Se confirmó lo de {{name}}",
+  "rumorFollowConfirmedMany_one": "Se confirmó {{count}} rumor que seguías",
+  "rumorFollowConfirmedMany_other": "Se confirmaron {{count}} rumores que seguías",
+  "rumorFollowSeeAll": "Ver rumores",
   "rumorAllLink": "Todos los rumores"
 }

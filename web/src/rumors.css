@@ -11,3 +11,6 @@
   .rumor-dates, .rumor-meta { color: var(--text-muted); }
   .rumor-concert, .rumor-all { display: inline-flex; align-items: center; min-height: var(--target); }
 }
+@layer components {
+  .rumor-follow { min-height: var(--target); margin-block: var(--space-xs); }
+}
