@@ -7,10 +7,10 @@ test("filtros por tipo y fiabilidad, historico plegado, sin scroll lateral a 375
   await page.goto("/rumores");
   await expect(page.locator(".rumor-list").first().locator(".rumor")).toHaveCount(2);
   await expect(page.locator("#rumors-history")).not.toHaveAttribute("open", "");
-  await page.getByRole("button", { name: "Disco" }).click();
+  await page.getByRole("button", { name: "Disco", exact: true }).click();
   await expect(page.locator("#rumors-count")).toHaveText("1 rumor activo");
-  await expect(page.getByRole("button", { name: "Disco" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Lo publica un medio" }).click();
+  await expect(page.getByRole("button", { name: "Disco", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Lo publica un medio", exact: true }).click();
   await expect(page.locator("#rumors-none")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
