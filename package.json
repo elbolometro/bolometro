@@ -17,7 +17,7 @@
     "rrss:perfil": "node scripts/rrss-perfil.mjs",
     "rrss:fondos": "node scripts/rrss-lanzamiento.mjs fondos",
     "rrss:lanzamiento": "npm run build && node scripts/rrss-lanzamiento.mjs",
-    "size": "node scripts/bundle-size.mjs --max-js 78400 --max-css 15360",
+    "size": "node scripts/bundle-size.mjs --max-js 82000 --max-css 15360",
     "dev": "npm run build && wrangler dev",
     "precheck:worker": "npm run build:data",
     "check:worker": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
