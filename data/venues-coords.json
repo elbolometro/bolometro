@@ -20,6 +20,12 @@
       "source": "https://es.wikipedia.org/wiki/Burgos"
     },
     {
+      "city": "El Puerto de Santa María",
+      "lat": 36.5947,
+      "lon": -6.2236,
+      "source": "https://es.wikipedia.org/wiki/El_Puerto_de_Santa_Mar%C3%ADa"
+    },
+    {
       "city": "Granada",
       "lat": 37.1773,
       "lon": -3.5986,
