@@ -506,6 +506,7 @@
   "saleTipCard": "Paga siempre con tarjeta: te permite reclamar si algo falla.",
   "saleTipStrangers": "Nunca compres a desconocidos ni por mensajes privados.",
   "saleTipNominal": "Si las entradas son nominativas, comprueba que el nombre sea el tuyo o puedas cambiarlo.",
+  "extrasAriaLabel": "Más grupos y estilos",
   "navAriaLabel": "Bolómetro",
   "navHome": "Agenda",
   "navTickets": "Entradas",
