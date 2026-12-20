@@ -93,6 +93,9 @@ export function applyStaticTranslations(root = document) {
   for (const node of root.querySelectorAll("[data-i18n]")) {
     node.textContent = t(node.dataset.i18n);
   }
+  for (const node of root.querySelectorAll("[data-i18n-aria-label]")) {
+    node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel));
+  }
   document.title = t("pageTitle");
   document.querySelector('meta[name="description"]')?.setAttribute("content", t("metaDescription"));
 }

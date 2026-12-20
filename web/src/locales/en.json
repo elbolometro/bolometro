@@ -506,6 +506,7 @@
   "saleTipCard": "Always pay by card: it lets you claim if something goes wrong.",
   "saleTipStrangers": "Never buy from strangers or through private messages.",
   "saleTipNominal": "If tickets are named, check that the name is yours or that it can be changed.",
+  "extrasAriaLabel": "More bands and styles",
   "navAriaLabel": "Bolómetro",
   "navHome": "Agenda",
   "navTickets": "Tickets",

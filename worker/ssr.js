@@ -109,8 +109,9 @@ export function bandListing({ band, styles, concerts, lang, today }) {
 export function injectSsr(page, { listing, extras = "", lang, heading, marker = true }) {
   let out = page
     .replace(/<div id="listing"[^>]*><\/div>/, () => `<div id="listing"${marker ? " data-ssr" : ""} aria-busy="false" tabindex="-1">${listing}</div>`)
-    .replace('<nav id="extras"></nav>', () => `<nav id="extras">${extras}</nav>`);
+    .replace(/(<nav id="extras"[^>]*>)<\/nav>/, (_, open) => `${open}${extras}</nav>`);
   if (lang === "en") {
+    out = out.replace(/(<nav id="extras" aria-label=")[^"]*"/, (_, a) => a + html`${text(lang, "extrasAriaLabel")}` + '"');
     out = out.replace(/(<[^>]*\sdata-i18n="(skipToContent|stripTag|heading)"[^>]*>)[^<]*/g, (_, tag, key) => tag + html`${text(lang, key)}`);
   }
   if (heading !== undefined) {

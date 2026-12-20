@@ -481,6 +481,9 @@ main { container-type: inline-size; }
 @layer base {
 /* Anton only has weight 400: no synthetic bold */
 h1, .date-day { font-synthesis-weight: none; }
+/* Balanced headings and prose without orphans (BOLO-157) */
+h1, h2, h3 { text-wrap: balance; }
+.prose, .notes { text-wrap: pretty; }
 /* Height and safe-area utilities */
 .fill-dvh { min-height: var(--vh-full); }
 .fill-svh { min-height: var(--vh-small); }
