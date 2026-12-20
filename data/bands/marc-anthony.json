@@ -1,0 +1,55 @@
+{
+  "slug": "marc-anthony",
+  "name": "Marc Anthony",
+  "styles": {
+    "primary": "latin",
+    "secondary": []
+  },
+  "updated_on": "2026-12-20",
+  "sources": [
+    "https://marcanthonycadiz.com/",
+    "https://www.lavozdigital.es/provincia/el-puerto/marc-anthony-dara-concierto-puerto-santa-maria-20261217130003-ntv.html"
+  ],
+  "concerts": [
+    {
+      "date": "2027-07-03",
+      "time": "22:00",
+      "doors": "20:00",
+      "city": "El Puerto de Santa María",
+      "venue": "Recinto Ferial Las Banderas",
+      "ticket_url": null,
+      "ticket_note": "not_on_sale_yet",
+      "source": "https://www.lavozdigital.es/provincia/el-puerto/marc-anthony-dara-concierto-puerto-santa-maria-20261217130003-ntv.html",
+      "confirmed_by": [
+        "https://marcanthonycadiz.com/"
+      ],
+      "checked_on": "2026-12-20",
+      "sale": {
+        "on_sale_at": null,
+        "limit_per_person": null,
+        "price_may_vary": null,
+        "presales": [
+          {
+            "name": "Preventa exclusiva para preregistrados",
+            "kind": "promoter",
+            "starts_at": "2026-12-21T10:00",
+            "ends_at": "2026-12-21T12:00",
+            "code_required": null,
+            "limit_per_person": null,
+            "url": "https://marcanthonycadiz.com/"
+          }
+        ],
+        "channels": [
+          {
+            "kind": "promoter",
+            "name": "marcanthonycadiz.com",
+            "url": "https://marcanthonycadiz.com/",
+            "note": "Preregistro gratuito; no reserva entrada"
+          }
+        ],
+        "source": "https://marcanthonycadiz.com/",
+        "checked_on": "2026-12-20"
+      }
+    }
+  ]
+}
