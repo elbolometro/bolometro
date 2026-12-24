@@ -1,0 +1,47 @@
+{
+  "slug": "supersubmarina",
+  "name": "Supersubmarina",
+  "styles": {
+    "primary": "indie",
+    "secondary": []
+  },
+  "updated_on": "2026-12-24",
+  "sources": [
+    "https://www.movistararena.es/programacion/evento/supersubmarina-el-despertar-de-los-bichos",
+    "https://www.baila.fm/es/blog/supersubmarina-en-el-movistar-arena-de-madrid-2027-fecha-invitados-y-cuando-salen-las-entradas"
+  ],
+  "concerts": [
+    {
+      "date": "2027-03-02",
+      "time": "20:30",
+      "doors": "19:00",
+      "city": "Madrid",
+      "venue": "Movistar Arena",
+      "status": "sold_out",
+      "ticket_url": "https://www.baila.fm/es/evento/supersubmarina-el-despertar-de-los-bichos-02-mar-madrid-entradas-2027",
+      "source": "https://www.movistararena.es/programacion/evento/supersubmarina-el-despertar-de-los-bichos",
+      "confirmed_by": [
+        "https://www.baila.fm/es/blog/supersubmarina-en-el-movistar-arena-de-madrid-2027-fecha-invitados-y-cuando-salen-las-entradas"
+      ],
+      "checked_on": "2026-12-24",
+      "notes": "«El despertar de los bichos»: parte de la formación original con artistas invitados",
+      "sale": {
+        "on_sale_at": "2026-12-16T10:00",
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Baila.fm",
+            "url": "https://www.baila.fm/es/evento/supersubmarina-el-despertar-de-los-bichos-02-mar-madrid-entradas-2027"
+          },
+          {
+            "kind": "venue_web",
+            "name": "Movistar Arena",
+            "url": "https://www.movistararena.es/programacion/evento/supersubmarina-el-despertar-de-los-bichos"
+          }
+        ],
+        "source": "https://www.baila.fm/es/blog/supersubmarina-en-el-movistar-arena-de-madrid-2027-fecha-invitados-y-cuando-salen-las-entradas",
+        "checked_on": "2026-12-24"
+      }
+    }
+  ]
+}

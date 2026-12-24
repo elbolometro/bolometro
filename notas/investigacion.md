@@ -143,3 +143,11 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Talco Madrid y Zaragoza: hfmncrew «hora por confirmar». Songkick/La Ganzúa dan 21:00 y puertas 19:00 (no oficial, no se usa). Madrid muestra «Precio Taquilla: 30 €» (ya registrado como `door_min`).
 - Itaca Viña Rock: sin `time` (horarios no publicados; día de actuación sin confirmar) ni `price` (solo abono de 3 días, «desde 34,99 €» en la web; La Ganzúa decía 30 € en una oferta de 30 horas; no es precio por concierto). Duda: el `ticket_url` es un abono, no una entrada por concierto.
 - Dudas de verificación: el enlace Enterticket de Viña Rock lo leyó el resumen del extractor de vina-rock.com; conviene abrirlo en navegador. Las fichas hfmncrew pintan el precio en cliente (README): sin cambios.
+
+## BOLO-185: Supersubmarina (comprobado 2026-12-24)
+- Ficha oficial del recinto (movistararena.es): 2/03/2027, apertura 19:00, inicio 20:30, «Entradas agotadas».
+- Baila.fm (blog y ficha del evento): venta el 16/12/2026 a las 10:00; la ficha dice que la venta está pausada y no hay entradas.
+- Precio: no se publica en `data/`. La ficha del recinto muestra «Desde 00,00 €» (marcador) y el «Desde 55,00 €» solo aparece en un recuadro del blog.
+- Estilo: `indie` (ya existe en el catálogo). Sin web ni redes: no verificadas.
+- `notes` («parte de la formación original con artistas invitados»): texto de la ficha del recinto, que dice que la noche «reunirá a parte de la formación original de Supersubmarina y a numerosos artistas».
+- Homónimos: no se hizo búsqueda de homónimos y no apareció ninguno que descartar; las fuentes usadas identifican al grupo de Baeza.
