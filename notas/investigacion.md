@@ -150,4 +150,6 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Precio: no se publica en `data/`. La ficha del recinto muestra «Desde 00,00 €» (marcador) y el «Desde 55,00 €» solo aparece en un recuadro del blog.
 - Estilo: `indie` (ya existe en el catálogo). Sin web ni redes: no verificadas.
 - `notes` («parte de la formación original con artistas invitados»): texto de la ficha del recinto, que dice que la noche «reunirá a parte de la formación original de Supersubmarina y a numerosos artistas».
-- Homónimos: no se hizo búsqueda de homónimos y no apareció ninguno que descartar; las fuentes usadas identifican al grupo de Baeza.
+- Homónimos descartados: ninguno. Criterio aplicado: grupo de Baeza (Jaén), indie; la ficha oficial del recinto habla de «la banda de Baeza» y del «indie español». No se hizo búsqueda web de homónimos y en las fuentes leídas no aparece ningún otro Supersubmarina.
+- Contraste (vuelta 1, 2026-12-24): la ficha del recinto mantiene «Apertura 19:00h», «Inicio 20:30h» y «Entradas agotadas / Sold Out», fuente de `doors`, `time` y `status`.
+- Discrepancia: la ficha del evento en Baila.fm dice «Apertura de puertas 18:00». Se mantiene 19:00, el dato del recinto.
