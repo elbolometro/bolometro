@@ -22,6 +22,7 @@
 //        /conciertos/:slug: concert page with title/canonical/og:* and JSON-LD MusicEvent (unknown: 404 + noindex); future ones go in the sitemap (lastmod = checked_on).
 //        /en and /en/...: English version of every front route (own canonical, hreflang es/en/x-default, metas in English, BOLO-72); / and /en carry a <noscript> with the upcoming concerts. No redirects by Accept-Language.
 //        /favorites: the same index.html with its own title, noindex and a shell without user data (the list lives in the browser); not in the sitemap.
+//        POST/DELETE /api/push/subscribe (Web Push subscription with favorite bands, 204/400/403/405/413/415/503) and GET /api/push/vapid-key (BOLO-180, docs/push.md).
 // Every response (assets, 304, errors) goes through applySecurityHeaders: CSP (report-only unless env.CSP_MODE = "enforce") and
 //        security headers (worker/security-headers.js, BOLO-98). POST /api/csp-report receives the violation reports (204/400/403/405/413).
 // Every 200 carries a strong ETag (SHA-256 of the body) and answers 304 to If-None-Match;
@@ -44,6 +45,7 @@ import { bandListing, homeExtras, homeListing, injectSsr, messageListing, styleE
 import { buildMusicEvent, jsonLdScript } from "./jsonld.js";
 import { deliverFeedback, validateFeedback, verifyTurnstile } from "./feedback.js";
 import { applySecurityHeaders } from "./security-headers.js";
+import { isPushConfigured, MAX_PUSH_BODY, subscriptionKey, validateSubscription, validateUnsubscription } from "./push.js";
 import { MAX_REPORT_BYTES, normalizeReport } from "./csp-report.js";
 import { SITE_ORIGIN } from "../web/src/site.js";
 import { OPEN_END } from "../web/src/date-range.js";
@@ -155,6 +157,43 @@ async function postCspReport(request) {
   }
   for (const report of normalizeReport(payload)) console.log(JSON.stringify({ type: "csp-violation", ...report }));
   return new Response(null, { status: 204, headers: noStore });
+}
+
+// POST/DELETE /api/push/subscribe (BOLO-180): never cached, no cookies, and the endpoint is never logged
+async function pushSubscription(request, env) {
+  const noStore = { "cache-control": "no-store" };
+  const { method } = request;
+  if (method !== "POST" && method !== "DELETE") return json({ error: "Method not allowed" }, 405, { allow: "POST, DELETE", ...noStore });
+  if (request.headers.get("sec-fetch-site") === "cross-site") return json({ error: "Forbidden" }, 403, noStore);
+  if (!isPushConfigured(env)) return json({ error: "Push unavailable" }, 503, noStore);
+  if (Number(request.headers.get("content-length")) > MAX_PUSH_BODY) return json({ error: "Body too large" }, 413, noStore);
+  if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return json({ error: "Content-Type must be application/json" }, 415, noStore);
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > MAX_PUSH_BODY) return json({ error: "Body too large" }, 413, noStore);
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return json({ error: "Invalid JSON" }, 400, noStore);
+  }
+  const { subscription, endpoint, error } = method === "POST" ? validateSubscription(body) : validateUnsubscription(body);
+  if (error) return json({ error }, 400, noStore);
+  const key = await subscriptionKey(subscription?.endpoint ?? endpoint);
+  try {
+    if (subscription) await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(subscription));
+    else await env.PUSH_SUBSCRIPTIONS.delete(key);
+  } catch {
+    return json({ error: "Push unavailable" }, 503, noStore);
+  }
+  return new Response(null, { status: 204, headers: noStore });
+}
+
+// GET /api/push/vapid-key: the public half of the VAPID pair, needed by the browser to subscribe
+function getVapidKey(request, env) {
+  const noStore = { "cache-control": "no-store" };
+  if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Method not allowed" }, 405, { allow: "GET, HEAD", ...noStore });
+  const res = isPushConfigured(env) ? json({ key: env.VAPID_PUBLIC_KEY }, 200, noStore) : json({ error: "Push unavailable" }, 503, noStore);
+  return request.method === "HEAD" ? new Response(null, res) : res;
 }
 
 // GET /api/metrics: public aggregated counters, short cache
@@ -632,6 +671,8 @@ async function route(request, env, { now = new Date(), repository = defaultRepos
   if (pathname === "/api/feedback") return postFeedback(request, env, fetchFn);
   if (pathname === "/api/events") return postEvent(request, repository, metrics);
   if (pathname === "/api/csp-report") return postCspReport(request);
+  if (pathname === "/api/push/subscribe") return pushSubscription(request, env);
+  if (pathname === "/api/push/vapid-key") return getVapidKey(request, env);
   if (pathname === "/api/vitals") return request.method === "POST" ? postVital(request, metrics, todayInMadrid(now)) : request.method === "GET" || request.method === "HEAD" ? getVitals(request, metrics) : json({ error: "Method not allowed" }, 405, { allow: "GET, HEAD, POST" });
   if (pathname === "/api/metrics") return getMetrics(request, repository, metrics, todayInMadrid(now));
 
