@@ -562,5 +562,8 @@
   "rumorFollowConfirmedMany_one": "{{count}} rumor you followed was confirmed",
   "rumorFollowConfirmedMany_other": "{{count}} rumors you followed were confirmed",
   "rumorFollowSeeAll": "See rumors",
-  "rumorAllLink": "All rumours"
+  "rumorAllLink": "All rumours",
+  "confirmTitle": "Confirm action",
+  "confirmAccept": "Confirm",
+  "confirmCancel": "Cancel"
 }
