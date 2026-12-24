@@ -233,7 +233,7 @@ paths:
                   properties:
                     p256dh: { type: string, pattern: "^B[A-Za-z0-9_-]{86}=?$" }
                     auth: { type: string, pattern: "^[A-Za-z0-9_-]{22}(==)?$" }
-                bands: { type: array, maxItems: 100, items: { type: string, maxLength: 64 }, description: "Band slugs, may be empty" }
+                bands: { type: array, maxItems: 100, items: { type: string, maxLength: 64 }, description: "Band slugs (lowercase, no surrounding spaces), may be empty" }
       responses:
         "204": { description: Saved }
         "400": { description: Invalid body }

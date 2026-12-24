@@ -79,6 +79,8 @@ describe("POST /api/push/subscribe", () => {
     ["an empty band", subscription({ bands: ["band-a", ""] })],
     ["a band with a comma", subscription({ bands: ["band-a,band-b"] })],
     ["an invalid slug", subscription({ bands: ["../etc"] })],
+    ["an uppercase slug", subscription({ bands: ["Band-a"] })],
+    ["a slug with surrounding spaces", subscription({ bands: [" band-a "] })],
     ["101 bands", subscription({ bands: Array.from({ length: 101 }, (_, i) => `band-${i}`) })],
     ["an http endpoint", subscription({ endpoint: "http://push.example.com/x" })],
   ])("rejects %s with 400 and stores nothing", async (_, body) => {

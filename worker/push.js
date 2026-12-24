@@ -30,10 +30,11 @@ function normalizeEndpoint(raw) {
 
 export const isPushEndpoint = (raw) => normalizeEndpoint(raw) !== null;
 
-// Slugs only (format, not existence), same rules and limit as ?bandIds=
+// Slugs only (format, not existence), same limit as ?bandIds= but stricter: no case or space normalization
+const isExactSlug = (slug) => typeof slug === "string" && slug !== "" && !slug.includes(",") && slug === slug.trim().toLowerCase();
+
 function parseBands(bands) {
-  if (!Array.isArray(bands)) return null;
-  if (!bands.every((slug) => typeof slug === "string" && slug.trim() !== "" && !slug.includes(","))) return null;
+  if (!Array.isArray(bands) || !bands.every(isExactSlug)) return null;
   return parseIds(bands.join(",")).ids ?? null;
 }
 
