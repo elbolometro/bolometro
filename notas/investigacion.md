@@ -143,3 +143,11 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Talco Madrid y Zaragoza: hfmncrew «hora por confirmar». Songkick/La Ganzúa dan 21:00 y puertas 19:00 (no oficial, no se usa). Madrid muestra «Precio Taquilla: 30 €» (ya registrado como `door_min`).
 - Itaca Viña Rock: sin `time` (horarios no publicados; día de actuación sin confirmar) ni `price` (solo abono de 3 días, «desde 34,99 €» en la web; La Ganzúa decía 30 € en una oferta de 30 horas; no es precio por concierto). Duda: el `ticket_url` es un abono, no una entrada por concierto.
 - Dudas de verificación: el enlace Enterticket de Viña Rock lo leyó el resumen del extractor de vina-rock.com; conviene abrirlo en navegador. Las fichas hfmncrew pintan el precio en cliente (README): sin cambios.
+
+# BOLO-214: sugerencia de grupo «Ritual Nepal» (evaluada 2026-12-24)
+
+- Aportado: nombre «Ritual Nepal» y `https://trotavia.com/2026/12/07/viajes/escapadas/mallorca-1687/`. Sin texto, slug ni campo. En `data/` no hay ficha de ese grupo.
+- **Identificación pendiente**: con lo aportado no se puede identificar al grupo. La ruta de la URL (`/viajes/escapadas/mallorca-...`) apunta a un artículo de viajes; el nombre, por sí solo, tampoco confirma que sea un grupo musical.
+- No se ha abierto la URL ni buscado en la web (el ticket no lo pide): la valoración de la URL sale solo de su ruta.
+- Falta: la web oficial o el perfil oficial del grupo (o la ficha de un concierto en la sala o ticketera). Para darlo de alta, además, `docs/plantilla-alta-grupo.md` (slug, estilos, 2 fuentes por concierto, homónimos).
+- Sin cambios en el catálogo.
