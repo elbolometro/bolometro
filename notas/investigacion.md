@@ -153,3 +153,4 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Homónimos descartados: ninguno. Criterio aplicado: grupo de Baeza (Jaén), indie; la ficha oficial del recinto habla de «la banda de Baeza» y del «indie español». No se hizo búsqueda web de homónimos y en las fuentes leídas no aparece ningún otro Supersubmarina.
 - Contraste (vuelta 1, 2026-12-24): la ficha del recinto mantiene «Apertura 19:00h», «Inicio 20:30h» y «Entradas agotadas / Sold Out», fuente de `doors`, `time` y `status`.
 - Discrepancia: la ficha del evento en Baila.fm dice «Apertura de puertas 18:00». Se mantiene 19:00, el dato del recinto.
+- Evidencia (vuelta 2, 2026-12-24, ambas HTTP 200). Ficha del recinto (`source` del concierto): «Martes 2 de marzo de 2027 a las 20:30h», «Apertura 19:00h», «Entradas agotadas», «Sold Out». Ficha de Baila.fm (`ticket_url`): «No hay entradas disponibles», «Se ha pausado la venta y no hay entradas disponibles en este momento».
