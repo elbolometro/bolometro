@@ -81,10 +81,10 @@ export async function loadAndRender(container, fetcher = fetchConcerts, { focus 
     const anchored = anchor ? all[uniqueAnchors(all).indexOf(anchor)] : undefined;
     if (anchored && !matchesFilters(anchored, state.filters)) {
       state.filters = { ...NO_FILTERS };
-      history.replaceState(null, "", `${location.pathname}${location.hash}`);
+      history.replaceState(history.state, "", `${location.pathname}${location.hash}`);
     }
     // The filters live in the URL (replaceState: the history is not filled with every change)
-    const onFilters = (filters) => history.replaceState(null, "", `${location.pathname}${writeFilters(filters)}${location.hash}`);
+    const onFilters = (filters) => history.replaceState(history.state, "", `${location.pathname}${writeFilters(filters)}${location.hash}`);
     const paint = () => {
       renderList(container, withOptions(), state, { onFilters, styles, linkBands, onStyleChange, header, emptyKey, onVisible, featured });
       // BOLO-179: saved copy (no network): say so
@@ -292,7 +292,10 @@ export async function renderRoute({ listing, extras }, route, api = defaultApi, 
       if (superseded()) return;
       const label = (lng) => t("concertName", { lng, band: data.band.name, city: data.city, date: data.date });
       headNames.set(listing, { route, es: label("es"), en: label("en") });
-      redraws.set(listing, () => renderConcertCard(listing, toViewModel({ concerts: [data] }, currentLanguage()).concerts[0]));
+      redraws.set(listing, () => {
+        renderConcertCard(listing, toViewModel({ concerts: [data] }, currentLanguage()).concerts[0]);
+        import("./back-link.js").then((m) => listing.prepend(m.backLink(link)));
+      });
       extrasRedraws.set(extras, () => extras.replaceChildren(el("p", {}, link(`/bands/${encodeURIComponent(data.band.slug)}`, t("concertBandLink", { band: data.band.name })))));
       extrasRedraws.get(extras)();
     } catch (error) {

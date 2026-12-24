@@ -17,8 +17,6 @@ import { salesThisWeek } from "./ticket-strip.js";
 import { updateFavoriteButtons } from "./favorite-button.js";
 import { hydrateIslands } from "./islands.js";
 import { fetchConcerts } from "./api.js";
-import { suggestLanguage } from "./language-suggestion.js";
-import { registerServiceWorker } from "./sw-register.js";
 
 const listing = document.getElementById("listing");
 const extras = document.getElementById("extras");
@@ -80,7 +78,9 @@ const show = (route, focus) => {
 };
 startRouter((route) => show(route, true));
 hydrateIslands(listing); // BOLO-176: hearts on the server HTML, before (or without) the data
-show(parseRoute(location.pathname), false);
-whenActivated(suggestLanguage);
+const saved = history.state; // after F5 the entry still has its position
+const first = show(parseRoute(location.pathname), false);
+if (typeof saved?.scrollY === "number") first?.then(() => import("./back-link.js")).then((m) => m?.restorePosition(saved));
+whenActivated(() => import("./language-suggestion.js").then((m) => m.suggestLanguage())); // lazy: only the first visit needs it
 whenActivated(() => import("./rumor-follow.js").then((m) => m.announceConfirmed()).catch(() => {}));
-registerServiceWorker();
+import("./sw-register.js").then((m) => m.registerServiceWorker()); // lazy: not needed to paint
