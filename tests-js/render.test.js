@@ -145,7 +145,7 @@ describe("renderList", () => {
     const empty = container.querySelector("#no-concerts.empty");
     expect(empty.hidden).toBe(false);
     expect(empty.textContent).toBe("No hay conciertos anunciados.");
-    expect(container.querySelectorAll("li")).toHaveLength(0);
+    expect(container.querySelectorAll("li.concert")).toHaveLength(0);
   });
 
   it("footer with Sources and safe links, and the last update", () => {
@@ -153,7 +153,8 @@ describe("renderList", () => {
       sources: [{ url: "https://a.org/x", text: "a.org/x" }, { url: "https://b.org", text: "b.org" }],
     }));
     const footer = container.querySelector("footer.sources");
-    expect(footer.textContent).toContain("Fuentes: a.org/x, b.org");
+    expect(footer.querySelector("p").textContent).toBe("Fuentes:");
+    expect([...footer.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["a.org/x", "b.org"]); // one block per source (BOLO-256)
     const links = footer.querySelectorAll("a");
     expect([...links].map((a) => a.getAttribute("href"))).toEqual(["https://a.org/x", "https://b.org"]);
     for (const a of links) {
