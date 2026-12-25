@@ -185,3 +185,10 @@ def test_pr_step_can_push_when_the_bot_branch_already_exists(name, tmp_path):
         (work / "data" / "x.json").write_text(day)
         sh("bash", "-e", "-c", pr_step_script(name), cwd=work)
         assert sh("git", "show", f"bot/{name}:data/x.json", cwd=remote) == day
+
+
+def test_claude_review_accepts_only_the_bot_of_our_own_workflows():
+    c = (WORKFLOW.parent / "revision-claude.yml").read_text(encoding="utf-8")
+    assert re.findall(r"^\s+allowed_bots:\s*(.+)$", c, re.M) == ["github-actions"]
+    assert "pull_request_target:" not in c
+    assert c.count("head.repo.full_name == github.repository") >= 3  # never on forks
