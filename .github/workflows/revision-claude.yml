@@ -1,4 +1,4 @@
-# Automatic PR review with Claude (claude-code-action).
+# PR review with Claude, or a Codex review verified for the exact commit.
 # Uses the Claude Pro subscription through the CLAUDE_CODE_OAUTH_TOKEN secret (from
 # `claude setup-token`): it consumes plan usage, not an API key. If the secret is missing, the job
 # is skipped without failing.
@@ -6,7 +6,9 @@
 # What it does: Claude reads the diff, leaves inline comments and returns a structured verdict.
 # - APROBADO           -> the bot approves the PR (Actions must be allowed to approve PRs in the repo).
 # - CAMBIOS NECESARIOS -> requests changes and the "revision-claude" check fails.
-# Required on main. Skip early HTTP 429 errors only (ARQ-190).
+# The gate retains the required name «revision-claude» for both routes.
+# Internal branches ending in -factoria-codex must carry a factory review. They never use Claude.
+# The ordinary route skips early HTTP 429 errors only (ARQ-190).
 #
 # Security: `pull_request` event (never `pull_request_target`). It does not run on fork or Dependabot
 # PRs (they would not have the secret). Claude is read-only: it never runs PR code.
@@ -23,14 +25,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  revisar:
-    name: revision-claude
+  claude:
+    name: Revisión con Claude
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: >-
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+      github.actor != 'dependabot[bot]' &&
+      !endsWith(github.event.pull_request.head.ref, '-factoria-codex')
     permissions:
       contents: read
       pull-requests: write
@@ -131,3 +134,77 @@ jobs:
             echo "::error::Claude pide cambios en el PR #$PR"
             exit 1
           fi
+
+  codex:
+    name: Verificar revisión con Codex
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      endsWith(github.event.pull_request.head.ref, '-factoria-codex')
+    permissions:
+      statuses: read
+    steps:
+      - name: Comprobar evidencia de la factoría
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA_HEAD: ${{ github.event.pull_request.head.sha }}
+          SHA_BASE: ${{ github.event.pull_request.base.sha }}
+          RAMA_BASE: ${{ github.event.pull_request.base.ref }}
+          FACTORIA_CODEX_ACTOR_ID: ${{ vars.FACTORIA_CODEX_ACTOR_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RAMA_BASE" != main || ! "$SHA_HEAD" =~ ^[0-9a-f]{40}$ || ! "$SHA_BASE" =~ ^[0-9a-f]{40}$ || ! "$FACTORIA_CODEX_ACTOR_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Faltan datos válidos del PR o de la cuenta autorizada para Codex."
+            exit 1
+          fi
+
+          ruta="repos/$GITHUB_REPOSITORY/commits/$SHA_HEAD/statuses?per_page=100"
+          # GitHub devuelve primero los estados más recientes. Un rechazo prevalece
+          # sobre aprobaciones anteriores, incluso si ambas son de la cuenta autorizada.
+          for intento in {1..7}; do
+            evidencia="$(gh api "$ruta" | jq -c --arg actor "$FACTORIA_CODEX_ACTOR_ID" '
+              first(.[] | select(.context == "factoria/revision-codex" and
+                                  (.creator.id | tostring) == $actor)) // empty
+            ')"
+            if [[ -n "$evidencia" ]]; then
+              if jq -e --arg base "base:$SHA_BASE" '.state == "success" and .description == $base' <<<"$evidencia" >/dev/null; then
+                echo "Revisión de Codex verificada para los commits de la PR." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              echo "::error::El estado más reciente de Codex no aprueba este cambio sobre la base de la PR."
+              exit 1
+            fi
+            if [[ "$intento" != 7 ]]; then sleep 5; fi
+          done
+          echo "::error::No hay evidencia de revisión de Codex para el commit y la cuenta autorizada."
+          exit 1
+
+  revisar:
+    name: revision-claude
+    needs: [claude, codex]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: >-
+      always() &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    steps:
+      - name: Exigir veredicto del motor seleccionado
+        env:
+          RUTA_CODEX: ${{ endsWith(github.event.pull_request.head.ref, '-factoria-codex') }}
+          CLAUDE_RESULT: ${{ needs.claude.result }}
+          CODEX_RESULT: ${{ needs.codex.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUTA_CODEX" == true && "$CODEX_RESULT" == success ]] ||
+             [[ "$RUTA_CODEX" == false && "$CLAUDE_RESULT" == success ]]; then
+            exit 0
+          fi
+          echo "::error::La revisión del motor seleccionado no pasó."
+          exit 1
