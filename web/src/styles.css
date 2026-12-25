@@ -93,6 +93,7 @@ a { color: var(--link); }
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .sources { margin-top: 1.5rem; font-size: 0.875rem; overflow-wrap: anywhere; }
+.sources ul { list-style: none; padding: 0; }
 .sources a { display: inline-block; min-height: 44px; line-height: 44px; }
 .build-info { margin-top: var(--space-l); padding: var(--space-s); border-top: var(--rule-red) solid var(--red); background: var(--ink); color: var(--paper); font-size: var(--step--1); }
 .build-info p { margin: var(--space-1) 0; }

@@ -318,18 +318,13 @@ const MAX_INLINE_SOURCES = 5;
 
 function sourcesFooter(view) {
   const footer = el("footer", { class: "sources" });
-  const links = (parent) => {
-    view.sources.forEach((s, i) => {
-      if (i > 0) parent.append(", ");
-      parent.append(externalLink(s.url, s.text));
-    });
-    return parent;
-  };
+  // One block per source: a single long paragraph became the LCP element on pages with no concerts (BOLO-256)
+  const links = () => el("ul", {}, ...view.sources.map((s) => el("li", {}, externalLink(s.url, s.text))));
   if (view.sources.length > MAX_INLINE_SOURCES) {
     // Vista agregada: muchas fuentes, plegadas para no saturar la agenda
-    footer.append(el("details", {}, el("summary", {}, t("sourcesCount", { n: view.sources.length })), links(el("p"))));
+    footer.append(el("details", {}, el("summary", {}, t("sourcesCount", { n: view.sources.length })), links()));
   } else if (view.sources.length > 0) {
-    footer.append(links(el("p", {}, `${t("sources")} `)));
+    footer.append(el("p", {}, t("sources")), links());
   }
   if (view.updated) footer.append(el("p", {}, t("dataUpdated", { date: view.updated })));
   return footer;

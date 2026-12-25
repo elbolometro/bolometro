@@ -81,3 +81,19 @@ El RUM solo recoge a quien ve el aviso de analítica (aparece tras el primer fav
 
 ## Publicación en Confluence (acción manual)
 No se puede hacer en modo autónomo: copiar este informe a una página del espacio y adjuntar los informes de Lighthouse CI (artefacto `lighthouse-report` del job `lighthouse`).
+
+## Exceso de Lighthouse en los PR: origen (BOLO-256, 2026-12-25)
+**El exceso viene de `main` (6959822), no de los cambios de los PR.**
+
+Lighthouse en local sobre `main` sin cambios (Worker servido en Node, no con `wrangler dev`): `/bands/raimundo-amador` da LCP 2567 ms (límite 2000) y 80947 B de JS (límite 82000, margen de ~1 KB). Sin conciertos futuros desde el 23/12, el párrafo de fuentes pintado por JS pasa a ser el elemento LCP: el fallo aparece al avanzar la fecha y los datos, sin tocar código. El JS por encima de 82000 no se reprodujo en local; se atribuye, sin verificar, a la compresión del servidor del CI.
+
+Chunk inicial de JS (`npm run build`, gzip) de las ramas abiertas, todas con base en ese `main` (78,72 kB):
+
+| Rama | Chunk inicial | Frente a `main` |
+|---|---|---|
+| BOLO-146, BOLO-180, BOLO-185, BOLO-204, BOLO-214, BOLO-255 | 78,72 kB | igual |
+| BOLO-167 | 78,76 kB | +0,04 kB |
+| BOLO-153 | 79,70 kB | +0,98 kB |
+| Arreglo de BOLO-256 | 71,91 kB | -6,81 kB |
+
+Las ramas solo se han comparado por tamaño de build, no con Lighthouse. Con el arreglo, las 3 URL dan en local 74168 B de JS, LCP ~753 ms y 11835 B de CSS, sin subir umbrales. Queda **pendiente** confirmar el check `lighthouse` en el PR; los PR abiertos tienen que integrar `main` después de la fusión.
