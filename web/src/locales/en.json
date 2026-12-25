@@ -539,6 +539,9 @@
   "rumorKind_collab": "Collaboration",
   "rumorKind_festival": "Festivals",
   "rumorAll": "All",
+  "confirmTitle": "Confirm action",
+  "confirmAccept": "Confirm",
+  "confirmCancel": "Cancel",
   "rumorFilterKind": "Filter by type",
   "rumorFilterLevel": "Filter by reliability",
   "rumorCount_one": "{{count}} active rumour",
@@ -562,5 +565,13 @@
   "rumorFollowConfirmedMany_one": "{{count}} rumor you followed was confirmed",
   "rumorFollowConfirmedMany_other": "{{count}} rumors you followed were confirmed",
   "rumorFollowSeeAll": "See rumors",
-  "rumorAllLink": "All rumours"
+  "rumorAllLink": "All rumours",
+  "quickFilters": "Quick filters",
+  "chipOnSale": "On sale",
+  "chipSoon": "Going on sale soon",
+  "emptyRemove": "Remove “{{filter}}”",
+  "emptyWiden": "Widen to all dates",
+  "backToList": "← Back to the agenda",
+  "emptyBlocker": "Removing {{filters}} brings concerts back.",
+  "emptyBlockerCombo": "The combination of filters empties the list: removing just one is not enough."
 }

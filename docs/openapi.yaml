@@ -3,7 +3,8 @@ info:
   title: Bolómetro API
   version: "1"
   description: |
-    Concerts and bands. Read-only (GET/HEAD), except POST /api/events (anonymous favorites analytics) and POST /api/vitals (anonymous Core Web Vitals, BOLO-97). Every 200 carries a strong `ETag` and answers 304 to `If-None-Match`;
+    Concerts and bands. Read-only (GET/HEAD), except POST /api/events (anonymous favorites analytics), POST /api/vitals (anonymous Core Web Vitals, BOLO-97)
+    and POST/DELETE /api/push/subscribe (Web Push, BOLO-180). Every 200 carries a strong `ETag` and answers 304 to `If-None-Match`;
     `Cache-Control` uses `max-age`, `s-maxage` and `stale-while-revalidate`. Errors are never cached.
 servers:
   - url: https://bolometro.agentes-lab.workers.dev
@@ -207,6 +208,76 @@ paths:
         "413": { description: Body too large }
         "502": { description: Turnstile or webhook unavailable }
         "503": { description: Feedback not configured }
+  /api/push/subscribe:
+    post:
+      summary: Save a Web Push subscription with its favorite bands (BOLO-180)
+      description: |
+        Body up to 12 KB, unknown properties rejected. Idempotent per `endpoint`: sending it again replaces the stored band list.
+        403 on `Sec-Fetch-Site: cross-site`, 503 when the KV store or the VAPID keys are not configured (fails closed) or the store fails.
+        Never cached, no cookies, no CORS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, keys, bands]
+              additionalProperties: false
+              properties:
+                endpoint: { type: string, format: uri, maxLength: 2048, description: "https, public host name, default port" }
+                expirationTime: { type: [number, "null"], description: "Accepted, not stored" }
+                keys:
+                  type: object
+                  required: [p256dh, auth]
+                  additionalProperties: false
+                  properties:
+                    p256dh: { type: string, pattern: "^B[A-Za-z0-9_-]{86}=?$" }
+                    auth: { type: string, pattern: "^[A-Za-z0-9_-]{22}(==)?$" }
+                bands: { type: array, maxItems: 100, items: { type: string, maxLength: 64 }, description: "Band slugs (lowercase, no surrounding spaces), may be empty" }
+      responses:
+        "204": { description: Saved }
+        "400": { description: Invalid body }
+        "403": { description: Cross-site }
+        "405": { description: Method not allowed }
+        "413": { description: Body too large }
+        "415": { description: Content-Type is not application/json }
+        "503": { description: Push not configured or store unavailable }
+    delete:
+      summary: Delete a Web Push subscription (BOLO-180)
+      description: Answers 204 whether the subscription existed or not.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint]
+              additionalProperties: false
+              properties:
+                endpoint: { type: string, format: uri, maxLength: 2048 }
+      responses:
+        "204": { description: Deleted }
+        "400": { description: Invalid body }
+        "403": { description: Cross-site }
+        "405": { description: Method not allowed }
+        "413": { description: Body too large }
+        "415": { description: Content-Type is not application/json }
+        "503": { description: Push not configured or store unavailable }
+  /api/push/vapid-key:
+    get:
+      summary: VAPID public key (BOLO-180)
+      description: Never cached.
+      responses:
+        "200":
+          description: Public key
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  key: { type: string }
+        "405": { description: Method not allowed }
+        "503": { description: Push not configured }
   /api/events:
     post:
       summary: Anonymous favorites event (only sent by browsers with analytics consent)

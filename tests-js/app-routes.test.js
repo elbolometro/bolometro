@@ -49,6 +49,16 @@ describe("concert route", () => {
     return detail;
   }, ...over });
 
+  it("paints the back link together with the card, without duplicating it on a repaint", async () => {
+    await renderRoute({ listing, extras }, { name: "concert", slug: detail.slug }, api());
+    refreshRoute({ listing, extras });
+    refreshRoute({ listing, extras });
+    expect(listing.querySelectorAll(".back-link")).toHaveLength(1); // already there: a late one would move the page
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(listing.querySelectorAll(".back-link")).toHaveLength(1);
+    expect(listing.firstElementChild.className).toBe("back-link");
+  });
+
   it("paints the concert, the link to the band, title and h1", async () => {
     await renderRoute({ listing, extras }, { name: "concert", slug: detail.slug }, api());
     expect(listing.textContent).toContain("Vigo");
