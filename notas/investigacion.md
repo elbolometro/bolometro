@@ -1,3 +1,84 @@
+# Investigación BOLO-146: datos de venta de los conciertos futuros (comprobado el 2026-12-25)
+
+54 conciertos futuros. Dos rondas de consultas web (23 y 14) y 8 lecturas directas. `sale` añadido a 11 conciertos (10 del Gorrino e Itaca Band en Mislata). No se buscó web/redes del grupo ni web de la sala en la mayoría: la cobertura es parcial. `announced_on` queda sin rellenar (no existe script para conciertos ya dados de alta; no se estima). El resultado de `ticket_monitor` está al final de esta sección.
+
+Fuentes abiertas:
+- G = https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027 (15 €/25 €/abono 32 € más gastos; «máximo de 10 entradas por usuario/sesión»; sin preventa, fecha de venta, precio dinámico ni reventa; taquilla «19:30» sin más datos)
+- BG = búsqueda web de puntos de venta físicos del Gorrino: sin resultados útiles
+- BGi = búsqueda web de la gira de Ginebras: solo agregadores; La Ganzúa sitúa la venta general el 7 de mayo (año no indicado); sin web oficial ni preventa
+
+## Por concierto
+| Concierto | Qué se buscó | Qué se encontró / decisión |
+|---|---|---|
+| Thin Picks, Villamalea 15-01-2027 | G, BG | Límite 10: `sale` añadido (fuente G) |
+| Sabanguijas, Villamalea 15-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Resaka, Villamalea 15-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Ojito Pestaña, Villamalea 15-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Los Pollos Sin Cabeza, Villamalea 15-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Bihotza, Villamalea 16-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Boikot, Villamalea 16-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Dura Calá, Villamalea 16-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Laura DSK, Villamalea 16-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Itaca Band, Villamalea 16-01 | G, BG | Límite 10: `sale` añadido (G) |
+| Kase.O, Valencia 06-02 | https://www.roigarena.com/en/event/KaseO-2027-06022027/ y https://www.roigarena.com/en/news/rapero-zaragozano-kase-o-actuara-6-febrero-roig-arena | Venta general 12-06-2026 12:00 en la web del recinto (botón a tickets.oneboxtds.com/roigarena). Sin preventa, límite, precio dinámico, taquilla ni reventa. Abierta y un canal: sin `sale` |
+| Kase.O, Zaragoza 20-02 | https://www.enterticket.es/eventos/kase-o-camisa-de-fuerza-zaragoza-304028, búsqueda Kase.O, https://www.kaseo.es/ (conexión rechazada) | Ficha leída vacía (JS). Sin datos oficiales: sin `sale` |
+| Kase.O, Madrid 27-02 | https://www.enterticket.es/eventos/kase-o-camisa-de-fuerza-madrid-711336, https://www.movistararena.es/, búsqueda Kase.O | Ficha vacía; la portada del recinto no da datos del concierto: sin `sale` |
+| Kase.O, Granada 24-04 | https://www.enterticket.es/eventos/kase-o-camisa-de-fuerza-granada-174107, búsqueda Kase.O | Ficha vacía: sin `sale` |
+| Marc Anthony, El Puerto 03-07 | https://marcanthonycadiz.com/, https://www.vinetur.com/es/20261217113469/marc-anthony-llevara-su-the-last-dance-world-tour-2027-a-el-puerto-de-santa-maria-el-proximo-3-de-julio-de-2027.html, búsqueda | La web oficial dice que la venta está abierta (tienda en «Entradas»); Vinetur (prensa) da venta general desde las 12:00 del 21-12. Sin límite, precio dinámico, taquilla ni reventa. `sale` existente sin cambios. PENDIENTE: `ticket_note: not_on_sale_yet` está desfasado y `ticket_url` es null |
+| SFDK, Madrid 22-05 | https://tickets.baila.fm/sfdk-en-madrid-2027 (vacía), https://www.movistararena.es/ (sin datos), búsqueda | Venta general 13-09-2026 12:00 según noticia del buscador (no abierta). Sin límite ni otros canales: sin `sale` |
+| Viva Suecia, Barcelona 16-01 | https://feverup.com/m/531128 | Solo Fever; sin límite, preventa, precio dinámico ni reventa: sin `sale` |
+| Meute, Barcelona 20-04 | https://feverup.com/m/645846 | Solo Fever; sin límite, preventa, precio dinámico ni reventa: sin `sale` |
+| Meute, Madrid 21-04 | https://feverup.com/m/645847 | Solo Fever: sin `sale`. DUDA: la ficha dice 22-04-2027 («Nueva Fecha») y los datos 21-04 |
+| Mägo de Oz, Zaragoza 22-05 | https://www.taquilla.com/entradas/mago-de-oz-stratovarius-obus-decimo-certamen-pop-rock | Agregador; lista El Corte Inglés como vendedor, sin confirmación de grupo/sala/promotor: sin `sale` |
+| Ginebras, Santiago 05-02 | https://www.bringthenoise.events/evento/ginebras-santiago-de-compostela-2027/, BGi | A la venta 07-05 12:00 en la web del promotor; sin límite ni otros canales: sin `sale` |
+| Ginebras, Barcelona 27-02 | https://www.festival-millenni.com/concert/ginebras-2/, BGi | A la venta 7-05 12:00, un canal (Onebox); sin límite: sin `sale`. Duda: en BOLO-38 constaba DICE como vendedor según un agregador |
+| Ginebras, Pamplona 19-02 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, Bilbao 20-02 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, Zaragoza 26-02 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, Madrid 04-03 | BGi y https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-madrid-4-marzo-tickets-TDQW0K | Ficha sin contenido legible: sin `sale` |
+| Ginebras, Madrid 05-03 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, Sevilla 12-03 | BGi y ficha https://entradas.crashmusic.es/event/concierto-ginebras-sevilla-pandora-viernes-12-de-marzo | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Ginebras, Málaga 13-03 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, Murcia 23-04 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Ginebras, La Zubia 24-04 | BGi | Sin ficha oficial abierta: sin `sale` |
+| Lagwagon, Vitoria 16-02 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=62957&siteID=hfmncrew | Sin límite, otros canales, venta ni reventa («Condiciones de compra» no leídas): sin `sale` |
+| Lagwagon, Santiago 17-02 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=62958&siteID=hfmncrew | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Lagwagon, Madrid 20-02 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=62959&siteID=hfmncrew | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Lagwagon, Barcelona 21-02 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=62960&siteID=hfmncrew | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Talco, Madrid 27-02 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=58981&siteID=hfmncrew | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Talco, Santiago 12-03 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61330&siteID=hfmncrew | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Talco, Zaragoza 22-04 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61334&siteID=hfmncrew (lectura directa del HTML) | Sin datos de preventa, límite, canales ni reventa en el texto estático: sin `sale` |
+| Talco, Barcelona 23-04 | https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61332&siteID=hfmncrew (lectura directa del HTML) | Sin datos de preventa, límite, canales ni reventa en el texto estático: sin `sale` |
+| Itaca Band, Burgos 05-02 | https://woutick.com/es/entradas/itaca-en-burgos-anden-56 | Sala de espera, sin contenido: sin `sale` |
+| Itaca Band, Valladolid 06-02 | https://woutick.com/es/entradas/itaca-en-valladolid-porta-caeli (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Itaca Band, Murcia 06-03 | https://woutick.com/es/entradas/itaca-en-murcia-gbc (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Itaca Band, Zaragoza 13-03 | https://woutick.com/es/entradas/itaca-en-zaragoza-sala-lopez (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Itaca Band, Bilbao 09-04 | https://woutick.com/es/entradas/itaca-en-bilbao-stage-live (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Itaca Band, Mislata 17-04 | https://www.ticketvip.es/evento-entradas-itaca-band-valencia-2027 | Límite 10: `sale` añadido (esa URL). Menciona taquilla «1 hora antes», sin lugar: no se añade canal |
+| Itaca Band, Viña Rock 29-04 | https://venta.enterticket.es/buy/?id=60251&id_entradas=284749 | Sin `sale`. DUDA: la ficha es un abono de 15 € solo para empadronados en Villarrobledo |
+| Itaca Band, Madrid 05-11 | https://woutick.com/es/entradas/itaca-en-madrid-mon (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Itaca Band, L'Hospitalet 10-12 | https://woutick.com/es/entradas/itaca-en-barcelona-salamandra (lectura directa del HTML) | La página no sirve contenido sin JavaScript (unos 250 caracteres): sin `sale` |
+| Celtas Cortos, Barcelona 02-04 | No abierto: su `ticket_url` es de Entradas.com, que bloquea la lectura automática | Sin cambios; pendiente a mano |
+| Celtas Cortos, Tarragona 17-04 | https://www.elcorteingles.es/entradas/conciertos/entradas-rock-burg-17-abril-2027-tarragona-565505655032/ | HTTP 403, no se insistió: sin `sale` |
+| Estrella Morente, Madrid 08-01 | https://atlantidachamberorchestra.entradas.plus/entradas/comprarEvento?idEvento=21354 | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Estrella Morente, Granada 09-01 | https://www.redentradas.com/?entradas=estrella-morente-el-amor-brujo&provincia=granada&cpro=18&eid=3803 | Sin límite, otros canales ni reventa en la ficha: sin `sale` |
+| Jorge Pardo, Madrid 29-01 | No abierto: su `ticket_url` es de Entradas.com, que bloquea la lectura automática | Sin cambios; pendiente a mano |
+| The Next Movement, Barcelona 08-04 | No abierto: su `ticket_url` es de Entradas.com, que bloquea la lectura automática | Sin cambios; pendiente a mano |
+
+## ticket_monitor --online (2026-12-25, sin --write)
+53 conciertos comprobados, enlaces válidos 88,7 %, precios verificados 24,5 %; disponibilidad on_sale=3, unknown=50.
+- `limited`: ninguno. `on_sale_mismatch`: ninguno. «Vuelven a salir»: ninguno.
+- Enlace roto: Ginebras 2027-02-05 (bringthenoise.events, inalcanzable).
+- Discrepancia: Meute Madrid, datos 2027-04-21, ficha 2027-04-22.
+- Sin verificar: entradas.com (manual: Celtas 02-04, Jorge Pardo, The Next Movement), El Corte Inglés 403 (Celtas 17-04).
+
+## Dudas
+- Meute Madrid: comprobar el cambio de fecha a 22-04-2027 que indica Fever.
+- Itaca Viña Rock: el `ticket_url` parece ser el abono solo para empadronados.
+- Gorrino: el límite es «por usuario/sesión», no literalmente por persona. Las fichas ya citan «Taquilla: 30 €/18 €» en `notes`, pero no se confirmó dónde está esa taquilla ni su horario de venta: no se añade canal.
+- Marc Anthony: decidir `ticket_url` = https://marcanthonycadiz.com/ y quitar `ticket_note` (fuera del alcance de este pase).
+- Sin verificar en navegador las fichas que se pintan con JavaScript (Enterticket, Baila, Woutick).
+
 # Investigación BOLO-32: 2.º grupo (comprobado el 2026-12-03)
 
 ## Grupo elegido: Ginebras (`data/bands/ginebras.json`)

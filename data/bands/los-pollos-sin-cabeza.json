@@ -24,6 +24,11 @@
       "venue": "Frontón Cubierto de Villamalea",
       "festival": "gorrino-de-san-anton-2027",
       "ticket_url": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
+      "sale": {
+        "limit_per_person": 10,
+        "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
+        "checked_on": "2026-12-25"
+      },
       "source": "https://www.instagram.com/elpuntazo_gorrinodesananton/p/DeH_21oRUpc/",
       "checked_on": "2026-12-14",
       "notes": "Inicio de conciertos a las 20:30; horario de cada grupo por confirmar. Taquilla: 18 €. Abono 2 días: 32 €.",
