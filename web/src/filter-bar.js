@@ -9,6 +9,7 @@ import { track } from "./analytics.js";
 import { currentLanguage, t } from "./i18n.js";
 import { initSheet, openSheet, closeSheet } from "./native-ui.js";
 import { styleTint } from "./style-tint.js";
+import { CHIPS, chipCounts, readChips, toggleChip } from "./quick-filters.js";
 
 function el(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -63,6 +64,7 @@ function paintFavoritesFilter(button) {
 
 // One global listener (as in favorite-button.js): repaints the toggle when favorites change, no cleanup needed
 favorites.subscribe(() => document.querySelectorAll("#filter-fav").forEach(paintFavoritesFilter));
+favorites.subscribe(() => document.querySelectorAll('#quick-chips [data-chip="favorites"]').forEach((n) => n.repaintCount()));
 
 function favoritesFilterButton(filters, update) {
   const active = Boolean(filters.onlyFavorites);
@@ -202,7 +204,8 @@ function wirePanel(name, toggle, dialog, state) {
   });
 }
 
-const activeInPanel = (f) => [f.city, f.near, f.onlyFavorites, f.hideFestivals].filter(Boolean).length;
+// BOLO-153: the sale filter and the weekend chip count too
+const activeInPanel = (f) => [f.city, f.near, f.onlyFavorites, f.hideFestivals, f.venta, readChips(f).includes("weekend")].filter(Boolean).length;
 
 function filtersPanel({ options, filters, update, withFavorites, concerts, state, total }) {
   const n = activeInPanel(filters);
@@ -260,14 +263,34 @@ export function renderStyleChips({ styles, styleName, filters, update }) {
     }));
 }
 
-// Active filters as [label, filters without it]
-function activeTags(filters, styleName, options) {
+/** BOLO-153: quick chips (one scrolling line); one that would leave 0 results is disabled and shows its count. */
+export function renderQuickChips({ concerts, filters, update, now = new Date() }) {
+  const counts = chipCounts(concerts, filters, favorites.list(), now);
+  const active = readChips(filters, now);
+  return el("div", { id: "quick-chips", class: "style-chips quick-chips", role: "group", "aria-label": t("quickFilters") },
+    ...CHIPS.map(([id, key]) => {
+      const on = active.includes(id);
+      const node = button({ class: "chip tint-default", "aria-pressed": String(on), "data-chip": id }, "",
+        () => update(toggleChip(filters, id, now), `chip:${id}`));
+      const paint = (n) => {
+        node.textContent = `${t(key)} ${n}`;
+        node.disabled = n === 0 && !on;
+      };
+      paint(counts[id]);
+      // a heart pressed in the agenda changes this count without a list repaint
+      if (id === "favorites") node.repaintCount = () => paint(chipCounts(concerts, filters, favorites.list(), now)[id]);
+      return node;
+    }));
+}
+
+// Active filters as [key, label, filters without it]
+export function activeTags(filters, styleName, options) {
   const without = (key, empty) => {
     const next = { ...filters, [key]: empty };
     if (empty === undefined) delete next[key];
     return next;
   };
-  const { style, city, from, q, near, onlyFavorites, hideFestivals } = filters;
+  const { style, city, from, q, near, onlyFavorites, hideFestivals, venta } = filters;
   return [
     style && ["style", styleName(style), without("style", "")],
     city && ["city", cityLabel(options, city), without("city", "")],
@@ -275,6 +298,7 @@ function activeTags(filters, styleName, options) {
     q && ["q", `«${q}»`, without("q")],
     near && ["near", `${near.geo ? t("nearGeo") : near.city} · ${kilometers(near.radius)}`, without("near")],
     onlyFavorites && ["onlyFavorites", t("onlyFavorites"), without("onlyFavorites")],
+    venta && ["venta", t(CHIPS.find(([id]) => id === venta)[1]), without("venta")],
     hideFestivals && ["hideFestivals", t("filterNoFestivals"), without("hideFestivals")],
   ].filter(Boolean);
 }

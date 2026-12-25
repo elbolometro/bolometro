@@ -81,10 +81,10 @@ export async function loadAndRender(container, fetcher = fetchConcerts, { focus 
     const anchored = anchor ? all[uniqueAnchors(all).indexOf(anchor)] : undefined;
     if (anchored && !matchesFilters(anchored, state.filters)) {
       state.filters = { ...NO_FILTERS };
-      history.replaceState(null, "", `${location.pathname}${location.hash}`);
+      history.replaceState(history.state, "", `${location.pathname}${location.hash}`);
     }
     // The filters live in the URL (replaceState: the history is not filled with every change)
-    const onFilters = (filters) => history.replaceState(null, "", `${location.pathname}${writeFilters(filters)}${location.hash}`);
+    const onFilters = (filters) => history.replaceState(history.state, "", `${location.pathname}${writeFilters(filters)}${location.hash}`);
     const paint = () => {
       renderList(container, withOptions(), state, { onFilters, styles, linkBands, onStyleChange, header, emptyKey, onVisible, featured });
       // BOLO-179: saved copy (no network): say so
@@ -288,11 +288,16 @@ export async function renderRoute({ listing, extras }, route, api = defaultApi, 
     redraws.set(listing, () => renderLoading(listing));
     refresh(listing);
     try {
-      const data = await api.fetchConcert(route.slug);
+      // The back link loads together with the data and is painted with the card: adding it later moves the page (CLS).
+      // Without its chunk the concert is still shown.
+      const [data, back] = await Promise.all([api.fetchConcert(route.slug), import("./back-link.js").catch(() => null)]);
       if (superseded()) return;
       const label = (lng) => t("concertName", { lng, band: data.band.name, city: data.city, date: data.date });
       headNames.set(listing, { route, es: label("es"), en: label("en") });
-      redraws.set(listing, () => renderConcertCard(listing, toViewModel({ concerts: [data] }, currentLanguage()).concerts[0]));
+      redraws.set(listing, () => {
+        renderConcertCard(listing, toViewModel({ concerts: [data] }, currentLanguage()).concerts[0]);
+        if (back) listing.prepend(back.backLink(link));
+      });
       extrasRedraws.set(extras, () => extras.replaceChildren(el("p", {}, link(`/bands/${encodeURIComponent(data.band.slug)}`, t("concertBandLink", { band: data.band.name })))));
       extrasRedraws.get(extras)();
     } catch (error) {
