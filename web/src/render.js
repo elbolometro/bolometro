@@ -6,7 +6,7 @@ import { renderConcertMap } from "./concert-map.js";
 import { favorites } from "./favorites.js";
 import { originOf } from "./nearby.js";
 import { suggestBandLink } from "./search-box.js";
-import { announceCount, announcer, changeLabel, renderFilterBar, renderFilterTags, renderStyleChips, restorePanel, viewToggle } from "./filter-bar.js";
+import { announceCount, announcer, changeLabel, renderFilterBar, renderFilterTags, renderQuickChips, renderStyleChips, restorePanel, viewToggle } from "./filter-bar.js";
 import { datesText } from "./date-picker.js";
 import { renderFavoriteButton } from "./favorite-button.js";
 import { filterConcerts, filterOptions, hasFilters, NO_FILTERS, sanitizeFilters } from "./filters.js";
@@ -318,18 +318,13 @@ const MAX_INLINE_SOURCES = 5;
 
 function sourcesFooter(view) {
   const footer = el("footer", { class: "sources" });
-  const links = (parent) => {
-    view.sources.forEach((s, i) => {
-      if (i > 0) parent.append(", ");
-      parent.append(externalLink(s.url, s.text));
-    });
-    return parent;
-  };
+  // One block per source: a single long paragraph became the LCP element on pages with no concerts (BOLO-256)
+  const links = () => el("ul", {}, ...view.sources.map((s) => el("li", {}, externalLink(s.url, s.text))));
   if (view.sources.length > MAX_INLINE_SOURCES) {
     // Vista agregada: muchas fuentes, plegadas para no saturar la agenda
-    footer.append(el("details", {}, el("summary", {}, t("sourcesCount", { n: view.sources.length })), links(el("p"))));
+    footer.append(el("details", {}, el("summary", {}, t("sourcesCount", { n: view.sources.length })), links()));
   } else if (view.sources.length > 0) {
-    footer.append(links(el("p", {}, `${t("sources")} `)));
+    footer.append(el("p", {}, t("sources")), links());
   }
   if (view.updated) footer.append(el("p", {}, t("dataUpdated", { date: view.updated })));
   return footer;
@@ -408,7 +403,8 @@ function focusAfterRepaint(container, focus) {
   if (/^(day|preset|month|date|dates)-/.test(focus)) return container.querySelector(`#${focus}`)?.focus({ preventScroll: true });
   if (focus.startsWith("city:")) {
     [...container.querySelectorAll("#filter-city button")].find((b) => b.dataset.city === focus.slice(5))?.focus();
-  } else if (focus === "style-chip") container.querySelector('#filter-style [aria-pressed="true"]')?.focus();
+  } else if (focus.startsWith("chip:")) container.querySelector(`#quick-chips [data-chip="${focus.slice(5)}"]`)?.focus();
+  else if (focus === "style-chip") container.querySelector('#filter-style [aria-pressed="true"]')?.focus();
   else container.querySelector(`#${focus}`)?.focus();
 }
 
@@ -432,10 +428,16 @@ export function renderList(container, view, state = {}, opts = {}) {
   const filtering = hasFilters(state.filters);
   const emptyDetail = emptyText(state.filters, styleName(state.filters.style), emptyKey);
   const empty = el(filtering ? "div" : "p", { id: "no-concerts", class: "empty" });
+  // BOLO-153: the remove buttons, the widen-dates button and the 3 nearest sales load lazily (initial JS budget)
+  const soonSales = el("section", { class: "empty-soon" });
+  soonSales.hidden = true;
   if (filtering) {
     const clearAll = el("button", { type: "button", class: "empty-clear" }, t("clearFilters"));
     clearAll.addEventListener("click", () => update({ ...NO_FILTERS }, "filters-toggle"));
-    empty.append(el("h2", { class: "empty-title" }, t("emptyTitle")), el("p", {}, emptyDetail), clearAll);
+    const actions = el("p", { class: "empty-actions" }, clearAll);
+    empty.append(el("h2", { class: "empty-title" }, t("emptyTitle")), el("p", {}, emptyDetail), actions);
+    import("./empty-state.js").then((m) => m.fillEmpty({ actions, soonSales, filters: state.filters, styleName, options, update, view, linkBands,
+      hasConcerts, concertItem, saleInput, shareStatus, el }));
   } else empty.append(emptyDetail);
   if (state.filters.q && !state.filters.onlyFavorites) empty.append(" ", suggestBandLink(state.filters.q));
   empty.hidden = hasConcerts;
@@ -520,6 +522,7 @@ export function renderList(container, view, state = {}, opts = {}) {
   if (styles || optionSource.length >= 2) {
     nodes.push(renderFilterBar({ options, filters: state.filters, update, withFavorites, concerts: optionSource, listed: view.concerts, state, total: filtered.length, withViewToggle }));
   } else if (withViewToggle) nodes.push(viewToggle(state.filters, update));
+  if (withFavorites) nodes.push(renderQuickChips({ concerts: view.concerts, filters: state.filters, update }));
   if (styles) nodes.push(renderStyleChips({ styles, styleName, filters: state.filters, update }));
   const checked = el("span", { class: "checked-on" }, view.updated ? `· ${t("filtersCheckedOn", { date: formatDate(view.updated, lang) })}` : "");
   checked.hidden = count.hidden || !view.updated;
@@ -538,7 +541,7 @@ export function renderList(container, view, state = {}, opts = {}) {
   paintList();
   nodes.push(featuredSlot, stripSlot, cityNote, heading, list,
     shareStatus,
-    empty,
+    empty, soonSales,
     sourcesFooter(view));
   container.replaceChildren(...nodes);
   restorePanel(container, state);

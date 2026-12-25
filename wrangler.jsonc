@@ -14,6 +14,12 @@
   // Durable Object with SQLite storage: anonymous aggregated counters of favorites events (BOLO-47)
   "durable_objects": { "bindings": [{ "name": "METRICS", "class_name": "MetricsDO" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MetricsDO"] }],
+  // Web Push subscriptions (BOLO-180). Commented out on purpose: a binding without a real id breaks the automatic deploy.
+  // Until it is enabled /api/push/* answers 503. To activate (details in docs/push.md):
+  //   1. npx wrangler kv namespace create PUSH_SUBSCRIPTIONS
+  //   2. uncomment the line below with the id printed by that command
+  //   3. npx wrangler secret put VAPID_PUBLIC_KEY, and the same for VAPID_PRIVATE_KEY (never commit them)
+  // "kv_namespaces": [{ "binding": "PUSH_SUBSCRIPTIONS", "id": "<namespace id>" }],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",

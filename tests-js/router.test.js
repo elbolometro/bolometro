@@ -32,7 +32,7 @@ describe("router", () => {
     stop();
   });
 
-  it("intercepts plain clicks on a[data-link] only", () => {
+  it("intercepts plain clicks on a[data-link] only", async () => {
     document.body.innerHTML = `<a id="a" data-link href="/styles/rock">a</a><a id="b" href="/styles/rock">b</a>
       <a id="c" data-link href="https://otro.example/x">c</a><a id="d" data-link target="_blank" href="/bands/y">d</a>`;
     const onRoute = vi.fn();
@@ -44,7 +44,7 @@ describe("router", () => {
     };
     expect(click("a").defaultPrevented).toBe(true);
     expect(location.pathname).toBe("/styles/rock");
-    expect(onRoute).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(onRoute).toHaveBeenCalledTimes(1)); // the transition module loads lazily
     for (const id of ["b", "c", "d"]) expect(click(id).defaultPrevented).toBe(false);
     expect(click("a", { ctrlKey: true }).defaultPrevented).toBe(false);
     expect(onRoute).toHaveBeenCalledTimes(1);

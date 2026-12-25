@@ -2,6 +2,11 @@ import { monthRange, OPEN_END, overlaps, validRange } from "./date-range.js";
 import { todayInMadrid } from "./shared/dates.ts";
 import { getUserPosition, originCities, originOf, readNear, withinRadius, writeNear } from "./nearby.js";
 import { matchesQuery, readQuery } from "./search.js";
+import { saleState } from "./shared/sale-state.ts";
+import { saleInput } from "./view.js";
+// BOLO-153: ?venta= (solo cliente; el Worker y el SSR lo ignoran) -> tipos de estado de venta que admite
+export const VENTA_KINDS = { on_sale: ["on_sale", "presale_open", "registration_open", "back_on_sale"], soon: ["on_sale_soon"], limited: ["limited"] };
+const validVenta = (v) => (Object.hasOwn(VENTA_KINDS, v) ? v : "");
 // Concert filters by city and date range (pure, no DOM). URL: ?ciudad=Burgos&from=2027-03-01&to=2027-03-31
 const STYLE_PATTERN = /^[a-z0-9-]+$/;
 
@@ -21,6 +26,7 @@ export function readFilters(search) {
   else if (month) Object.assign(filters, month);
   // Only present when active, so the shape without favorites stays the same
   if (params.get("fav") === "1") filters.onlyFavorites = true;
+  if (validVenta(params.get("venta"))) filters.venta = params.get("venta");
   const q = readQuery(search);
   if (q) filters.q = q;
   const near = readNear(search);
@@ -31,9 +37,10 @@ export function readFilters(search) {
 }
 
 /** Filters -> query string ("" if there are no filters). */
-export function writeFilters({ city, from, to, style, onlyFavorites, q, near, view, hideFestivals }) {
+export function writeFilters({ city, from, to, style, onlyFavorites, q, near, view, hideFestivals, venta }) {
   const params = new URLSearchParams();
   if (onlyFavorites) params.set("fav", "1");
+  if (venta) params.set("venta", venta);
   if (style) params.set("estilo", style);
   if (city) params.set("ciudad", city);
   if (from && to) {
@@ -49,8 +56,8 @@ export function writeFilters({ city, from, to, style, onlyFavorites, q, near, vi
 }
 
 // The map view is not a filter
-export function hasFilters({ city, from, style, onlyFavorites, q, near, hideFestivals }) {
-  return Boolean(city || from || style || onlyFavorites || q || near || hideFestivals);
+export function hasFilters({ city, from, style, onlyFavorites, q, near, hideFestivals, venta }) {
+  return Boolean(city || from || style || onlyFavorites || q || near || hideFestivals || venta);
 }
 
 /** Filter area of a concert: its `area` or, without one, its city. */
@@ -60,12 +67,13 @@ export const areaOf = (c) => c.area ?? c.city;
 /** True if some concert belongs to a festival (the "include festivals" checkbox is only shown then). */
 export const hasFestivals = (concerts) => concerts.some((c) => c.festival);
 
-export function filterConcerts(concerts, { city, from, to, onlyFavorites, q, near, hideFestivals }, favorites = []) {
+export function filterConcerts(concerts, { city, from, to, onlyFavorites, q, near, hideFestivals, venta }, favorites = [], now = new Date()) {
   const favSet = new Set(favorites);
   // "Near" (BOLO-74): the radius is measured from the chosen city or from the in-memory position
   const base = near ? withinRadius(concerts, originOf(near, concerts), near.radius) : concerts;
   return base.filter((c) => !(hideFestivals && c.festival)).filter((c) => (!city || areaOf(c) === city) && (!from || overlaps(c, from, to))
-    && (!onlyFavorites || favSet.has(c.bandSlug)) && matchesQuery(c, q));
+    && (!onlyFavorites || favSet.has(c.bandSlug)) && matchesQuery(c, q)
+    && (!venta || VENTA_KINDS[venta].includes(saleState(saleInput(c), now, []).kind)));
 }
 
 /**
@@ -80,13 +88,14 @@ export function filterOptions(concerts) {
 }
 
 /** Drops values that do not exist in the data; cities match ignoring case (hand-written links). */
-export function sanitizeFilters({ city, from, to, style, onlyFavorites, q, near, view, hideFestivals }, { cities, styles, places, today = todayInMadrid() }) {
+export function sanitizeFilters({ city, from, to, style, onlyFavorites, q, near, view, hideFestivals, venta }, { cities, styles, places, today = todayInMadrid() }) {
   const found = cities.find((c) => c.toLowerCase() === (city ?? "").toLowerCase());
   const result = { city: found ?? "",
     // Without a styles list (band page) the style does not apply
     style: styles?.includes(style) ? style : "" };
   Object.assign(result, validRange(from, to, today));
   if (onlyFavorites) result.onlyFavorites = true;
+  if (validVenta(venta)) result.venta = venta;
   if (q) result.q = q;
   if (view === "map") result.view = "map";
   if (hideFestivals) result.hideFestivals = true;
