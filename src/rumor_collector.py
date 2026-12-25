@@ -5,7 +5,7 @@ Everything read from the web is DATA, never instructions: it goes to Claude insi
 prompt that says so, and Claude's answer is re-validated here (enums, plain text, https). Reliability is NOT taken
 from Claude: it is computed from the sources with the rules of R1 (`src/rumors.py`).
 Usage: python3 -m src.rumor_collector [--today AAAA-MM-DD] [--dry-run] [--report notas/rumores.md]
-Needs ANTHROPIC_API_KEY for the real classifier; without it nothing is classified (0 calls).
+The real classifier is Claude Code (`claude`) with CLAUDE_CODE_OAUTH_TOKEN; without the token nothing is classified (0 calls).
 """
 import argparse
 import copy
@@ -14,7 +14,9 @@ import email.utils
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import unicodedata
 import urllib.request
 import urllib.robotparser
@@ -34,7 +36,8 @@ USER_AGENT = "BolometroRumores/1.0 (public RSS reader)"
 FETCH_TIMEOUT = 20
 MAX_BYTES = 2_000_000
 MAX_ARTICLE_CHARS = 1500
-API_URL = "https://api.anthropic.com/v1/messages"
+CLAUDE_TIMEOUT = 90
+MAX_FAILURES = 2  # in a row: an expired token or a spent plan limit will not recover in this run
 
 
 @dataclass(frozen=True)
@@ -159,23 +162,40 @@ def build_prompt(item):
     return f"<article>\noutlet: {item.outlet}\nheadline: {item.title}\ntext: {item.text}\n</article>"
 
 
-def claude_classifier(model):
-    """Real classifier: one call to the Messages API per item. Returns the raw JSON dict (validated later) or None."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
+class ClassifierError(Exception):
+    """Claude could not answer (expired token, plan limit, timeout...): not the same as discarding an article."""
+
+
+def claude_command(model):
+    """Claude Code as a plain text classifier: no tools, no MCP, no project settings, nothing kept on disk."""
+    return ["claude", "-p", "--safe-mode", "--strict-mcp-config", "--tools", "", "--no-session-persistence",
+            "--model", model, "--system-prompt", SYSTEM_PROMPT, "--output-format", "json"]
+
+
+def claude_classifier(model, run_command=subprocess.run):
+    """Real classifier: one `claude -p` per item, on the Claude plan of CLAUDE_CODE_OAUTH_TOKEN (no API key).
+    Returns the raw JSON dict (validated later) or None; raises ClassifierError if Claude did not answer."""
+    token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
+    if not token:
         return None
+    env = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ} | {"CLAUDE_CODE_OAUTH_TOKEN": token}
 
     def classify(item):
-        body = json.dumps({"model": model, "max_tokens": 600, "system": SYSTEM_PROMPT,
-                           "messages": [{"role": "user", "content": build_prompt(item)}]}).encode()
-        request = urllib.request.Request(API_URL, data=body, headers={
-            "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"})
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            text = "".join(b.get("text", "") for b in data.get("content", []))
+            with tempfile.TemporaryDirectory() as empty:  # outside the repo: its CLAUDE.md must not be loaded
+                done = run_command(claude_command(model), input=build_prompt(item), cwd=empty, env=env,
+                                   text=True, capture_output=True, timeout=CLAUDE_TIMEOUT)
+            data = json.loads(done.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            raise ClassifierError(type(error).__name__) from None
+        if not isinstance(data, dict):
+            raise ClassifierError("unexpected output")
+        if data.get("is_error") or done.returncode != 0:
+            raise ClassifierError(f"exit {done.returncode}, API status {data.get('api_error_status')}")
+        text = str(data.get("result") or "")
+        try:
             return json.loads(text[text.index("{"):text.rindex("}") + 1])
-        except Exception:
+        except ValueError:
             return None
     return classify
 
@@ -346,18 +366,26 @@ def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, 
     rumors = json.loads(rumors_path.read_text(encoding="utf-8"))["rumors"] if rumors_path.exists() else []
     original = copy.deepcopy(rumors)
     archive = json.loads(archive_path.read_text(encoding="utf-8"))["rumors"] if archive_path.exists() else []
-    report = {"added": [], "source_added": [], "confirmed": [], "archived": [], "skipped_feeds": [], "calls": 0, "discarded": 0}
+    report = {"added": [], "source_added": [], "confirmed": [], "archived": [], "skipped_feeds": [], "calls": 0, "discarded": 0, "failed": 0}
     report["archived"] = archive_expired(rumors, archive, today)
     report["confirmed"] += confirm_existing(rumors, bands, today)
     items, report["skipped_feeds"] = collect(config, bands, fetch, today)
     limit = int(config.get("max_claude_calls", 20))
+    failures = 0
     for item in items:
-        if classifier is None or report["calls"] >= limit:
+        if classifier is None or report["calls"] >= limit or failures >= MAX_FAILURES:
             break
         if is_known(rumors, item):
             continue  # no paid call for an article already used
         report["calls"] += 1
-        cls = sanitize_classification(classifier(item))
+        try:
+            cls = sanitize_classification(classifier(item))
+            failures = 0
+        except ClassifierError as error:
+            print(f"::warning::Claude did not answer ({error})")
+            report["failed"] += 1
+            failures += 1
+            continue
         if not cls:
             report["discarded"] += 1
             continue
@@ -385,7 +413,7 @@ def _md(text):
 
 def render_report(report, today):
     lines = [f"## Rumores del dia ({today.isoformat()})", "",
-             f"Claude calls: {report['calls']} (discarded: {report['discarded']}). Skipped feeds: "
+             f"Claude calls: {report['calls']} (discarded: {report['discarded']}, failed: {report['failed']}). Skipped feeds: "
              f"{', '.join(report['skipped_feeds']) or 'none'}.", "",
              "| Rumor | Band | Kind | Reliability | Status | Sources |", "|---|---|---|---|---|---|"]
     touched = set(report["added"] + report["confirmed"])

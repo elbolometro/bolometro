@@ -141,10 +141,10 @@ def test_rumors_workflow_is_daily_and_proposes_by_pr_only():
     assert "gh pr merge" not in c
 
 
-def test_rumors_workflow_gives_the_api_key_only_to_the_collector():
+def test_rumors_workflow_gives_the_claude_token_only_to_the_collector():
     c = rumors_code()
-    assert c.count("ANTHROPIC_API_KEY") == 2  # env name + secret reference, in one step
-    assert c.index("ANTHROPIC_API_KEY") < c.index("rumor_collector") < c.index("pytest")
+    assert c.count("CLAUDE_CODE_OAUTH_TOKEN") == 2  # env name + secret reference, in one step
+    assert c.index("CLAUDE_CODE_OAUTH_TOKEN") < c.index("rumor_collector") < c.index("pytest")
 
 
 def pr_step_script(name):
