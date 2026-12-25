@@ -1,6 +1,7 @@
 """Daily rumor collector (BOLO-189): fixtures of RSS, fake classifier, no network."""
 import datetime as dt
 import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -179,7 +180,7 @@ def test_call_budget_is_respected(env):
 
 
 def test_no_classifier_no_calls(env, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
     r = rc.run(TODAY, config=CONFIG, rumors_path=env.rumors, archive_path=env.archive, data_dir=env.data, fetch=fetch)
     assert r["calls"] == 0 and r["rumors"] == []
 
@@ -219,3 +220,50 @@ def test_real_config_and_data_are_consistent():
 
 def test_report_escapes_mentions_and_pipes():
     assert rc._md("a|b\n@someone") == "a/b @\u200bsomeone"
+
+
+def test_file_is_left_alone_when_nothing_changes(env):
+    env.rumors.write_text('{"rumors": []}\n', encoding="utf-8")  # valid, but not the format the collector writes
+    go(env, classifier=lambda item: None)
+    assert env.rumors.read_text(encoding="utf-8") == '{"rumors": []}\n'
+
+
+def claude_cli(monkeypatch, stdout, code=0):
+    """Classifier with a fake `claude` process, and the list of calls it got."""
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "t")
+    monkeypatch.setenv("GH_TOKEN", "not-for-claude")
+    calls = []
+
+    def run_command(cmd, **kw):
+        calls.append((cmd, kw))
+        return subprocess.CompletedProcess(cmd, code, stdout, "")
+    return rc.claude_classifier("m", run_command), calls
+
+
+ITEM = rc.Item("f", "Medio", False, "https://m.example/a", "Gira", "texto", TODAY)
+
+
+def test_claude_runs_without_tools_outside_the_repo_and_with_a_minimal_env(monkeypatch):
+    classify, calls = claude_cli(monkeypatch, json.dumps({"is_error": False, "result": '```json\n{"relevant": false}\n```'}))
+    assert classify(ITEM) == {"relevant": False}
+    cmd, kw = calls[0]
+    assert cmd[cmd.index("--tools") + 1] == "" and "--strict-mcp-config" in cmd and "--safe-mode" in cmd
+    assert "<article>" in kw["input"] and not any("<article>\n" in arg for arg in cmd)
+    assert set(kw["env"]) <= {"PATH", "HOME", "CLAUDE_CODE_OAUTH_TOKEN"}
+    assert not Path(kw["cwd"]).is_relative_to(Path(rc.__file__).resolve().parent.parent)
+
+
+@pytest.mark.parametrize("stdout,code", [("", 1), ('{"is_error": true, "result": "limit"}', 1), ("not json", 0)])
+def test_claude_that_does_not_answer_is_a_failure_not_a_discard(monkeypatch, stdout, code):
+    with pytest.raises(rc.ClassifierError):
+        claude_cli(monkeypatch, stdout, code)[0](ITEM)
+
+
+def test_run_stops_after_repeated_claude_failures_and_reports_them(env, monkeypatch):
+    monkeypatch.setattr(rc, "MAX_FAILURES", 1)
+
+    def broken(item):
+        raise rc.ClassifierError("exit 1")
+    r = go(env, classifier=broken)
+    assert (r["calls"], r["failed"], r["discarded"]) == (1, 1, 0)
+    assert "failed: 1" in rc.render_report(r, TODAY)
