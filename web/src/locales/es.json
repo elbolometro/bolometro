@@ -539,6 +539,9 @@
   "rumorKind_collab": "Colaboración",
   "rumorKind_festival": "Festivales",
   "rumorAll": "Todos",
+  "confirmTitle": "Confirmar acción",
+  "confirmAccept": "Confirmar",
+  "confirmCancel": "Cancelar",
   "rumorFilterKind": "Filtrar por tipo",
   "rumorFilterLevel": "Filtrar por fiabilidad",
   "rumorCount_one": "{{count}} rumor activo",
@@ -562,8 +565,5 @@
   "rumorFollowConfirmedMany_one": "Se confirmó {{count}} rumor que seguías",
   "rumorFollowConfirmedMany_other": "Se confirmaron {{count}} rumores que seguías",
   "rumorFollowSeeAll": "Ver rumores",
-  "rumorAllLink": "Todos los rumores",
-  "confirmTitle": "Confirmar acción",
-  "confirmAccept": "Confirmar",
-  "confirmCancel": "Cancelar"
+  "rumorAllLink": "Todos los rumores"
 }
