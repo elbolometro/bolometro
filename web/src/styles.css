@@ -68,7 +68,6 @@ a { color: var(--link); }
   border: 2px solid var(--accent); border-radius: var(--radius-sm);
   font-weight: 600; text-decoration: none;
 }
-.empty { font-style: italic; }
 .status { font-style: italic; }
 /* Concert state label: bordered pill with text (meaning does not depend on color); dashed border for off states */
 .concert .status, .detail-item .status {
@@ -361,7 +360,7 @@ body.consent-open .toast { bottom: calc(var(--consent-h, 9rem) - 0.5rem); }
 .feedback-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .feedback-privacy { font-size: 0.875rem; margin: 0; }
 
-/* Poster 5/7 (BOLO-110): sticky bar, style chips, active filters, panel and reversed empty state */
+/* Poster 5/7 (BOLO-110): sticky bar, chips, tags, panel, empty state */
 /* --search-bar-h = real height of the bar: one row without search box (band page), two with it on narrow `main` */
 :root:has(form.filters) { --search-bar-h: calc(var(--touch-target) + 2 * var(--space-3xs) + var(--line-thick)); }
 :root:has(form.filters .search-box) { --search-bar-h: calc(var(--target) + var(--touch-target) + var(--space-2xs) + 2 * var(--space-3xs) + var(--line-thick)); }
@@ -422,10 +421,12 @@ body.consent-open .toast { bottom: calc(var(--consent-h, 9rem) - 0.5rem); }
 @media (min-width: 48rem) {
   .sheet.filters-sheet[data-anchored] { position: absolute; inset: 100% 0 auto auto; max-height: var(--sheet-max-height); }
 }
-.empty { font-style: normal; }
 div.empty:not([hidden]) { padding: var(--space-m); background: var(--ink); color: var(--paper); }
 .empty .empty-clear { border-color: var(--paper); }
 .empty .suggest-band { color: inherit; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.empty-soon { margin-block-start: var(--space-l); }
+.back-link { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .filters-sheet.no-anim, .filters-sheet.no-anim::backdrop { transition: none; }
   @supports (animation-timeline: scroll()) {

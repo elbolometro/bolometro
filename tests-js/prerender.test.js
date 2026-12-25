@@ -26,7 +26,7 @@ describe("whenActivated", () => {
   it("main.js difiere consentimiento, visita y sugerencia de idioma", () => {
     const src = readFileSync("web/src/main.js", "utf8");
     expect(src).toMatch(/whenActivated\(\(\) => \{[^}]*initConsent\([^}]*trackVisit\(\)/);
-    expect(src).toContain("whenActivated(suggestLanguage)");
+    expect(src).toContain('whenActivated(() => import("./language-suggestion.js")');
     expect(src).not.toMatch(/^initConsent\(|^trackVisit\(\)|^suggestLanguage\(/m);
   });
 });
