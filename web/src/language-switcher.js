@@ -1,5 +1,5 @@
 // Language selector: keeps <select> and the active language in sync.
-import { applyStaticTranslations, currentLanguage, languageFromPath, setLanguage, t } from "./i18n.js";
+import { applyStaticTranslations, currentLanguage, languageFromPath, setLanguage, t, whenLoaded } from "./i18n.js";
 import { localizePath, stripLangPrefix } from "./shared/paths.ts";
 import { navigate } from "./router.js";
 
@@ -13,7 +13,7 @@ export function mountLanguageSwitcher(select, { storage, onChange = () => {} } =
     for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
   };
   sync(currentLanguage());
-  const change = (lang) => {
+  const change = (lang) => whenLoaded(lang, () => {
     if (!buttons.length) select.value = lang;
     setLanguage(lang, storage ? { storage } : {});
     sync(lang);
@@ -22,16 +22,18 @@ export function mountLanguageSwitcher(select, { storage, onChange = () => {} } =
     const { path } = stripLangPrefix(location.pathname);
     navigate(localizePath(path, currentLanguage()) + location.search + location.hash);
     onChange(currentLanguage());
-  };
+  });
   if (buttons.length) for (const b of buttons) b.addEventListener("click", () => change(b.dataset.lang));
   else select.addEventListener("change", () => change(select.value));
   // Back/forward between /x and /en/x: the selector follows the URL
   window.addEventListener("popstate", () => {
     const lang = languageFromPath(location.pathname);
-    sync(lang);
-    if (lang === currentLanguage()) return;
-    setLanguage(lang, storage ? { storage } : {});
-    applyStaticTranslations(document);
-    onChange(lang);
+    whenLoaded(lang, () => {
+      sync(lang);
+      if (lang === currentLanguage()) return;
+      setLanguage(lang, storage ? { storage } : {});
+      applyStaticTranslations(document);
+      onChange(lang);
+    });
   });
 }

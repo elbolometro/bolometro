@@ -1,7 +1,6 @@
 // UI translations with i18next. Catalogs live in locales/<lang>.json (same keys in every language).
 // To add a language: add its JSON, list it in SUPPORTED and add an <option> to the selector in index.html.
 import i18next from "i18next";
-import en from "./locales/en.json";
 import es from "./locales/es.json";
 import { localizePath, stripLangPrefix } from "./shared/paths.ts";
 
@@ -9,9 +8,10 @@ export const SUPPORTED = ["es", "en"];
 export const DEFAULT_LANGUAGE = "es";
 export const STORAGE_KEY = "bolometro.lang";
 
-// Catalogs are bundled, so initialization is synchronous and t() can be used right away
+// Only Spanish is bundled, so initialization is synchronous and t() can be used right away.
+// English is a separate chunk, loaded when needed (BOLO-256: initial JS budget).
 i18next.init({
-  resources: { es: { translation: es }, en: { translation: en } },
+  resources: { es: { translation: es } },
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: SUPPORTED,
@@ -22,8 +22,23 @@ i18next.init({
 
 export const t = (key, options) => i18next.t(key, options);
 
-/** Text in a given language without changing the active one (suggestion notice). */
-export const i18nFor = (lng, key) => i18next.t(key, { lng });
+const hasCatalog = (lng) => i18next.hasResourceBundle(lng, "translation");
+
+/** Loads the catalog of a language (no-op when it is already there). */
+export async function loadLanguage(lng) {
+  if (hasCatalog(lng) || lng !== "en") return;
+  const { default: en } = await import("./locales/en.json");
+  i18next.addResourceBundle("en", "translation", en);
+}
+
+let wanted = null;
+
+/** Runs `run` right away if the catalog is loaded, otherwise after loading it. A later call wins. */
+export function whenLoaded(lng, run) {
+  wanted = lng;
+  if (hasCatalog(lng)) return run();
+  loadLanguage(lng).then(() => { if (wanted === lng) run(); }).catch(() => {}); // no network: stay as we are
+}
 
 export const currentLanguage = () => i18next.language;
 
