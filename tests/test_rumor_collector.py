@@ -219,3 +219,9 @@ def test_real_config_and_data_are_consistent():
 
 def test_report_escapes_mentions_and_pipes():
     assert rc._md("a|b\n@someone") == "a/b @\u200bsomeone"
+
+
+def test_file_is_left_alone_when_nothing_changes(env):
+    env.rumors.write_text('{"rumors": []}\n', encoding="utf-8")  # valid, but not the format the collector writes
+    go(env, classifier=lambda item: None)
+    assert env.rumors.read_text(encoding="utf-8") == '{"rumors": []}\n'

@@ -8,6 +8,7 @@ Usage: python3 -m src.rumor_collector [--today AAAA-MM-DD] [--dry-run] [--report
 Needs ANTHROPIC_API_KEY for the real classifier; without it nothing is classified (0 calls).
 """
 import argparse
+import copy
 import datetime as dt
 import email.utils
 import json
@@ -343,6 +344,7 @@ def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, 
     official_outlets = {f["name"] for f in config["feeds"] if f.get("official")}
     classifier = classifier or claude_classifier(config.get("model", "claude-haiku-5-5"))
     rumors = json.loads(rumors_path.read_text(encoding="utf-8"))["rumors"] if rumors_path.exists() else []
+    original = copy.deepcopy(rumors)
     archive = json.loads(archive_path.read_text(encoding="utf-8"))["rumors"] if archive_path.exists() else []
     report = {"added": [], "source_added": [], "confirmed": [], "archived": [], "skipped_feeds": [], "calls": 0, "discarded": 0}
     report["archived"] = archive_expired(rumors, archive, today)
@@ -368,7 +370,7 @@ def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, 
             report["source_added"].append(cls["band"])
     validate_rumors({"rumors": rumors}, {r["band"]: hosts_for(r["band"], slugify(r["band"]), hosts, extra | {
         _host(src["url"]) for src in r["sources"] if src["outlet"] in official_outlets}) for r in rumors})
-    if write:
+    if write and rumors != original:  # nothing new: leave the file alone, a reformat would open an empty PR
         rumors_path.write_text(json.dumps({"rumors": rumors}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if report["archived"]:
             archive_path.write_text(json.dumps({"rumors": archive}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

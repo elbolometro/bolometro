@@ -49,11 +49,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          git fetch "$remote" bot/rumores-del-dia:refs/remotes/origin/bot/rumores-del-dia || true
+          # The remote is a URL, so git has no tracking ref for it: --force-with-lease needs the expected SHA
+          # spelled out, or it rejects every update as "stale info". Empty = the branch must not exist yet.
+          expected="$(git ls-remote "$remote" refs/heads/bot/rumores-del-dia | cut -f1)"
           git checkout -B bot/rumores-del-dia
           git add data/
           git commit -m "Rumores del dia"
-          git push --force-with-lease=bot/rumores-del-dia "$remote" bot/rumores-del-dia
+          git push --force-with-lease="bot/rumores-del-dia:$expected" "$remote" bot/rumores-del-dia
           open="$(gh pr list --head bot/rumores-del-dia --base main --state open --json number --jq '.[0].number // empty')"
           if [ -n "$open" ]; then
             gh pr edit "$open" --body-file notas/rumores.md
