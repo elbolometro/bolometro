@@ -288,13 +288,15 @@ export async function renderRoute({ listing, extras }, route, api = defaultApi, 
     redraws.set(listing, () => renderLoading(listing));
     refresh(listing);
     try {
-      const data = await api.fetchConcert(route.slug);
+      // The back link loads together with the data and is painted with the card: adding it later moves the page (CLS).
+      // Without its chunk the concert is still shown.
+      const [data, back] = await Promise.all([api.fetchConcert(route.slug), import("./back-link.js").catch(() => null)]);
       if (superseded()) return;
       const label = (lng) => t("concertName", { lng, band: data.band.name, city: data.city, date: data.date });
       headNames.set(listing, { route, es: label("es"), en: label("en") });
       redraws.set(listing, () => {
         renderConcertCard(listing, toViewModel({ concerts: [data] }, currentLanguage()).concerts[0]);
-        import("./back-link.js").then((m) => listing.prepend(m.backLink(link)));
+        if (back) listing.prepend(back.backLink(link));
       });
       extrasRedraws.set(extras, () => extras.replaceChildren(el("p", {}, link(`/bands/${encodeURIComponent(data.band.slug)}`, t("concertBandLink", { band: data.band.name })))));
       extrasRedraws.get(extras)();
