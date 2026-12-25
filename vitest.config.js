@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     root: ".",
     environment: "node",
+    setupFiles: ["tests-js/helpers/load-en.js"],
     include: ["tests-js/**/*.test.js"],
   },
 });
