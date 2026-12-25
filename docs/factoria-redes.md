@@ -18,6 +18,22 @@ Solo la última orden necesita Playwright con Chromium. Abrir index.html en la s
 
 El calendario reparte pilares por orden desde la fecha de inicio, lunes=0. Es una propuesta de seis huecos, sin consulta de festivos ni reservas. Mantener el mismo día semanal de inicio para conservar la rotación. Revisar especialmente el 25 de diciembre. El [contexto de la venta](../rrss/bolazo/contexto.md) queda fuera del copy salvo la referencia al homenaje. El nombre del artista no aparece en los dibujos.
 
+## Dry-run con el módulo de ARQ (BOLO-227)
+
+El motor de RRSS vive en ARQ (`scripts/rrss.py`, ARQ-213; BOLO-235). Bolazo conserva aquí su identidad, tono, estrategia, contenidos y fuentes (`rrss/bolazo/`, con `sources` en el perfil y la pieza, tomadas del [contexto](../rrss/bolazo/contexto.md)). El lanzador no copia el motor: recibe su ruta.
+
+```sh
+ARQ_RRSS_MODULE=<repo-de-ARQ>/scripts/rrss.py python3 rrss/bolazo/paquete.py --start 2026-12-16
+```
+
+También admite `--modulo` y `--out`. Escribe en `rrss/bolazo/salida/arq/` (ignorada por git) un borrador `draft` con `approval_required: true`; la entrega es `dry_run` con `published: false`. No pisa una versión distinta. Sin el módulo falla sin escribir. Web, Worker, build y CI no lo necesitan ni lo cargan.
+
+Medición del 25 de diciembre de 2026: menos de 0,1 s, 0 USD (sin llamadas externas ni proveedores de generación). **La publicación requiere aprobación manual**; este lanzador no publica.
+
+Paridad con `reels.py` en `cola-503`: `prompts.md`, `subtitulos.srt` y `buffer.json` idénticos; mismas fechas y pilares en `calendario.csv` (ARQ añade `project` y `status`, y `metadata.json`). **No hay paridad en `motores.md`**: el de ARQ solo conserva los fotogramas y pierde los bloques de animación de Flow, sus tiempos y las instrucciones de continuidad. Hasta que la haya, el kit de Flow sale de `reels.py` y `plugins/rrss-autopiloto/` no se elimina (tampoco `componer.mjs` ni `fondos.mjs`, sin equivalente en ARQ). Para comprobarlo: `ARQ_RRSS_MODULE=... python3 -m pytest -q tests/test_bolazo_paquete.py`.
+
+Relación con otros tickets: BOLO-221 creó el módulo opcional y la prueba con `reels.py`; este cambio separa la identidad del motor sobre esa base. BOLO-120 se coordina sobre la misma identidad de `rrss/bolazo/`. El radar y el descubrimiento de conciertos siguen en el producto. El enfoque editorial no cambia: Bolazo descubre planes para quien lee, no hace publicidad del festival.
+
 ## De los planos a Instagram
 
 1. Para otros motores llevar cada bloque de prompts.md al motor elegido. Probar primero el salto del tercer plano para detectar deformaciones. Usar como referencia el dibujo de Bolazo sin rótulos. [Runway](https://docs.dev.runwayml.com/changelog/) ofrece modelos verticales de imagen a vídeo. [Veo](https://ai.google.dev/gemini-api/docs/video) es una alternativa. Verificar duración y referencias compatibles por modelo. Si requiere más de cuatro segundos, recortar antes de sincronizar. Conservar modelo, semilla si existe y coste por intento. Presupuesto inicial de generación externa cero hasta fijar límite.
