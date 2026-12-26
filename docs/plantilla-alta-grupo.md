@@ -16,6 +16,10 @@ Copia este texto en la descripción del ticket Jira (tipo `Tarea`, resumen «Añ
   - Cada concierto futuro lleva `ticket_url` oficial de la ticketera (sin enlaces de afiliado ni parámetros de seguimiento) o `ticket_note`
     (`not_on_sale_yet`, `no_official_seller`, `free`, `door_only`), y `price` con `source` si la página de venta lo publica.
     Si no se puede, se justifica en `notes` o en `notas/investigacion.md`.
+  - Datos de venta: al dar de alta un concierto se busca inscripción, preventas, venta general (con horas), límite por persona,
+    precio dinámico, canales oficiales (incluida la sala o recinto y su taquilla) y reventa oficial. Es oficial lo que diga el grupo,
+    el promotor o la sala. Se rellena `sale` (ver `data/README.md`) solo con fuente verificable. Si aún no está a la venta,
+    `ticket_note: not_on_sale_yet` y `sale.on_sale_at` si se conoce.
   - Homónimos descartados registrados en `notas/investigacion.md`.
   - Si no hay 2 fuentes para ningún concierto futuro, el ticket se bloquea sin inventar datos.
 

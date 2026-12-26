@@ -26,4 +26,7 @@ Si el ticket es «Añadir grupo» (ver `docs/plantilla-alta-grupo.md`), crea `da
 - No inventes nada. Si ningún concierto futuro tiene 2 fuentes, no escribas datos: avisa para bloquear el ticket.
 - Ejecuta `python3 -m pytest -q` antes de terminar (no escribas código en `src/`).
 
+## Datos de venta
+Al dar de alta un concierto busca: inscripción (y fecha límite), preventas (y tipo), venta general con hora, límite por persona, precio dinámico, puntos de venta oficiales (ticketera, web de la sala o recinto, taquilla física) y reventa oficial. Un vendedor es oficial solo si lo dice el grupo, el promotor o la sala. Rellena `sale` (ver `data/README.md`) solo con fuente verificable en `sale.source`. Si aún no está a la venta: `ticket_note: not_on_sale_yet` y `sale.on_sale_at` si se conoce.
+
 Termina respondiendo con: cuántos registros encontraste, las fuentes principales y las dudas.
