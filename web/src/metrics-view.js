@@ -24,6 +24,19 @@ function coverageSection(cov) {
   return el("section", { className: "data-coverage" }, el("h2", {}, t("metricsCoverageHeading")), el("p", { className: "favorites-note" }, t("metricsCoverageNote")), list);
 }
 
+// BOLO-140: page views arriving with ?ref=, counted by the Worker (no consent involved)
+function referralsSection(referrals) {
+  const section = el("section", { className: "referrals" }, el("h2", {}, t("referralsHeading")), el("p", { className: "favorites-note" }, t("referralsNote")));
+  const days = referrals?.days ?? [];
+  if (!days.length) section.append(el("p", { className: "empty" }, t("metricsNoData")));
+  else {
+    section.append(el("table", { className: "metrics-top" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t("referralsColDay")), el("th", { scope: "col" }, t("referralsColVisits")))),
+      el("tbody", {}, ...days.map((d) => el("tr", {}, el("th", { scope: "row" }, d.date), el("td", {}, String(d.instagram)))))));
+  }
+  return section;
+}
+
 // BOLO-97: real-user Core Web Vitals. Official thresholds (good / poor); colour is never alone: there is always text.
 const VITAL_LIMITS = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25] };
 const VITAL_ORDER = ["LCP", "INP", "CLS"];
@@ -126,6 +139,7 @@ export function paintMetrics(container, report, vitals = null) {
     table.append(el("tbody", {}, ...topBands.map((b) => el("tr", {}, el("td", {}, b.name), el("td", {}, String(b.count))))));
     nodes.push(table);
   }
+  nodes.push(referralsSection(report?.referrals));
   if (report?.dataCoverage) nodes.push(coverageSection(report.dataCoverage));
   if (vitals) nodes.push(vitalsSection(vitals));
   container.replaceChildren(...nodes);
