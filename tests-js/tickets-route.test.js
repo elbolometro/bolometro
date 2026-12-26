@@ -23,7 +23,7 @@ describe("view", () => {
     const box = document.createElement("div");
     paintTickets(box, [], { now: NOW });
     expect(box.querySelector("#tickets-empty").textContent).toBe("Sin ventas pr\u00f3ximas.");
-    const c = { slug: "a", bandSlug: "a", artist: "A", date: "2027-06-01", city: "Madrid", ticketUrl: "https://t.example/e", sale: { on_sale_at: "2026-12-10T10:00" } };
+    const c = { slug: "a", bandSlug: "a", artist: "A", date: "2027-06-01", city: "Madrid", ticketUrl: "https://t.example/e", sale: { checked_on: "2026-12-08", on_sale_at: "2026-12-10T10:00" } };
     paintTickets(box, [c], { now: NOW });
     expect(box.querySelector(".ticket-strip")).not.toBeNull();
     expect(box.querySelector(".strip-all")).toBeNull();

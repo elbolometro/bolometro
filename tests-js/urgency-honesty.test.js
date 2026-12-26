@@ -1,7 +1,7 @@
 // BOLO-154: every urgency text must come from a dated datum that is still current.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BACK_ON_SALE_DAYS, LIMITED_STALE_AFTER_DAYS, NEW_DAYS, saleState, saleTexts } from "../web/src/shared/sale-state.ts";
+import { BACK_ON_SALE_DAYS, LIMITED_STALE_AFTER_DAYS, NEW_DAYS, SALE_STALE_AFTER_DAYS, saleState, saleTexts } from "../web/src/shared/sale-state.ts";
 import { buildStrip } from "../web/src/ticket-strip.js";
 import { addDays, daysBetween, todayInMadrid } from "../web/src/shared/dates.ts";
 
@@ -47,6 +47,12 @@ describe("urgency texts need a current datum", () => {
       expect(saleState(c, now).kind).toBe(kind);
       expect(buildStrip([c], { now }).length).toBeGreaterThan(0);
       expect(saleState({ ...concert, sale: {} }, now).kind).toBe("on_sale");
+      for (const checked_on of [ago(SALE_STALE_AFTER_DAYS + 1), addDays(today, 1), undefined]) {
+        const stale = { ...concert, sale: { ...sale, checked_on } };
+        expect(saleState(stale, now).kind).toBe("unknown");
+        expect(keys(stale)).toEqual(["saleUnknown"]);
+        expect(buildStrip([stale], { now })).toEqual([]);
+      }
     }
   });
 
@@ -56,7 +62,8 @@ describe("urgency texts need a current datum", () => {
     expect(all.length).toBeGreaterThan(0);
     for (const c of all) {
       const state = saleState(c, now);
-      if (["presale_open", "registration_open", "on_sale_soon"].includes(state.kind)) expect(c.sale?.checked_on, JSON.stringify(c.sale)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (["presale_open", "registration_open", "on_sale_soon"].includes(state.kind)) expect(c.sale?.checked_on, JSON.stringify(c.sale)).toBeDefined();
+      if (["presale_open", "registration_open", "on_sale_soon"].includes(state.kind)) expect(daysBetween(c.sale.checked_on, today)).toBeLessThanOrEqual(SALE_STALE_AFTER_DAYS);
       if (state.kind === "limited") expect(daysBetween(c.ticket_check.checked_on, today)).toBeLessThanOrEqual(LIMITED_STALE_AFTER_DAYS);
       if (state.kind === "back_on_sale") expect(c.history.some((h) => h.from === "sold_out" && daysBetween(h.on, today) <= BACK_ON_SALE_DAYS)).toBe(true);
       if (state.isNew) expect(daysBetween(c.announced_on, today)).toBeLessThanOrEqual(NEW_DAYS);

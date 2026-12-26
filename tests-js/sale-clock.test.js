@@ -9,7 +9,7 @@ import { renderSaleAction, renderSaleStamp, stateOf } from "../web/src/sale-view
 import { madridToUtcMs } from "../web/src/shared/dates.ts";
 
 const T0 = new Date(madridToUtcMs("2026-12-10", "09:00"));
-const concert = (slug, sale, extra = {}) => ({ slug, artist: `Grupo ${slug}`, bandSlug: slug, city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", ticketUrl: "https://t.example/x", status: null, sale, ...extra });
+const concert = (slug, rawSale, extra = {}, sale = rawSale && { checked_on: "2026-12-10", ...rawSale }) => ({ slug, artist: `Grupo ${slug}`, bandSlug: slug, city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", ticketUrl: "https://t.example/x", status: null, sale, ...extra });
 
 // A row like the real one: a stamp slot and an action
 function build(c) {
@@ -152,8 +152,9 @@ describe("sale-clock", () => {
     start();
     expect(vi.getTimerCount()).toBe(1);
     vi.advanceTimersByTime(2 ** 31 - 1);
-    expect(vi.getTimerCount()).toBe(1); // woke up, nothing changed and it armed again
-    expect(announcer().textContent).toBe("");
+    expect(vi.getTimerCount()).toBe(1); // woke up and armed again
+    // BOLO-154: 24 days later the sale check is stale, so the countdown is withdrawn
+    expect(announcer().textContent).not.toBe("");
   });
 
   it("without key instants (no sale data) it arms no timer", () => {

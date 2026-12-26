@@ -8,8 +8,9 @@ import en from "../web/src/locales/en.json";
 
 const NOW = new Date(madridToUtcMs("2026-12-08", "12:00"));
 const c = (slug, sale, extra = {}) => ({
-  slug, bandSlug: slug, artist: `Grupo ${slug}`, city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", sale, ...extra,
+  slug, bandSlug: slug, artist: `Grupo ${slug}`, city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", sale: dated(sale), ...extra,
 });
+const dated = (sale) => sale && { checked_on: "2026-12-08", ...sale };
 const reg = c("r", { presales: [{ starts_at: "2027-01-10T10:00", registration_url: "https://r.example/", registration_ends_at: "2026-12-09T22:00" }] });
 const soon = c("s", { on_sale_at: "2026-12-09T10:00" });
 const opts = { now: NOW, favorites: new Set() };

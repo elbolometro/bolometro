@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe("row with the sale state", () => {
   it("on sale soon: stamp next to the date info, 'Remind me' as the main action and only once in the menu (narrow)", () => {
-    paint(concert({ sale: { on_sale_at: "2026-12-10T18:00" } }));
+    paint(concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T18:00" } }));
     const li = container.querySelector("li.concert");
     expect(li.querySelector(".labels .sale-stamp").textContent).toBe("A la venta hoy a las 18:00");
     expect(li.querySelector(".row-actions button.remind").textContent).toBe("Av\u00edsame");
@@ -61,14 +61,14 @@ describe("row with the sale state", () => {
   });
 
   it("presale and registration are the main action", () => {
-    paint(concert({ sale: { presales: [{ starts_at: "2026-12-09T10:00", ends_at: "2026-12-11T10:00", url: "https://pre.example/p" }] } }));
+    paint(concert({ sale: { checked_on: "2026-12-10", presales: [{ starts_at: "2026-12-09T10:00", ends_at: "2026-12-11T10:00", url: "https://pre.example/p" }] } }));
     const link = container.querySelector(".row-actions a.tickets");
     expect(link.textContent).toBe("Preventa");
     expect(link.getAttribute("href")).toBe("https://pre.example/p");
   });
 
   it("sold out with official resale: secondary resale link and no seller link; the status label says it", () => {
-    paint(concert({ status: "sold_out", sale: { resale: { url: "https://reventa.example/o" } } }));
+    paint(concert({ status: "sold_out", sale: { checked_on: "2026-12-10", resale: { url: "https://reventa.example/o" } } }));
     const li = container.querySelector("li.concert");
     expect(li.querySelectorAll(".sale-stamp")).toHaveLength(0);
     expect(li.querySelector(".status").textContent).toBe("Agotado");
@@ -85,7 +85,7 @@ describe("row with the sale state", () => {
 
 describe("clock of the list", () => {
   it("the row changes by itself, the announcement is one and aggregated, and there is a single timer", () => {
-    paint(concert({ sale: { on_sale_at: "2026-12-10T10:00" } }), concert({ sale: { on_sale_at: "2026-12-10T10:00" } }), concert());
+    paint(concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } }), concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } }), concert());
     expect(container.querySelectorAll(".sale-stamp")).toHaveLength(2);
     expect(vi.getTimerCount()).toBe(1);
     vi.advanceTimersByTime(61 * 60 * 1000);
@@ -97,14 +97,14 @@ describe("clock of the list", () => {
   });
 
   it("repainting the list (a filter, the language) leaves one timer, not one per paint", () => {
-    const data = [concert({ sale: { on_sale_at: "2026-12-10T10:00" } }), concert({ sale: { on_sale_at: "2026-12-11T10:00" } })];
+    const data = [concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } }), concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-11T10:00" } })];
     const state = {};
     for (let i = 0; i < 4; i += 1) renderList(container, view(...data), state, { linkBands: true });
     expect(vi.getTimerCount()).toBe(1);
   });
 
   it("the concert page also registers its row and leaves no timer from the list", () => {
-    paint(concert({ sale: { on_sale_at: "2026-12-10T10:00" } }));
+    paint(concert({ sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } }));
     expect(vi.getTimerCount()).toBe(1);
     renderConcertCard(container, concert());
     expect(vi.getTimerCount()).toBe(0);
@@ -114,7 +114,7 @@ describe("clock of the list", () => {
 
 describe("featured card and strip on the clock (BOLO-148)", () => {
   it("when the sale opens with the page open, the featured card and the strip repaint by themselves", () => {
-    const c = concert({ isNext: true, daysTo: 100, sale: { on_sale_at: "2026-12-10T10:00" } });
+    const c = concert({ isNext: true, daysTo: 100, sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } });
     renderList(container, view(c, concert()), {}, { linkBands: true, featured: true });
     const featured = () => container.querySelector("section.featured");
     expect(featured().querySelector("button.remind")).not.toBeNull();
@@ -129,7 +129,7 @@ describe("featured card and strip on the clock (BOLO-148)", () => {
   });
 
   it("repainting the list does not leak timers", () => {
-    const c = concert({ isNext: true, daysTo: 100, sale: { on_sale_at: "2026-12-10T10:00" } });
+    const c = concert({ isNext: true, daysTo: 100, sale: { checked_on: "2026-12-10", on_sale_at: "2026-12-10T10:00" } });
     for (let i = 0; i < 3; i += 1) renderList(container, view(c, concert()), {}, { linkBands: true, featured: true });
     expect(vi.getTimerCount()).toBe(1);
   });
