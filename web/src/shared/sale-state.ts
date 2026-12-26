@@ -15,6 +15,8 @@ import {
 export const LIMITED_STALE_AFTER_DAYS = 3;
 export const BACK_ON_SALE_DAYS = 3;
 export const NEW_DAYS = 7;
+/** A sale countdown needs `sale.checked_on` this recent (same window as prices). */
+export const SALE_STALE_AFTER_DAYS = 14;
 
 export type SaleKind =
   | "cancelled"
@@ -223,7 +225,16 @@ export function saleState(
 
   if (backOnSale) return { ...rest, kind: "back_on_sale" };
 
+  const generalOpen = onSaleMs !== null && ms >= onSaleMs;
+  const next = steps.find((s) => s.step.type !== "registration");
   const open = presales.find((p) => p.start <= ms && ms < p.end);
+  const registration = presales
+    .filter((p) => p.regEnd !== null && ms < p.regEnd && ms < p.start)
+    .sort((a, b) => (a.regEnd ?? 0) - (b.regEnd ?? 0))[0];
+  // BOLO-154: no countdown without a current check; nor «on sale», since a sale phase is still pending
+  const saleIsCurrent = within(pick(sale, "checked_on", "checkedOn"), today, SALE_STALE_AFTER_DAYS);
+  if (!saleIsCurrent && (open || registration?.regEndsAt || (!generalOpen && next)))
+    return { ...rest, kind: "unknown" };
   if (open)
     return {
       ...rest,
@@ -235,9 +246,6 @@ export function saleState(
       limitPerPerson: open.limit,
     };
 
-  const registration = presales
-    .filter((p) => p.regEnd !== null && ms < p.regEnd && ms < p.start)
-    .sort((a, b) => (a.regEnd ?? 0) - (b.regEnd ?? 0))[0];
   if (registration?.regEndsAt)
     return {
       ...rest,
@@ -248,8 +256,6 @@ export function saleState(
       limitPerPerson: registration.limit,
     };
 
-  const generalOpen = onSaleMs !== null && ms >= onSaleMs;
-  const next = steps.find((s) => s.step.type !== "registration");
   if (!generalOpen && next)
     return { ...rest, kind: "on_sale_soon", opensAt: next.step.at, limitPerPerson: next.step.limitPerPerson };
 

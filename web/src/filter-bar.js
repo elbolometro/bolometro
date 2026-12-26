@@ -271,7 +271,10 @@ export function renderQuickChips({ concerts, filters, update, now = new Date() }
     ...CHIPS.map(([id, key]) => {
       const on = active.includes(id);
       const node = button({ class: "chip tint-default", "aria-pressed": String(on), "data-chip": id }, "",
-        () => update(toggleChip(filters, id, now), `chip:${id}`));
+        () => {
+          if (!on) track("quick_filter", { chip: id }); // BOLO-154: only activations
+          update(toggleChip(filters, id, now), `chip:${id}`);
+        });
       const paint = (n) => {
         node.textContent = `${t(key)} ${n}`;
         node.disabled = n === 0 && !on;

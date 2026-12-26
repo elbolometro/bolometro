@@ -9,6 +9,7 @@ import { currentLanguage, t } from "./i18n.js";
 import { favorites } from "./favorites.js";
 import { reminderMilestones } from "./reminders.js";
 import { renderSaleAction, stateOf } from "./sale-view.js";
+import { track } from "./analytics.js";
 import { saleInput } from "./view.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -242,11 +243,15 @@ export function renderTicketsBlock(c, { now = new Date(), priceNode = null } = {
   section.append(status);
   const off = state.kind === "cancelled" || state.kind === "postponed";
   if (off) return section;
-  const action = renderSaleAction(c, state, { now, anchor: id, className: "tickets sale-large", pageLink: false, id: `${id}-main` });
+  const action = renderSaleAction(c, state, { now, anchor: id, className: "tickets sale-large", placement: "concert", pageLink: false, id: `${id}-main` });
   if (action) section.append(el("p", { class: "sale-main" }, action));
   if (priceNode) section.append(el("p", { class: "sale-price" }, priceNode));
   const meta = saleMeta(c, state);
   if (meta.length) section.append(el("ul", { class: "sale-meta" }, ...meta.map((m) => el("li", { class: m.cls }, m.text))));
   for (const part of [renderSaleTimeline(c, state, now), renderWhereToBuy(c, state), renderIfSoldOut(c, state)]) if (part) section.append(part);
+  // BOLO-154: the calendar, channel and resale links are ticket clicks too (the main action tracks its own)
+  section.addEventListener("click", (e) => {
+    if (e.target.closest?.("a.sale-step-link, a.sale-channel-link, a.sale-resale")) track("ticket_click", { placement: "concert", saleKind: state.kind });
+  });
   return section;
 }

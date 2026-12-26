@@ -4,7 +4,8 @@ export const VISITED_KEY = "bolometro.visited.v1";
 // BOLO-97: version of the consent text. Whoever accepted before vitals existed (no version) keeps favorites analytics
 // but does NOT send vitals until accepting again.
 export const CONSENT_VERSION_KEY = "bolometro.analytics-consent-version.v1";
-export const CONSENT_VERSION = "2";
+// BOLO-154: "3" also covers ticket clicks and quick filters. "2" keeps vitals; those events need "3".
+export const CONSENT_VERSION = "3";
 export const SESSION_KEY = "bolometro.visit-sent.v1";
 // Closing the notice means "not for now": ask again only after SNOOZE_DAYS
 export const SNOOZE_KEY = "bolometro.analytics-snooze.v1";
@@ -39,9 +40,12 @@ function storedVersion() {
 }
 
 /** Consent that also covers Web Vitals: granted with the current version. */
-export const hasVitalsConsent = () => hasConsent() && storedVersion() === CONSENT_VERSION;
+export const hasVitalsConsent = () => hasConsent() && ["2", CONSENT_VERSION].includes(storedVersion());
 
-/** Accepted an older text (favorites only): the notice must be shown again to measure vitals. */
+/** BOLO-154: consent that also covers ticket clicks and quick filters. */
+export const hasUsageConsent = () => hasConsent() && storedVersion() === CONSENT_VERSION;
+
+/** Accepted an older text: the notice is shown again so the newer measurements can be accepted. */
 export const needsReconsent = () => hasConsent() && storedVersion() !== CONSENT_VERSION;
 
 /** Saves the decision. Denying also forgets the "already visited" flag. Returns false if it could not be saved. */

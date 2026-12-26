@@ -75,6 +75,7 @@ Las claves van en inglés (snake_case); `python3 -m pytest -q` rechaza cualquier
 - `sale` (opcional, BOLO-144): datos de venta. Objeto con `on_sale_at` (`AAAA-MM-DDTHH:MM`, hora de Madrid, o `null`; antes del concierto),
   `limit_per_person` (entero 1-20 o `null`), `price_may_vary` (bool o `null`), `presales` (0-6), `channels` (0-6), `resale` (opcional, solo reventa oficial)
   y `source` (https) y `checked_on` (fecha), ambos obligatorios si hay `sale`.
+  - Honestidad (BOLO-154, `tests-js/urgency-honesty.test.js`): «Pocas entradas» exige `ticket_check.checked_on` de 3 días o menos, «Vuelven a la venta» un `history` de 3 días o menos y «Nuevo» un `announced_on` de 7 días o menos. Las cuentas atrás de preventa, inscripción y venta salen de fechas de `sale` y caducan al pasar la fecha; además exigen `sale.checked_on` de 14 días o menos (`SALE_STALE_AFTER_DAYS`): sin él, o más antiguo, el estado es «sin información de venta».
   - Preventa: `name`, `kind` (`artist|fan_club|promoter|venue|bank|ticketer|other`), `starts_at` (antes del concierto), `ends_at` (opcional, posterior a `starts_at`),
     `code_required` (bool o `null`), `limit_per_person`, `url`, y `registration_url` + `registration_ends_at` (van juntos o ninguno; la inscripción termina antes de `starts_at`).
   - Canal: `kind` (`ticketer|venue_web|box_office|promoter|other`), `name`, `url` (https o `null`, obligatoria la clave) y `note` opcional (texto plano, máx. 100).

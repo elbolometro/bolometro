@@ -295,12 +295,17 @@ paths:
               properties:
                 name:
                   type: string
-                  enum: [favorite_added, favorite_removed, favorite_undo, favorites_filter_toggled, favorites_page_viewed, ticket_click_from_favorites, visit]
+                  enum: [favorite_added, favorite_removed, favorite_undo, favorites_filter_toggled, favorites_page_viewed, ticket_click_from_favorites, visit, reminder_add, ticket_click, quick_filter]
                 source: { type: string, enum: [band, concert, directory, favorites] }
                 band_id: { type: string }
                 undo_of: { type: string, enum: [add, remove] }
                 favorites_count: { type: integer, minimum: 0, maximum: 200 }
                 returning: { type: boolean }
+                channel: { type: string, enum: [ics, google, follow], description: "reminder_add only" }
+                milestone: { type: string, enum: [registration, presale, on_sale], description: "reminder_add only" }
+                placement: { type: string, enum: [featured, rail, row, concert, entradas], description: "ticket_click only" }
+                sale_kind: { type: string, enum: [cancelled, postponed, back_on_sale, sold_out, presale_open, registration_open, on_sale_soon, limited, on_sale, free, door_only, unknown], description: "ticket_click only" }
+                chip: { type: string, enum: [weekend, on_sale, soon, limited, favorites], description: "quick_filter only" }
       responses:
         "204": { description: Counted }
         "400": { description: Invalid event or broken JSON }
@@ -428,6 +433,19 @@ paths:
                       filterToggled: { type: integer }
                       favoritesPageViews: { type: integer }
                       ticketClicksFromFavorites: { type: integer }
+                  reminders:
+                    type: object
+                    description: Reminders added, counted both by channel and by milestone.
+                    additionalProperties: { type: integer }
+                  ticketClicks:
+                    type: object
+                    properties:
+                      byPlacement: { type: object, additionalProperties: { type: integer } }
+                      byKind: { type: object, additionalProperties: { type: integer } }
+                  quickFilters:
+                    type: object
+                    description: Times each quick filter chip was activated.
+                    additionalProperties: { type: integer }
                   topBands:
                     type: array
                     items:

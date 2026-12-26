@@ -16,7 +16,7 @@ vi.mock("../web/src/analytics.js", async (original) => ({ ...(await original()),
 const NOW = new Date(madridToUtcMs("2026-12-10", "12:00"));
 const SELLER = "https://tickets.example/x";
 const base = { slug: "g-madrid", artist: "Grupo", bandSlug: "g", city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", ticketUrl: SELLER, status: null };
-const withSale = (sale, extra = {}) => ({ ...base, sale, ...extra });
+const withSale = (sale, extra = {}) => ({ ...base, sale: sale && { checked_on: "2026-12-10", ...sale }, ...extra });
 const render = (c, now = NOW) => renderTicketsBlock(c, { now });
 const links = (node) => [...node.querySelectorAll("a")].map((a) => a.getAttribute("href"));
 

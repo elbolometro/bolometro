@@ -1,11 +1,12 @@
 // Favorites analytics. Always a local DOM event + optional hook (no slug in them).
 // Only with explicit consent (consent.js) the event is also sent, anonymously, to POST /api/events.
-import { hasConsent, SESSION_KEY, VISITED_KEY } from "./consent.js";
+import { hasConsent, hasUsageConsent, SESSION_KEY, VISITED_KEY } from "./consent.js";
 import { favorites } from "./favorites.js";
 import { stripLangPrefix } from "./shared/paths.ts";
 
 export const EVENTS = [
   "favorite_add", "favorite_remove", "favorite_undo", "favorites_view", "favorites_filter_toggle", "ticket_click_from_favorites", "reminder_add",
+  "ticket_click", "quick_filter",
 ];
 export const SOURCES = ["band", "concert", "directory", "favorites"];
 export const EVENTS_URL = "/api/events";
@@ -20,7 +21,10 @@ const WIRE_NAMES = {
   favorites_filter_toggle: "favorites_filter_toggled",
   ticket_click_from_favorites: "ticket_click_from_favorites",
   reminder_add: "reminder_add",
+  ticket_click: "ticket_click",
+  quick_filter: "quick_filter",
 };
+const USAGE_EVENTS = ["ticket_click", "quick_filter"];
 const BAND_EVENTS = ["favorite_add", "favorite_remove", "favorite_undo"];
 const SLUG_PATTERN = /^[a-z0-9-]{1,100}$/;
 
@@ -34,7 +38,7 @@ function send(payload) {
   }
 }
 
-/** `props`: source (one of SOURCES), slug (band events only), undoOf ("add" | "remove", undo only). */
+/** `props`: source (one of SOURCES), slug (band events only), undoOf ("add" | "remove", undo only), placement + saleKind (ticket_click), chip (quick_filter). */
 export function track(name, props = {}) {
   if (!EVENTS.includes(name)) return;
   const detail = { name };
@@ -46,7 +50,7 @@ export function track(name, props = {}) {
     // A failing hook must never break the page
   }
   try {
-    if (!hasConsent()) return;
+    if (!(USAGE_EVENTS.includes(name) ? hasUsageConsent() : hasConsent())) return;
     const payload = { name: WIRE_NAMES[name], favorites_count: Math.min(favorites.list().length, 200) };
     if (detail.source) payload.source = detail.source;
     if (name === "reminder_add") {
@@ -55,6 +59,9 @@ export function track(name, props = {}) {
       payload.channel = props.channel;
       payload.milestone = props.milestone;
     }
+    // BOLO-154: never the band, only where it was clicked, the sale state and the chip (the server has the allowlists)
+    if (name === "ticket_click") Object.assign(payload, { placement: props.placement, sale_kind: props.saleKind });
+    if (name === "quick_filter") payload.chip = props.chip;
     if (BAND_EVENTS.includes(name)) {
       if (!SLUG_PATTERN.test(props.slug ?? "")) return;
       payload.band_id = props.slug;
