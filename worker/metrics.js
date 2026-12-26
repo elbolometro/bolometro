@@ -6,15 +6,24 @@ import { applyVital, vitalLimitReached } from "./vitals.js";
 // No visitor identifier exists: every ratio is computed over visits, not over people.
 export const EVENT_NAMES = [
   "favorite_added", "favorite_removed", "favorite_undo", "favorites_filter_toggled",
-  "favorites_page_viewed", "ticket_click_from_favorites", "visit", "reminder_add",
+  "favorites_page_viewed", "ticket_click_from_favorites", "visit", "reminder_add", "ticket_click", "quick_filter",
 ];
+// BOLO-154: closed lists, never a slug. SALE_KINDS mirrors SaleKind (web/src/shared/sale-state.ts)
+export const PLACEMENTS = ["featured", "rail", "row", "concert", "entradas"];
+export const SALE_KINDS = [
+  "cancelled", "postponed", "back_on_sale", "sold_out", "presale_open", "registration_open",
+  "on_sale_soon", "limited", "on_sale", "free", "door_only", "unknown",
+];
+export const CHIP_IDS = ["weekend", "on_sale", "soon", "limited", "favorites"];
 export const REMINDER_CHANNELS = ["ics", "google", "follow"];
 export const REMINDER_MILESTONES = ["registration", "presale", "on_sale"];
 export const SOURCES = ["band", "concert", "directory", "favorites"];
 export const MAX_BODY = 1024;
 export const MAX_FAVORITES = 200;
 const BAND_EVENTS = ["favorite_added", "favorite_removed", "favorite_undo"];
-const KEYS = ["name", "source", "band_id", "favorites_count", "returning", "undo_of", "channel", "milestone"];
+const KEYS = ["name", "source", "band_id", "favorites_count", "returning", "undo_of", "channel", "milestone", "placement", "sale_kind", "chip"];
+
+const zeros = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
 
 export const emptyCounters = () => ({
   visits: 0, visitsWithFavorites: 0, sumFavorites: 0,
@@ -22,6 +31,8 @@ export const emptyCounters = () => ({
   filterToggled: 0, ticketClicksFromFavorites: 0, favoritesPageViews: 0,
   added: 0, removed: 0, undo: 0,
   reminders: { ics: 0, google: 0, follow: 0, registration: 0, presale: 0, on_sale: 0 }, // BOLO-149, no slug
+  clicks: { placement: zeros(PLACEMENTS), kind: zeros(SALE_KINDS) }, // BOLO-154
+  chips: zeros(CHIP_IDS),
   bands: {}, // slug -> { added, removed }
 });
 
@@ -41,6 +52,16 @@ export async function validateEvent(body, knownSlug) {
     event.channel = channel;
     event.milestone = milestone;
   } else if (channel !== undefined || milestone !== undefined) return { error: "Unexpected property" };
+  const { placement, sale_kind: saleKind, chip } = body;
+  if (name === "ticket_click") {
+    if (!PLACEMENTS.includes(placement)) return { error: "Invalid placement" };
+    if (!SALE_KINDS.includes(saleKind)) return { error: "Invalid sale_kind" };
+    Object.assign(event, { placement, sale_kind: saleKind });
+  } else if (placement !== undefined || saleKind !== undefined) return { error: "Unexpected property" };
+  if (name === "quick_filter") {
+    if (!CHIP_IDS.includes(chip)) return { error: "Invalid chip" };
+    event.chip = chip;
+  } else if (chip !== undefined) return { error: "Unexpected property" };
   if (BAND_EVENTS.includes(name)) {
     if (typeof bandId !== "string" || !(await knownSlug(bandId))) return { error: "Invalid band_id" };
     event.band_id = bandId;
@@ -64,6 +85,11 @@ export async function validateEvent(body, knownSlug) {
 /** Returns new counters with the event applied (input is not mutated). */
 export function applyEvent(counters, event) {
   const c = { ...emptyCounters(), ...counters, bands: { ...counters?.bands }, reminders: { ...emptyCounters().reminders, ...counters?.reminders } };
+  c.clicks = {
+    placement: { ...emptyCounters().clicks.placement, ...counters?.clicks?.placement },
+    kind: { ...emptyCounters().clicks.kind, ...counters?.clicks?.kind },
+  };
+  c.chips = { ...emptyCounters().chips, ...counters?.chips };
   const band = (slug, key) => {
     c.bands[slug] = { added: 0, removed: 0, ...c.bands[slug] };
     c.bands[slug][key]++;
@@ -81,6 +107,8 @@ export function applyEvent(counters, event) {
     case "favorites_page_viewed": c.favoritesPageViews++; break;
     case "ticket_click_from_favorites": c.ticketClicksFromFavorites++; break;
     case "reminder_add": c.reminders[event.channel]++; c.reminders[event.milestone]++; break;
+    case "ticket_click": c.clicks.placement[event.placement]++; c.clicks.kind[event.sale_kind]++; break;
+    case "quick_filter": c.chips[event.chip]++; break;
     case "visit":
       c.visits++;
       c.sumFavorites += event.favorites_count;
@@ -126,6 +154,11 @@ export async function buildReport(counters, nameOf, limit = 10) {
       favoritesPageViews: c.favoritesPageViews, ticketClicksFromFavorites: c.ticketClicksFromFavorites,
     },
     reminders: { ...emptyCounters().reminders, ...c.reminders },
+    ticketClicks: {
+      byPlacement: { ...emptyCounters().clicks.placement, ...c.clicks?.placement },
+      byKind: { ...emptyCounters().clicks.kind, ...c.clicks?.kind },
+    },
+    quickFilters: { ...emptyCounters().chips, ...c.chips },
     topBands,
   };
 }

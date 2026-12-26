@@ -1,5 +1,6 @@
 // /metrics page: aggregated anonymous favorites indicators. Text nodes only.
 import { currentLanguage, t } from "./i18n.js";
+import { CHIPS } from "./quick-filters.js";
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -101,6 +102,24 @@ function vitalsSection(vitals) {
   return section;
 }
 
+// BOLO-154: aggregated counters as label/count tables
+function countTable(headingKey, rows) {
+  const table = el("table", { className: "metrics-top" });
+  table.append(el("caption", {}, t(headingKey)));
+  table.append(el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t("metricsColItem")), el("th", { scope: "col" }, t("metricsColValue")))));
+  table.append(el("tbody", {}, ...rows.map(([label, value]) => el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, String(value ?? 0))))));
+  return table;
+}
+
+function usageSection({ ticketClicks = {}, reminders = {}, quickFilters = {} }) {
+  const named = (counts, prefix) => Object.entries(counts).map(([id, n]) => [t(`${prefix}_${id}`), n]);
+  return el("section", { className: "usage-metrics" }, el("h2", {}, t("metricsUsageHeading")),
+    countTable("metricsByPlacement", named(ticketClicks.byPlacement ?? {}, "metricsPlacement")),
+    countTable("metricsByKind", named(ticketClicks.byKind ?? {}, "metricsKind")),
+    countTable("metricsReminders", named(reminders, "metricsReminder")),
+    countTable("metricsChips", CHIPS.map(([id, key]) => [t(key), quickFilters[id]])));
+}
+
 /** `report`: /api/metrics response. `vitals`: /api/vitals response, or null if it could not be loaded. */
 export function paintMetrics(container, report, vitals = null) {
   const { indicators = {}, counts = {}, topBands = [] } = report ?? {};
@@ -126,6 +145,7 @@ export function paintMetrics(container, report, vitals = null) {
     table.append(el("tbody", {}, ...topBands.map((b) => el("tr", {}, el("td", {}, b.name), el("td", {}, String(b.count))))));
     nodes.push(table);
   }
+  if (report?.ticketClicks) nodes.push(usageSection(report));
   if (report?.dataCoverage) nodes.push(coverageSection(report.dataCoverage));
   if (vitals) nodes.push(vitalsSection(vitals));
   container.replaceChildren(...nodes);

@@ -2,7 +2,7 @@
 // What is said and which action is the main one comes from saleState (single source); this file only draws it.
 import { ACTION_KEYS, primaryAction, saleState, saleTexts } from "./shared/sale-state.ts";
 import { concertPath } from "./shared/paths.ts";
-import { trackTicketClick } from "./analytics.js";
+import { track as trackEvent, trackTicketClick } from "./analytics.js";
 import { currentLanguage, localHref, t } from "./i18n.js";
 import { reminderMilestones } from "./reminders.js";
 import { saleInput } from "./view.js";
@@ -64,14 +64,18 @@ export function remindButton(c, anchor, { className = "remind", id = `${anchor}-
  * Main sale action of a concert, or null. By kind of action (primaryAction):
  * register / presale / buy -> external link; remind -> button that opens the sheet (link to the concert page if there are
  * no milestones, never a dead button); resale -> secondary official-resale link; sold out without resale -> plain text.
- * Options: className (base class, default "tickets"), anchor, now, withPrice, track, pageLink, labelKey, place, id.
+ * Options: className (base class, default "tickets"), anchor, now, withPrice, track, pageLink, labelKey, place, id,
+ * placement (BOLO-154: "featured" | "rail" | "row" | "concert" | "entradas"). `track` only affects the favorites metric.
  */
 export function renderSaleAction(c, state, options = {}) {
-  const { className = "tickets", anchor = c.slug ?? c.date, now = new Date(), withPrice = false, track = true, pageLink = true, labelKey, place } = options;
+  const { className = "tickets", anchor = c.slug ?? c.date, now = new Date(), withPrice = false, track = true, pageLink = true, labelKey, place, placement = "row" } = options;
   const named = { labelKey, place };
   const link = (url, text, secondary, tracked) => {
     const a = el("a", { href: url, rel: "noopener noreferrer", target: "_blank", class: secondary ? `${className} secondary` : className, "aria-label": nameFor(c, text, named) }, text);
-    if (tracked && track) a.addEventListener("click", trackTicketClick);
+    a.addEventListener("click", () => {
+      if (tracked && track) trackTicketClick();
+      trackEvent("ticket_click", { placement, saleKind: state.kind });
+    });
     return a;
   };
   const action = primaryAction(state);

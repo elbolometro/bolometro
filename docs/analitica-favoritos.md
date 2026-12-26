@@ -17,6 +17,11 @@ Estado: **propuesto, pendiente de validación legal/privacidad** (no la puede da
 | `favorites_view` | `favorites_page_viewed` | `favorites_count` |
 | `ticket_click_from_favorites` | `ticket_click_from_favorites` | `favorites_count` (solo en `/favorites` o con `?fav=1`) |
 | (al cargar, 1 por sesión) | `visit` | `returning`, `favorites_count` (0..200) |
+| `reminder_add` (BOLO-149) | `reminder_add` | `channel`, `milestone`, `favorites_count` |
+| `ticket_click` (BOLO-154) | `ticket_click` | `placement` (`featured`/`rail`/`row`/`concert`/`entradas`), `sale_kind` (el `kind` de `saleState`), `favorites_count` |
+| `quick_filter` (BOLO-154) | `quick_filter` | `chip` (`weekend`/`on_sale`/`soon`/`limited`/`favorites`; solo al activar), `favorites_count` |
+
+BOLO-154: ningún evento nuevo lleva slug. `ticket_click` cuenta el clic en la acción de venta (también reventa oficial) y los enlaces del calendario y «Dónde comprar» de la ficha; no cuenta clic central ni el enlace «Entradas» de la pantalla de favoritos. Versión de consentimiento `"3"`: quien aceptó antes (`"2"`) conserva favoritos, recordatorios y vitals, pero no envía `ticket_click` ni `quick_filter` hasta volver a aceptar (el aviso reaparece en su siguiente favorito). `/metrics` muestra clics por ubicación y estado, recordatorios y chips. Pendiente de validación legal/privacidad.
 
 `favorites_count` es el nº de favoritos tras la acción (entero 0..200).
 `source`: ficha = `band`, tarjeta = `concert`, búsqueda/directorio = `directory`, y `favorites`.
@@ -28,7 +33,7 @@ Durable Object `MetricsDO` (SQLite, instancia única `global`, binding `METRICS`
 ## Rendimiento real (BOLO-97)
 Con el mismo consentimiento se miden Core Web Vitals (LCP, INP, CLS) con la librería `web-vitals`, cargada con `import()` dinámico solo si hay consentimiento (`web/src/vitals.js`). El navegador envía `POST /api/vitals` con la métrica, su calificación, la ruta normalizada (sin slugs ni prefijo de idioma), el tipo de dispositivo (por ancho de pantalla, no por user agent) y atribución reducida a enumeraciones (fase dominante, tipo de elemento): nunca selectores, URLs ni textos. El servidor solo guarda histogramas diarios (día de Europe/Madrid) por ruta x dispositivo x métrica en la clave `vitals` del mismo Durable Object (sin migración nueva), 30 días de retención, sin valores sueltos, IP, user agent ni identificador. `GET /api/vitals` devuelve el p75 estimado por interpolación del histograma y `null` con menos de 5 muestras; el panel `/metrics` lo muestra. Limitación: en la SPA la ruta es la de la carga inicial y las navegaciones internas no se miden aparte. El aviso de consentimiento y `/privacidad` mencionan el rendimiento. Pendiente de validación legal/privacidad como el resto de la analítica (BOLO-40/47).
 
-Consentimiento versionado (BOLO-97): al aceptar se guarda también `bolometro.analytics-consent-version.v1 = "2"`. Quien aceptó antes (valor `granted` sin versión, solo favoritos) conserva la analítica de favoritos pero NO envía vitals (`hasVitalsConsent()` es falso); el aviso se vuelve a mostrar en su siguiente favorito (`needsReconsent()`; cerrarlo lo pospone 14 días) y al aceptar de nuevo se activan los vitals. Rechazar borra la versión.
+Consentimiento versionado (BOLO-97): al aceptar se guarda también `bolometro.analytics-consent-version.v1` (BOLO-97: `"2"`; desde BOLO-154: `"3"`, y los vitals valen con cualquiera de las dos). Quien aceptó antes (valor `granted` sin versión, solo favoritos) conserva la analítica de favoritos pero NO envía vitals (`hasVitalsConsent()` es falso); el aviso se vuelve a mostrar en su siguiente favorito (`needsReconsent()`; cerrarlo lo pospone 14 días) y al aceptar de nuevo se activan los vitals. Rechazar borra la versión.
 
 Sesgo de muestra: el RUM solo cubre a quien ve el aviso (tras el primer favorito) y acepta; es una muestra pequeña y sesgada hacia usuarios activos, útil para tendencias y no como cifra absoluta (ver `docs/informe-rendimiento.md`).
 

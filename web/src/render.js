@@ -291,7 +291,7 @@ function renderFeatured(c, anchor, sale = {}) {
   const actions = el("div", { class: "featured-actions" });
   const named = (text) => t("featuredTicketsFor", { label: text, band: label.band, place: label.place, date: label.date });
   // BOLO-148: same action as the rows (amount only when there is one, never a dangling separator)
-  const ticket = off ? null : renderSaleAction(c, stateOf(c, now, sale.siblings ?? []), { anchor, now, withPrice: true, labelKey: "featuredTicketsFor", pageLink: false });
+  const ticket = off ? null : renderSaleAction(c, stateOf(c, now, sale.siblings ?? []), { anchor, now, withPrice: true, labelKey: "featuredTicketsFor", pageLink: false, placement: "featured" });
   if (ticket) {
     actions.append(ticket);
   } else if (c.slug) {

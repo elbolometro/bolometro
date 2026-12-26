@@ -15,14 +15,14 @@ function el(tag, attributes = {}, ...children) {
 
 const GROUP_KEYS = { urgent: "stripUrgent", soon: "stripSoon", last: "stripLast", new: "stripNew" };
 
-function action({ concert: c, state }, label, now) {
+function action({ concert: c, state }, label, now, placement) {
   const kind = primaryAction(state);
   if (kind === "none" || kind === "resale") return null;
   // BOLO-148: same creator as the rows; "Remind me" opens the sheet (BOLO-149)
-  return renderSaleAction(c, state, { className: "strip-action", labelKey: "stripCardLabel", place: label.place, track: false, now, pageLink: true });
+  return renderSaleAction(c, state, { className: "strip-action", labelKey: "stripCardLabel", place: label.place, track: false, placement, now, pageLink: true });
 }
 
-function card(item, now) {
+function card(item, now, placement) {
   const c = item.concert;
   const label = { band: c.artist ?? "", place: c.city ?? "", date: c.fullDate ?? c.date };
   const [main] = saleTexts(item.state, now, currentLanguage());
@@ -30,7 +30,7 @@ function card(item, now) {
   li.append(el("p", { class: "strip-band" }, c.artist ?? ""), el("p", { class: "strip-meta" }, `${c.city ?? ""} · ${label.date}`));
   li.append(el("p", { class: "strip-stamp" }, t(main.key, main.params)));
   if (item.state.isExtraDate) li.append(el("p", { class: "strip-stamp strip-stamp-new" }, t("saleExtraDate")));
-  const link = action(item, label, now);
+  const link = action(item, label, now, placement);
   if (link) li.append(link);
   return li;
 }
@@ -42,7 +42,7 @@ export function renderTicketStrip(concerts, { now = new Date(), favorites = new 
   const section = el("section", { class: "ticket-strip", "aria-labelledby": "strip-title" }, el("h2", { id: "strip-title" }, t("stripTitle")));
   for (const g of groups) {
     const box = el("div", { class: "strip-group" }, el("h3", {}, t(GROUP_KEYS[g.id])));
-    box.append(el("ul", { class: "strip-list" }, ...g.items.map((i) => card(i, now))));
+    box.append(el("ul", { class: "strip-list" }, ...g.items.map((i) => card(i, now, seeAll ? "rail" : "entradas"))));
     if (seeAll) box.append(el("a", { class: "strip-all", href: localHref(STRIP_HREF), "data-link": "" }, t("stripSeeAll")));
     section.append(box);
   }

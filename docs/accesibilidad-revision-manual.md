@@ -47,3 +47,16 @@ Nada de esta lista se ha ejecutado todavía.
 | Dispositivos reales | Áreas táctiles, safe-area, capturas | |
 | Tema oscuro | Contraste visual del cartel completo | |
 | Rendimiento | INP, CLS y LCP | |
+
+## Pendiente manual (BOLO-154, «Entradas primero», épica BOLO-143)
+
+Nada de esta lista se ha ejecutado todavía. Recorrido: portada con franja → «Avísame» → `/entradas` → agenda → ficha → volver → barra inferior.
+
+| Navegador o prueba | Qué comprobar | Resultado |
+|---|---|---|
+| VoiceOver (iOS) | Orden de lectura de la franja, hoja «Avísame» (foco al abrir y al cerrar), barra inferior con contadores, bloque «Entradas» y calendario de venta, anuncio único del reloj | |
+| TalkBack (Android) | Lo mismo; además, el menú «⋯» como hoja inferior y los chips rápidos deshabilitados | |
+| Safari (macOS e iOS) | Volver conservando scroll y foco (también con el gesto y F5), safe-area y teclado virtual con la barra, descarga `.ics` | |
+| Firefox | Hoja «Avísame», chips, tablas de `/metrics` | |
+| Cambio de hora (28/03/2027 y 31/10/2027) | Horas de preventa y venta en hora de Madrid, cuentas atrás y recordatorios «día antes 20:00» y 15 min | |
+| Tema oscuro y claro | Contraste de sellos de venta y franja | |
