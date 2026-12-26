@@ -76,12 +76,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          # Refresh the remote ref so --force-with-lease knows what it overwrites (the branch may not exist yet)
-          git fetch "$remote" bot/recomprobar-entradas:refs/remotes/origin/bot/recomprobar-entradas || true
+          # The remote is a URL, so git has no tracking ref for it: --force-with-lease needs the expected SHA
+          # spelled out, or it rejects every update as "stale info". Empty = the branch must not exist yet.
+          expected="$(git ls-remote "$remote" refs/heads/bot/recomprobar-entradas | cut -f1)"
           git checkout -B bot/recomprobar-entradas
           git add data/
           git commit -m "Recheck tickets: prices, times and availability"
-          git push --force-with-lease=bot/recomprobar-entradas "$remote" bot/recomprobar-entradas
+          git push --force-with-lease="bot/recomprobar-entradas:$expected" "$remote" bot/recomprobar-entradas
           body='Automatic data/ changes from the weekly tickets recheck. Review before merging. Report in the "Informe de entradas" issue.'
           open="$(gh pr list --head bot/recomprobar-entradas --base main --state open --json number --jq '.[0].number // empty')"
           if [ -n "$open" ]; then

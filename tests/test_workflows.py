@@ -1,7 +1,10 @@
 """The recheck workflow is weekly and proposes the data changes as a PR on its own branch (BOLO-62, BOLO-102)."""
+import os
 import re
 import subprocess
 from pathlib import Path
+
+import pytest
 
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "recomprobar-entradas.yml"
 
@@ -138,7 +141,54 @@ def test_rumors_workflow_is_daily_and_proposes_by_pr_only():
     assert "gh pr merge" not in c
 
 
-def test_rumors_workflow_gives_the_api_key_only_to_the_collector():
+def test_rumors_workflow_gives_the_claude_token_only_to_the_collector():
     c = rumors_code()
-    assert c.count("ANTHROPIC_API_KEY") == 2  # env name + secret reference, in one step
-    assert c.index("ANTHROPIC_API_KEY") < c.index("rumor_collector") < c.index("pytest")
+    assert c.count("CLAUDE_CODE_OAUTH_TOKEN") == 2  # env name + secret reference, in one step
+    assert c.index("CLAUDE_CODE_OAUTH_TOKEN") < c.index("rumor_collector") < c.index("pytest")
+
+
+def pr_step_script(name):
+    """The bash of the step that pushes the bot branch and opens or updates its PR."""
+    steps = re.split(r"^      - ", (WORKFLOW.parent / f"{name}.yml").read_text(encoding="utf-8"), flags=re.M)
+    step = next(s for s in steps if "git push" in s)
+    return re.sub(r"^ {10}", "", step.split("run: |\n", 1)[1], flags=re.M)
+
+
+@pytest.mark.parametrize("name", ["rumores-del-dia", "recomprobar-entradas"])
+def test_pr_step_can_push_when_the_bot_branch_already_exists(name, tmp_path):
+    """Runs the real step twice from fresh clones against a local remote: the second push replaces the first."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "gh").write_text("#!/bin/sh\nexit 0\n")
+    (bin_dir / "gh").chmod(0o755)
+    remote = tmp_path / "remote.git"
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GH_TOKEN": "t", "REPO": "o/r",
+           "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_COUNT": "1",
+           "GIT_CONFIG_KEY_0": f"url.{remote}.insteadOf", "GIT_CONFIG_VALUE_0": "https://x-access-token:t@github.com/o/r.git",
+           **{f"GIT_{who}_{k}": v for who in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
+
+    def sh(*cmd, cwd=tmp_path):
+        r = subprocess.run(cmd, cwd=cwd, env=env, text=True, capture_output=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout
+
+    seed = tmp_path / "seed"
+    (seed / "data").mkdir(parents=True)
+    (seed / "data" / "x.json").write_text("0")
+    sh("git", "init", "-q", "-b", "main", cwd=seed)
+    sh("git", "add", ".", cwd=seed)
+    sh("git", "commit", "-qm", "seed", cwd=seed)
+    sh("git", "clone", "-q", "--bare", str(seed), str(remote))
+    for day in ("1", "2"):
+        work = tmp_path / f"run{day}"
+        sh("git", "clone", "-q", str(remote), str(work))
+        (work / "data" / "x.json").write_text(day)
+        sh("bash", "-e", "-c", pr_step_script(name), cwd=work)
+        assert sh("git", "show", f"bot/{name}:data/x.json", cwd=remote) == day
+
+
+def test_claude_review_accepts_only_the_bot_of_our_own_workflows():
+    c = (WORKFLOW.parent / "revision-claude.yml").read_text(encoding="utf-8")
+    assert re.findall(r"^\s+allowed_bots:\s*(.+)$", c, re.M) == ["github-actions"]
+    assert "pull_request_target:" not in c
+    assert c.count("head.repo.full_name == github.repository") >= 3  # never on forks

@@ -235,3 +235,12 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Contraste (vuelta 1, 2026-12-24): la ficha del recinto mantiene «Apertura 19:00h», «Inicio 20:30h» y «Entradas agotadas / Sold Out», fuente de `doors`, `time` y `status`.
 - Discrepancia: la ficha del evento en Baila.fm dice «Apertura de puertas 18:00». Se mantiene 19:00, el dato del recinto.
 - Evidencia (vuelta 2, 2026-12-24, ambas HTTP 200). Ficha del recinto (`source` del concierto): «Martes 2 de marzo de 2027 a las 20:30h», «Apertura 19:00h», «Entradas agotadas», «Sold Out». Ficha de Baila.fm (`ticket_url`): «No hay entradas disponibles», «Se ha pausado la venta y no hay entradas disponibles en este momento».
+
+## BOLO-168: Camilo (comprobado 2026-12-26, hora de Madrid)
+- 13 conciertos en España (18 jun a 23 jul de 2027). Fechas, horas, recintos y enlaces: ficha del artista en ticketmaster.es. Segunda fuente de cada fecha: su ficha en laganzua.net; Barcelona, además, palausantjordi.barcelona («Sábado, 19 de Junio de 2027 - 21h»).
+- Precio «desde»: laganzua.net (agregador, sin dato de gastos). Las fichas de evento de Ticketmaster no se pudieron leer (rechazan la lectura automática), así que precio y disponibilidad quedan sin contrastar en la ticketera.
+- Discrepancia de nombres: Marbella es «Auditorio Starlite» en Ticketmaster y «Cantera de Marbella» en La Ganzúa; Murcia, «Plaza de Toros de la Condomina» y «Plaza de Toros de Murcia». Se usa el nombre de la ticketera.
+- Las Palmas: 21:00 es hora local de Canarias. El calendario exporta siempre en Europe/Madrid, así que ese evento sale una hora antes de lo real (va avisado en `notes`).
+- Estilo: `latin` principal y `pop` secundario (Wikipedia: «Latin pop»; Shazam: «Pop Latino»).
+- Homónimos: es Camilo Echeverri Correa (Medellín, Sony Latin), el del enlace de Spotify de la sugerencia. Descartado el grupo mexicano Camila, que aparece en las mismas búsquedas.
+- Coordenadas de las 5 ciudades nuevas: de conocimiento general, sin contrastar en línea.

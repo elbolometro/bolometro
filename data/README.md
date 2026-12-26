@@ -247,7 +247,7 @@ API: `GET /api/rumors` (solo activos: estado `rumor` no caducado) y `?all=1` (hi
 
 `python3 -m src.rumor_collector` (workflow `rumores-del-dia.yml`, diario 06:15 UTC) lee los RSS de `data/rumor-sources.json`
 (`feeds[]` con `id`, `name`, `url` https, `official`; `keywords`; `max_claude_calls` = tope de llamadas a Claude por ejecucion; `max_age_days`),
-respeta `robots.txt`, filtra por palabras clave y pide a Claude (secreto `ANTHROPIC_API_KEY`; sin el, 0 llamadas) `kind`, grupo y un resumen propio ES/EN.
+respeta `robots.txt`, filtra por palabras clave y pide a Claude (`claude -p` sin herramientas, con la suscripcion: secreto `CLAUDE_CODE_OAUTH_TOKEN`; sin el, 0 llamadas; si falla 2 veces seguidas, para y lo cuenta en `failed`) `kind`, grupo y un resumen propio ES/EN.
 El texto de las noticias es dato, no instrucciones; la respuesta se revalida y la `reliability` NO la decide Claude sino las reglas de R1
 (fuente oficial = `official_hint`; una sola nota de medio = `rumor`; dos medios distintos = `media`). Deduplica por grupo + tipo (anade fuente),
 marca `confirmed` con `confirmed_concert` si `data/bands/` ya tiene un concierto futuro del grupo (en las ciudades citadas), y mueve los `rumor`
