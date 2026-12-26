@@ -33,7 +33,7 @@ import { sanitizeFestival } from "./festivals.js";
 import { listRumors } from "./rumors.js";
 import { sanitizeProfile } from "./band-profile.js";
 import { defaultRepository } from "./repository.js";
-import { buildCoverage, buildReport, emptyCounters, durableMetrics, MAX_BODY, validateEvent } from "./metrics.js";
+import { buildCoverage, buildReferrals, buildReport, countableRef, emptyCounters, durableMetrics, MAX_BODY, validateEvent } from "./metrics.js";
 export { MetricsDO } from "./metrics.js";
 import { buildVitalsReport, MAX_VITALS_BODY, validateVital } from "./vitals.js";
 import { dateText, buildRobots, buildSitemap, concertNoscript, pageMeta, renderHead } from "./seo.js";
@@ -196,12 +196,21 @@ function getVapidKey(request, env) {
   return request.method === "HEAD" ? new Response(null, res) : res;
 }
 
+// Never delays nor breaks the page: any failure of the counter is ignored
+function countReferral(request, metrics, now, waitUntil) {
+  const ref = countableRef(request);
+  if (!ref || !metrics?.recordRef) return;
+  const job = (async () => metrics.recordRef(ref, todayInMadrid(now)))().catch(() => {});
+  waitUntil?.(job);
+}
+
 // GET /api/metrics: public aggregated counters, short cache
 async function getMetrics(request, repository, metrics, today) {
   if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Method not allowed" }, 405, { allow: "GET, HEAD" });
   // dataCoverage does not depend on the Durable Object: without the binding it is still served, with 0 visits
   const counters = metrics ? await metrics.counters() : emptyCounters();
   const report = await buildReport(counters, async (slug) => (await repository.getBand(slug))?.name ?? null);
+  report.referrals = buildReferrals(metrics?.refs ? await metrics.refs() : {});
   report.dataCoverage = buildCoverage(await repository.listAllConcerts(), today);
   return ok(request, report, "public, max-age=30, s-maxage=60, stale-while-revalidate=60");
 }
@@ -614,7 +623,7 @@ export async function handle(request, env, options = {}) {
   return applySecurityHeaders(await route(request, env, options), env);
 }
 
-async function route(request, env, { now = new Date(), repository = defaultRepository, metrics = durableMetrics(env), fetchFn = fetch, cache = globalThis.caches?.default } = {}) {
+async function route(request, env, { now = new Date(), repository = defaultRepository, metrics = durableMetrics(env), fetchFn = fetch, cache = globalThis.caches?.default, waitUntil } = {}) {
   const url = new URL(request.url);
   const { pathname } = url;
 
@@ -643,6 +652,8 @@ async function route(request, env, { now = new Date(), repository = defaultRepos
       // Always as GET: a HEAD asset has no body and would be cached as a blank page (withHtml drops the body for HEAD)
       const res = await env.ASSETS.fetch(new Request(new URL("/", url), { method: "GET", headers: request.headers }));
       if (res.status !== 200) return res;
+      // BOLO-140: counted before the page cache, so hits count too
+      countReferral(request, metrics, now, waitUntil);
       if (favorites) return withHtml(request, res, favoritesMeta(lang));
       if (tickets) return withHtml(request, res, pageMeta({ route: "tickets", lang }));
       if (rumorsPage) return withHtml(request, res, pageMeta({ route: "rumors", lang }));
@@ -735,9 +746,9 @@ async function stylesWithCounts(repository, today) {
 }
 
 export default {
-  fetch(request, env) {
+  fetch(request, env, ctx) {
     // BOLO-233: only the local e2e fix the time; in production `options` stays empty
     const now = fixedNow(env, request.url);
-    return handle(request, env, now ? { now } : {});
+    return handle(request, env, { ...(now && { now }), ...(ctx && { waitUntil: (p) => ctx.waitUntil(p) }) });
   },
 };
