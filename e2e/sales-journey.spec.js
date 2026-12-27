@@ -22,20 +22,27 @@ test("home strip, remind me, /entradas, concert page, back in place and nav bar"
   await expectNoSeriousViolations(page, testInfo);
 
   await nav.locator('a[href="/"]').click();
+  await expect(page).toHaveURL(/\/$/);
   const row = page.locator("#concerts li.concert").last();
   await row.scrollIntoViewIfNeeded();
   if (!(await row.locator("a.concert-link:visible").count())) await row.locator(".more-actions").click();
   const link = row.locator("a.concert-link:visible").first();
   const href = await link.getAttribute("href");
-  const before = await page.evaluate(() => window.scrollY);
+  // Where the row is on screen at the click itself (Playwright may still scroll to reach the link)
+  await page.evaluate(() => document.addEventListener("click", () => {
+    const rows = document.querySelectorAll("#concerts li.concert");
+    window.__leftAt = rows[rows.length - 1].getBoundingClientRect().top;
+  }, { capture: true, once: true }));
   await link.click();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
   await expect(page.locator(".tickets-block")).toBeVisible();
   await expectNoSeriousViolations(page, testInfo);
 
+  const before = await page.evaluate(() => window.__leftAt);
   await page.locator("a.back-link").click();
   await expect(page).toHaveURL(/\/$/);
-  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(200);
+  // Screen position, not scrollY: content painted above the row after the restore moves scrollY, not what is seen
+  await expect.poll(async () => Math.abs((await row.evaluate((n) => n.getBoundingClientRect().top)) - before)).toBeLessThan(200);
 
   await expect(nav).toBeVisible();
   if (testInfo.project.use.isMobile) await expect(nav).toHaveCSS("position", "fixed");
