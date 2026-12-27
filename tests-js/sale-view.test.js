@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // BOLO-148: the stamp and the main action of a row, one case per kind of saleState (es and en)
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./helpers/popover-polyfill.js";
 import { initI18n, setLanguage } from "../web/src/i18n.js";
 import { renderSaleAction, renderSaleStamp, stateOf } from "../web/src/sale-view.js";
@@ -119,7 +119,7 @@ describe("renderSaleStamp and renderSaleAction by kind", () => {
     const button = renderSaleAction(concert, stateOf(concert, NOW), { now: NOW, anchor: "x" });
     document.body.replaceChildren(button);
     button.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(document.querySelector("dialog.remind-sheet, dialog [class*=remind]")).not.toBeNull();
+    // the sheet is a lazy chunk: wait for it instead of a fixed delay
+    await vi.waitFor(() => expect(document.querySelector("dialog.remind-sheet, dialog [class*=remind]")).not.toBeNull(), { timeout: 4000 });
   });
 });
