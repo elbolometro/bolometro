@@ -39,6 +39,14 @@ Límites de `POST /api/vitals`: exige `Content-Type: application/json` (415), cu
 - `GET /api/metrics`: informe público de contadores, con ETag y caché corta. Contrato en `docs/openapi.yaml`.
 - Panel `/metrics` (noindex, fuera del sitemap).
 
+## Visitas desde redes (BOLO-140)
+El Worker cuenta las peticiones de página con `?ref=` de una lista cerrada (`REFS` en `worker/metrics.js`; hoy solo `instagram`, el enlace de la bio), por día de Madrid, en la clave `refs` de `MetricsDO` (se conservan 90 días). Solo contadores: no usa cookies ni guarda IP, user agent o identificadores, y por eso no depende del consentimiento.
+
+- Cuenta antes de la caché de páginas y solo `GET` de documentos HTML. No cuentan `HEAD`, prefetch, prerender, bots evidentes (por user agent, que se mira y no se guarda) ni un `ref` desconocido.
+- `GET /api/metrics` lo devuelve en `referrals` (`totals` y `days`) y el panel `/metrics` lo muestra por día.
+- El front quita `ref` de la URL visible; el canonical no lo lleva.
+- Limitaciones: es un contador público que cualquiera puede inflar; son visitas, no personas; una ruta de la web con un slug inexistente también cuenta. La validación legal está pendiente.
+
 ## Cobertura de datos (BOLO-62)
 `GET /api/metrics` incluye `dataCoverage` y el panel `/metrics` la muestra en cuatro tarjetas. **No es analítica de usuarios**: se calcula en cada petición desde los datos publicados (`buildCoverage` en `worker/metrics.js`), no usa el Durable Object y no requiere consentimiento. Por eso se sirve también sin el binding `METRICS` (visitas a 0, sin 503 en `GET`).
 

@@ -184,3 +184,12 @@ Búsqueda web de «Ritual Nepal» (grupo, conciertos en España, 2027, disco «A
 Sin un concierto futuro confirmado en España no se crea `data/bands/ritual-nepal.json`. La búsqueda no demuestra
 que no lo haya: se puede volver a proponer con la ficha del concierto en la sala o la ticketera
 (ver `docs/plantilla-alta-grupo.md`).
+
+## BOLO-168: Camilo (comprobado 2026-12-26, hora de Madrid)
+- 13 conciertos en España (18 jun a 23 jul de 2027). Fechas, horas, recintos y enlaces: ficha del artista en ticketmaster.es. Segunda fuente de cada fecha: su ficha en laganzua.net; Barcelona, además, palausantjordi.barcelona («Sábado, 19 de Junio de 2027 - 21h»).
+- Precio «desde»: laganzua.net (agregador, sin dato de gastos). Las fichas de evento de Ticketmaster no se pudieron leer (rechazan la lectura automática), así que precio y disponibilidad quedan sin contrastar en la ticketera.
+- Discrepancia de nombres: Marbella es «Auditorio Starlite» en Ticketmaster y «Cantera de Marbella» en La Ganzúa; Murcia, «Plaza de Toros de la Condomina» y «Plaza de Toros de Murcia». Se usa el nombre de la ticketera.
+- Las Palmas: 21:00 es hora local de Canarias. El calendario exporta siempre en Europe/Madrid, así que ese evento sale una hora antes de lo real (va avisado en `notes`).
+- Estilo: `latin` principal y `pop` secundario (Wikipedia: «Latin pop»; Shazam: «Pop Latino»).
+- Homónimos: es Camilo Echeverri Correa (Medellín, Sony Latin), el del enlace de Spotify de la sugerencia. Descartado el grupo mexicano Camila, que aparece en las mismas búsquedas.
+- Coordenadas de las 5 ciudades nuevas: de conocimiento general, sin contrastar en línea.

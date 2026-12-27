@@ -18,6 +18,8 @@ export function paintPrivacy(container) {
     el("p", {}, t("privacyIntro")),
     el("h2", {}, t("privacyLocalHeading")),
     list(["privacyLocal1", "privacyLocal2", "privacyLocal3", "privacyLocal4"]),
+    el("h2", {}, t("privacyRefHeading")),
+    el("p", {}, t("privacyRefText")),
     el("h2", {}, t("privacyAnalyticsHeading")),
     el("p", {}, t("privacyAnalyticsText")),
     list(["privacyAnalytics1", "privacyAnalytics2", "privacyAnalytics4", "privacyAnalytics3"]),

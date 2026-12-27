@@ -409,6 +409,21 @@ paths:
               schema:
                 type: object
                 properties:
+                  referrals:
+                    type: object
+                    description: Page views arriving with ?ref= (closed list), per day, newest first. No personal data.
+                    properties:
+                      totals:
+                        type: object
+                        properties:
+                          instagram: { type: integer }
+                      days:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date: { type: string, format: date }
+                            instagram: { type: integer }
                   basis: { type: string, enum: [visits] }
                   visits: { type: integer }
                   indicators:

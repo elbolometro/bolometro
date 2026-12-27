@@ -96,6 +96,43 @@ export function applyEvent(counters, event) {
   return c;
 }
 
+// BOLO-140: visits from social networks (?ref=). Closed list; only a daily counter per ref is stored.
+export const REFS = ["instagram"];
+const REF_DAYS = 90;
+// "Cubot" is an Android phone maker, not a bot.
+const NOT_A_PERSON = /(?<!cu)bot|crawl|spider|slurp|preview|facebookexternalhit|headless|curl|wget|python|lighthouse|monitor/i;
+
+/** The ref to count for this page request, or null. Headers are only read here, never stored. */
+export function countableRef(request) {
+  if (request.method !== "GET") return null;
+  const ref = new URL(request.url).searchParams.get("ref");
+  if (!REFS.includes(ref)) return null;
+  const header = (name) => request.headers.get(name) ?? "";
+  const dest = header("sec-fetch-dest");
+  // A service worker forwarding a navigation sends dest "empty" but keeps mode "navigate".
+  const forwarded = dest === "empty" && header("sec-fetch-mode") === "navigate";
+  if (dest ? dest !== "document" && !forwarded : !header("accept").includes("text/html")) return null;
+  if (/prefetch|prerender/i.test(`${header("sec-purpose")} ${header("purpose")} ${header("x-moz")}`)) return null;
+  const agent = header("user-agent");
+  return agent && !NOT_A_PERSON.test(agent) ? ref : null;
+}
+
+/** New { day: { ref: n } } with one more visit; days older than REF_DAYS are dropped. */
+export function applyRef(store, ref, day) {
+  const kept = Object.entries(store).filter(([d]) => daysBetween(d, day) < REF_DAYS);
+  const next = Object.fromEntries(kept);
+  next[day] = { ...next[day], [ref]: (next[day]?.[ref] ?? 0) + 1 };
+  return next;
+}
+
+/** Stored days -> { totals, days } (newest first). */
+export function buildReferrals(store) {
+  const counts = (entry) => Object.fromEntries(REFS.map((ref) => [ref, entry[ref] ?? 0]));
+  const days = Object.keys(store).sort().reverse().map((date) => ({ date, ...counts(store[date]) }));
+  const totals = Object.fromEntries(REFS.map((ref) => [ref, days.reduce((sum, d) => sum + d[ref], 0)]));
+  return { totals, days };
+}
+
 const ratio = (a, b) => (b > 0 ? a / b : null);
 
 /** Counters -> public report. `nameOf(slug)` gives the band name or null (unknown bands are left out). */
@@ -179,6 +216,17 @@ export class MetricsDO {
       }
       return Response.json((await this.storage.get("vitals")) ?? {});
     }
+    if (new URL(request.url).pathname === "/refs") {
+      // Read the body first: nothing but storage may be awaited between get and put, or increments get lost.
+      const visit = request.method === "POST" ? await request.json() : null;
+      const store = (await this.storage.get("refs")) ?? {};
+      if (visit) {
+        const { ref, day } = visit;
+        await this.storage.put("refs", applyRef(store, ref, day));
+        return new Response(null, { status: 204 });
+      }
+      return Response.json(store);
+    }
     const counters = (await this.storage.get("counters")) ?? emptyCounters();
     if (request.method === "POST") {
       await this.storage.put("counters", applyEvent(counters, await request.json()));
@@ -202,6 +250,12 @@ export function durableMetrics(env) {
     async recordVital(vital, day) {
       const res = await stub().fetch("https://metrics/vitals", { method: "POST", body: JSON.stringify({ vital, day }) });
       return res.status !== 429; // false: daily cap reached
+    },
+    async recordRef(ref, day) {
+      await stub().fetch("https://metrics/refs", { method: "POST", body: JSON.stringify({ ref, day }) });
+    },
+    async refs() {
+      return (await stub().fetch("https://metrics/refs")).json();
     },
     async vitals() {
       return (await stub().fetch("https://metrics/vitals")).json();
