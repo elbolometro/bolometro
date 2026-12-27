@@ -20,6 +20,12 @@
       "source": "https://es.wikipedia.org/wiki/Burgos"
     },
     {
+      "city": "Chiclana de la Frontera",
+      "lat": 36.4192,
+      "lon": -6.1494,
+      "source": "https://es.wikipedia.org/wiki/Chiclana_de_la_Frontera"
+    },
+    {
       "city": "El Puerto de Santa María",
       "lat": 36.5947,
       "lon": -6.2236,
@@ -44,10 +50,22 @@
       "source": "https://es.wikipedia.org/wiki/La_Zubia"
     },
     {
+      "city": "Las Palmas de Gran Canaria",
+      "lat": 28.1235,
+      "lon": -15.4363,
+      "source": "https://es.wikipedia.org/wiki/Las_Palmas_de_Gran_Canaria"
+    },
+    {
       "city": "Madrid",
       "lat": 40.4168,
       "lon": -3.7038,
       "source": "https://es.wikipedia.org/wiki/Madrid"
+    },
+    {
+      "city": "Marbella",
+      "lat": 36.5101,
+      "lon": -4.8824,
+      "source": "https://es.wikipedia.org/wiki/Marbella"
     },
     {
       "city": "Mislata (Valencia)",
@@ -72,6 +90,12 @@
       "lat": 42.8125,
       "lon": -1.6458,
       "source": "https://es.wikipedia.org/wiki/Pamplona"
+    },
+    {
+      "city": "Roquetas de Mar",
+      "lat": 36.7642,
+      "lon": -2.6148,
+      "source": "https://es.wikipedia.org/wiki/Roquetas_de_Mar"
     },
     {
       "city": "Santiago de Compostela",
@@ -108,6 +132,12 @@
       "lat": 41.6523,
       "lon": -4.7245,
       "source": "https://es.wikipedia.org/wiki/Valladolid"
+    },
+    {
+      "city": "Vigo",
+      "lat": 42.2406,
+      "lon": -8.7207,
+      "source": "https://es.wikipedia.org/wiki/Vigo"
     },
     {
       "city": "Villamalea",

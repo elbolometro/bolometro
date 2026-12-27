@@ -1,0 +1,273 @@
+{
+  "slug": "camilo",
+  "name": "Camilo",
+  "styles": {
+    "primary": "latin",
+    "secondary": [
+      "pop"
+    ]
+  },
+  "updated_on": "2026-12-26",
+  "sources": [
+    "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+    "https://blog.ticketmaster.es/post/camilo-39683/",
+    "https://www.laganzua.net/conciertos/entradas-camilo",
+    "https://palausantjordi.barcelona/es/camilo-0"
+  ],
+  "social": {
+    "spotify": "https://open.spotify.com/artist/28gNT5KBp7IjEOQoevXf9N"
+  },
+  "concerts": [
+    {
+      "date": "2027-06-18",
+      "time": "21:00",
+      "city": "Pamplona",
+      "venue": "Navarra Arena",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/1168742342",
+      "price": {
+        "min": 66,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-pamplona-1017947",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-pamplona-1017947"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-06-19",
+      "time": "21:00",
+      "city": "Barcelona",
+      "venue": "Palau Sant Jordi",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/1853147157",
+      "price": {
+        "min": 39,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-barcelona-1017948",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://palausantjordi.barcelona/es/camilo-0",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-barcelona-1017948"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-06-25",
+      "time": "21:30",
+      "city": "Vigo",
+      "venue": "Muelle de Trasatlánticos",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/1445730370",
+      "price": {
+        "min": 51,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-vigo-1017957",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-vigo-1017957"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-06-27",
+      "time": "21:30",
+      "city": "Granada",
+      "venue": "Plaza de Toros de Granada",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/723757084",
+      "price": {
+        "min": 28,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-granada-1017949",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-granada-1017949"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-01",
+      "time": "22:00",
+      "city": "Marbella",
+      "venue": "Auditorio Starlite",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/1020211576",
+      "price": {
+        "min": 55,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-marbella-1017958",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-marbella-1017958"
+      ],
+      "checked_on": "2026-12-26",
+      "notes": "Dentro del festival Starlite Occident"
+    },
+    {
+      "date": "2027-07-03",
+      "time": "21:00",
+      "city": "Valencia",
+      "venue": "Roig Arena",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/947692676",
+      "price": {
+        "min": 45,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-valencia-1017950",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-valencia-1017950"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-07",
+      "time": "21:00",
+      "city": "Madrid",
+      "venue": "Movistar Arena",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/2030511337",
+      "price": {
+        "min": 45,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-madrid-1017951",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-madrid-1017951"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-08",
+      "time": "21:00",
+      "city": "Madrid",
+      "venue": "Movistar Arena",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/1815123102",
+      "price": {
+        "min": 45,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-segunda-fecha-madrid-madrid-1017952",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-segunda-fecha-madrid-madrid-1017952"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-10",
+      "time": "22:00",
+      "city": "Roquetas de Mar",
+      "venue": "Plaza de Toros de Roquetas de Mar",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/50212684",
+      "price": {
+        "min": 66,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-roquetas-de-mar-1017953",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-roquetas-de-mar-1017953"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-11",
+      "time": "22:30",
+      "city": "Sevilla",
+      "venue": "Plaza de España",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-iconica-occident-sevilla-fest-2027-entradas/1487160487",
+      "price": {
+        "min": 60.5,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-sevilla-1017959",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-sevilla-1017959"
+      ],
+      "checked_on": "2026-12-26",
+      "notes": "Dentro de Icónica Sevilla Fest"
+    },
+    {
+      "date": "2027-07-15",
+      "time": "21:30",
+      "city": "Murcia",
+      "venue": "Plaza de Toros de la Condomina",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/2036660260",
+      "price": {
+        "min": 42,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-murcia-1017954",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-murcia-1017954"
+      ],
+      "checked_on": "2026-12-26",
+      "notes": "Dentro del ciclo Murcia On"
+    },
+    {
+      "date": "2027-07-17",
+      "time": "22:30",
+      "city": "Chiclana de la Frontera",
+      "venue": "Concert Music Festival",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-concert-music-festival-entradas/925076488",
+      "price": {
+        "min": 60,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-chiclana-de-la-frontera-1017955",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-chiclana-de-la-frontera-1017955"
+      ],
+      "checked_on": "2026-12-26"
+    },
+    {
+      "date": "2027-07-23",
+      "time": "21:00",
+      "city": "Las Palmas de Gran Canaria",
+      "venue": "Gran Canaria Arena",
+      "ticket_url": "https://www.ticketmaster.es/event/camilo-entradas/59505854",
+      "price": {
+        "min": 54,
+        "currency": "EUR",
+        "fees_included": null,
+        "source": "https://www.laganzua.net/conciertos/camilo-las-palmas-de-gran-canaria-1017956",
+        "checked_on": "2026-12-26"
+      },
+      "source": "https://www.ticketmaster.es/artist/camilo-entradas/1049332",
+      "confirmed_by": [
+        "https://www.laganzua.net/conciertos/camilo-las-palmas-de-gran-canaria-1017956"
+      ],
+      "checked_on": "2026-12-26",
+      "notes": "Hora local de Canarias"
+    }
+  ]
+}

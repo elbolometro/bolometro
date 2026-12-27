@@ -9,6 +9,7 @@ import { navigate, parseRoute, startRouter } from "./router.js";
 import { initConsent, refreshConsent } from "./consent-banner.js";
 import { trackVisit } from "./analytics.js";
 import { startVitals } from "./vitals.js";
+import { stripRef } from "./ref.js";
 import { renderSiteFooter } from "./site-footer.js";
 import { mountToast } from "./toast.js";
 import { focusSearch, localizeLinks, markCurrentNav, paintCount, refreshSiteNav, renderSiteNav } from "./site-nav.js";
@@ -23,6 +24,7 @@ const extras = document.getElementById("extras");
 const siteFooter = document.getElementById("site-footer");
 
 function start() {
+  stripRef(); // BOLO-140: before anything reads the URL
   initI18n();
   applyStaticTranslations();
   mountToast();
