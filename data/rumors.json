@@ -1,1 +1,32 @@
-{"rumors": []}
+{
+  "rumors": [
+    {
+      "id": "embusteros-tour-202612",
+      "kind": "tour",
+      "band": "Embusteros",
+      "title": {
+        "es": "Embusteros anuncia gira nacional para 2027",
+        "en": "Embusteros announces national tour for 2027"
+      },
+      "summary": {
+        "es": "La banda cordobesa Embusteros inicia su nueva gira nacional el 9 de abril de 2027 en Córdoba, con un espectáculo escénico renovado.",
+        "en": "Cordoba band Embusteros starts its new national tour on April 9, 2027, in Córdoba, with a revamped stage show."
+      },
+      "reliability": "rumor",
+      "status": "rumor",
+      "sources": [
+        {
+          "url": "https://www.mondosonoro.com/noticias-actualidad-musical/embusteros-anuncia-una-nueva-gira-nacional-en-2027/",
+          "outlet": "Mondo Sonoro",
+          "published_on": "2026-12-26"
+        }
+      ],
+      "first_seen": "2026-12-27",
+      "checked_on": "2026-12-27",
+      "expires_on": "2027-02-25",
+      "cities": [
+        "Córdoba"
+      ]
+    }
+  ]
+}
