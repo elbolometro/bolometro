@@ -7,7 +7,7 @@ info:
     and POST/DELETE /api/push/subscribe (Web Push, BOLO-180). Every 200 carries a strong `ETag` and answers 304 to `If-None-Match`;
     `Cache-Control` uses `max-age`, `s-maxage` and `stale-while-revalidate`. Errors are never cached.
 servers:
-  - url: https://bolometro.agentes-lab.workers.dev
+  - url: https://bolometro.es
 paths:
   /api/concerts:
     get:

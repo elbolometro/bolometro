@@ -11,7 +11,7 @@ beforeAll(async () => {
 
 describe("subscription links", () => {
   it("webcal, https and Google cid", () => {
-    expect(salesFeedUrl()).toBe("webcal://bolometro.agentes-lab.workers.dev/ical/entradas.ics");
+    expect(salesFeedUrl()).toBe("webcal://bolometro.es/ical/entradas.ics");
     expect(salesFeedUrl({ city: "A Coru\u00f1a", https: true })).toContain("/ical/entradas.ics?city=A%20Coru%C3%B1a");
     expect(googleCalendarSubscribeUrl("webcal://x/y.ics?city=a")).toBe("https://calendar.google.com/calendar/u/0/r?cid=webcal%3A%2F%2Fx%2Fy.ics%3Fcity%3Da");
   });

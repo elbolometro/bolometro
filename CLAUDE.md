@@ -127,4 +127,5 @@ Manual (respaldo, desde local): `scripts/publish.sh` (`scripts/publicar.sh` se m
 `python3 -m pytest -q` → `npm ci` → `npm test` → `npm run build` (→ `dist/`) → `npx wrangler deploy`
 (Worker `worker/index.js` + assets de `dist/`, según `wrangler.jsonc`).
 Requisitos: Python 3.12 y Node (versión en `.nvmrc`). En local: `npm ci`, `npm test`, `npm run dev` (build + `wrangler dev`).
-Web: https://bolometro.agentes-lab.workers.dev
+Web: https://bolometro.es
+Dominio canónico (BOLO-231): `SITE_ORIGIN` en `web/src/site.js` + las metas fijas de `web/index.html`; `tests-js/no-old-domain.test.js` impide volver a `workers.dev`. El antiguo `*.workers.dev` sigue sirviendo SIN redirección 301: los favoritos están en `localStorage`, que es por origen, y redirigir los dejaría inaccesibles.
