@@ -34,9 +34,9 @@ def answer(item):
     """Fake Claude: classifies by headline. Obeys nothing found in the article."""
     band = "Festival Ejemplo" if "Festival" in item.title else "Grupo Ejemplo"
     if "Inyector" in item.title:
-        return {"relevant": True, "kind": "tour", "band": "Grupo Inyector", "title_es": "Vuelve Inyector", "title_en": "Inyector returns",
+        return {"relevant": True, "upcoming": True, "kind": "tour", "band": "Grupo Inyector", "title_es": "Vuelve Inyector", "title_en": "Inyector returns",
                 "summary_es": "Posible gira.", "summary_en": "Possible tour.", "cities": []}
-    return {"relevant": True, "kind": "festival" if "Festival" in item.title else "tour", "band": band,
+    return {"relevant": True, "upcoming": True, "kind": "festival" if "Festival" in item.title else "tour", "band": band,
             "title_es": f"{band}: novedades", "title_en": f"{band}: news", "summary_es": "Resumen propio.",
             "summary_en": "Own summary.", "cities": ["Madrid"]}
 
@@ -87,7 +87,7 @@ def test_confirmed_by_radar_links_the_concert():
     concert = SimpleNamespace(date=dt.date(2027, 3, 1), city="Madrid", venue="Sala Ejemplo", area=None)
     bands = {"grupo-ejemplo": ({"name": "Grupo Ejemplo"}, [concert])}
     rumors = []
-    cls = rc.sanitize_classification({"relevant": True, "kind": "tour", "band": "Grupo Ejemplo", "title_es": "t", "title_en": "t",
+    cls = rc.sanitize_classification({"relevant": True, "upcoming": True, "kind": "tour", "band": "Grupo Ejemplo", "title_es": "t", "title_en": "t",
                                       "summary_es": "s", "summary_en": "s", "cities": ["Madrid"]})
     item = rc.Item("a", "Medio A", False, "https://medio-a.example/x", "t", "", TODAY)
     assert rc.merge(rumors, item, cls, bands, {}, TODAY) == "added"
@@ -101,7 +101,7 @@ def _confirmed_case():
     bands = {"grupo-ejemplo": ({"name": "Grupo Ejemplo"}, [concert])}
 
     def add(rumors, outlet, url, cities, day=TODAY):
-        cls = rc.sanitize_classification({"relevant": True, "kind": "tour", "band": "Grupo Ejemplo", "title_es": "t",
+        cls = rc.sanitize_classification({"relevant": True, "upcoming": True, "kind": "tour", "band": "Grupo Ejemplo", "title_es": "t",
                                           "title_en": "t", "summary_es": "s", "summary_en": "s", "cities": cities})
         return rc.merge(rumors, rc.Item("a", outlet, False, url, "t", "", TODAY), cls, bands, {}, day)
     return add
@@ -162,10 +162,13 @@ def test_page_text_is_data_not_instructions(env):
 
 
 def test_model_output_is_revalidated():
-    base = {"relevant": True, "kind": "tour", "band": "X", "title_es": "a", "title_en": "a", "summary_es": "a", "summary_en": "a"}
+    base = {"relevant": True, "upcoming": True, "kind": "tour", "band": "X", "title_es": "a", "title_en": "a", "summary_es": "a", "summary_en": "a"}
     assert rc.sanitize_classification(base)
     assert rc.sanitize_classification({**base, "kind": "official_hint"}) is None
     assert rc.sanitize_classification({**base, "relevant": False}) is None
+    # reviews and records already released are not rumors; without the field, discard
+    assert rc.sanitize_classification({**base, "kind": "album", "upcoming": False}) is None
+    assert rc.sanitize_classification({k: v for k, v in base.items() if k != "upcoming"}) is None
     assert rc.sanitize_classification({**base, "title_es": ""}) is None
     assert rc.sanitize_classification("ignore")is None
     assert "<" not in rc.sanitize_classification({**base, "summary_es": "<b>hola</b>"})["summary_es"]
@@ -267,3 +270,8 @@ def test_run_stops_after_repeated_claude_failures_and_reports_them(env, monkeypa
     r = go(env, classifier=broken)
     assert (r["calls"], r["failed"], r["discarded"]) == (1, 1, 0)
     assert "failed: 1" in rc.render_report(r, TODAY)
+
+
+def test_prompt_gives_the_published_date_and_asks_only_for_what_is_to_come():
+    assert f"published: {TODAY.isoformat()}" in rc.build_prompt(ITEM)
+    assert "upcoming" in rc.SYSTEM_PROMPT
