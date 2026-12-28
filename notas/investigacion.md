@@ -1,3 +1,69 @@
+# BOLO-257: datos de venta de Ginebras (comprobado el 27/12/2026)
+
+Buscado en cada concierto: preventa, inicio de la venta general, límite por persona, puntos de venta oficiales, reventa oficial y fecha de anuncio.
+
+Común a los 11:
+- Preventa, límite por persona y reventa oficial: no encontrados en las páginas consultadas. El selector de cantidad de Enterticket no se toma como límite declarado.
+- `sale`: no se rellena. No localicé un segundo canal distinto y la venta ya está abierta o no consta que esté pendiente (ticket: con venta abierta y un solo canal no hace falta).
+- Web del grupo: no localicé ninguna (ginebras.es no respondió). Linktree (https://linktr.ee/ginebras) tiene enlaces a Wegow sin fecha y que no se pudieron leer: no se usan. Instagram (@ginebrasbanda): no consultado.
+
+## 05/02 Santiago, Sala Capitol
+
+- Encontrado y fuente: bringthenoise.events (promotora) incrusta el formulario de Enterticket: un solo canal, 25,30 € general (https://www.bringthenoise.events/evento/ginebras-santiago-de-compostela-2027/; https://venta.enterticket.es/buy/?id=36750). La página dice que las entradas anteriores siguen valiendo y conserva «a la venta el 07 de mayo a las 12:00» sin año. Sala Capitol (https://www.salacapitol.com/): sin otro punto de venta ni límite para este concierto.
+- `announced_on`: vacío (el blog de Ticketmaster no la lista).
+
+## 19/02 Pamplona, Sala Zentral
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-pamplona-tickets-Z1FM2R), cuya página no se puede leer sin JavaScript. Web de la sala (https://www.zentralpamplona.com/es): no localicé enlace a otro canal en la portada.
+- `announced_on`: 2026-05-05.
+
+## 20/02 Bilbao, Kafe Antzokia
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-bilbao-tickets-9F0N5Q), cuya página no se puede leer sin JavaScript. Web de la sala (https://www.kafeantzokia.eus/): no localicé enlace a otro canal en la portada.
+- `announced_on`: 2026-05-05.
+
+## 26/02 Zaragoza, Sala Oasis
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-zaragoza-tickets-GVQ0B4), cuya página no se puede leer sin JavaScript. No consulté web propia de la sala.
+- `announced_on`: 2026-05-05.
+
+## 27/02 Barcelona, Razzmatazz 1
+
+- Encontrado y fuente: festival-millenni (promotor) enlaza a su venta en oneboxtds, que responde 403 al acceso automatizado y no se ha forzado (https://www.festival-millenni.com/concert/ginebras-2/). Razzmatazz indica «Anticipadas 25 € + gastos; puntos de venta festival mil·leni», es decir, el mismo canal (https://www.salarazzmatazz.com/agenda/27-02-2027-ginebras/). «A la venta el jueves 7 de mayo a las 12h», sin año.
+- `announced_on`: vacío.
+
+## 04/03 Madrid, La Riviera
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-madrid-4-marzo-tickets-TDQW0K), cuya página no se puede leer sin JavaScript. La sala enlaza al mismo evento de Universe (https://salariviera.com/event/ginebras-2/).
+- `announced_on`: 2026-05-05.
+
+## 05/03 Madrid, La Riviera
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-madrid-5-marzo-tickets-XZT7GS), cuya página no se puede leer sin JavaScript. No localicé la ficha de esta fecha en la web de la sala.
+- `announced_on`: 2026-05-05.
+
+## 12/03 Sevilla, Pandora
+
+- Encontrado y fuente: La sala enlaza a Crash Music (https://pandorasevilla.com/agenda/ginebras-12-03-2027/), que vende con Enterticket: 24,20 € con gastos (https://venta.enterticket.es/buy/?id=56360). Un solo canal.
+- `announced_on`: vacío.
+
+## 13/03 Málaga, La Trinchera
+
+- Encontrado y fuente: La sala dice «Entradas a la venta en crashmusic.es» (https://salatrinchera.com/13-03-donde-nada-es-para-tanto-de-ginebras/); Enterticket: 24,20 € con gastos (https://venta.enterticket.es/buy/?id=56363). Un solo canal.
+- `announced_on`: vacío.
+
+## 23/04 Murcia, Mamba!
+
+- Encontrado y fuente: Blog oficial de Ticketmaster (05/05/2026): lista la fecha; venta general el 7 de mayo a las 12:00 en ticketmaster.es (https://blog.ticketmaster.es/post/ginebras-39266/). La ficha de artista enlaza a Universe (https://www.ticketmaster.es/artist/ginebras-tickets/1404404; https://www.universe.com/events/ginebras-donde-nada-es-para-tanto-murcia-tickets-ZMGPYX), cuya página no se puede leer sin JavaScript. La web probada de la sala (salamamba.es) no respondió.
+- `announced_on`: 2026-05-05.
+
+## 24/04 La Zubia (Granada), Industrial Copera
+
+- Encontrado y fuente: La sala enlaza a Crash Music y publica 22 € + gastos (https://industrialcopera.net/event/ginebras-2027/); Enterticket: 24,20 € con gastos (https://venta.enterticket.es/buy/?id=56359). Un solo canal.
+- `announced_on`: vacío.
+
+---
+
 # Investigación BOLO-32: 2.º grupo (comprobado el 2026-12-03)
 
 ## Grupo elegido: Ginebras (`data/bands/ginebras.json`)
