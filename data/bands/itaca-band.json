@@ -40,6 +40,12 @@
         "fees": 2.5,
         "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
         "checked_on": "2026-12-14"
+      },
+      "ticket_check": {
+        "state": "broken",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027"
       }
     },
     {
@@ -155,6 +161,12 @@
         "door_min": null,
         "source": "https://www.ticketvip.es/evento-entradas-itaca-band-valencia-2027",
         "checked_on": "2026-12-03"
+      },
+      "ticket_check": {
+        "state": "broken",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.ticketvip.es/evento-entradas-itaca-band-valencia-2027"
       }
     },
     {

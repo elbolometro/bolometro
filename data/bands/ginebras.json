@@ -34,7 +34,7 @@
       "ticket_check": {
         "state": "ok",
         "availability": null,
-        "checked_on": "2026-12-15",
+        "checked_on": "2026-12-28",
         "source": "https://www.bringthenoise.events/evento/ginebras-santiago-de-compostela-2027/"
       }
     },
@@ -133,6 +133,12 @@
         "fees": null,
         "source": "https://www.salarazzmatazz.com/agenda/27-02-2027-ginebras/",
         "checked_on": "2026-12-04"
+      },
+      "ticket_check": {
+        "state": "broken",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.festival-millenni.com/concert/ginebras-2/"
       }
     },
     {

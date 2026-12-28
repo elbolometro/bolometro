@@ -41,6 +41,12 @@
         ],
         "source": "https://www.baila.fm/es/blog/supersubmarina-en-el-movistar-arena-de-madrid-2027-fecha-invitados-y-cuando-salen-las-entradas",
         "checked_on": "2026-12-24"
+      },
+      "ticket_check": {
+        "state": "ok",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.baila.fm/es/evento/supersubmarina-el-despertar-de-los-bichos-02-mar-madrid-entradas-2027"
       }
     }
   ]
