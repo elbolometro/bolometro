@@ -57,8 +57,14 @@ describe("urgency texts need a current datum", () => {
   });
 
   it("in the published data, every urgency text has a dated source", () => {
-    const files = readdirSync("data").filter((f) => f.endsWith(".json"));
-    const all = files.flatMap((f) => JSON.parse(readFileSync(`data/${f}`, "utf8")).concerts ?? []);
+    const rootFiles = readdirSync("data").filter((f) => f.endsWith(".json"));
+    const bandFiles = readdirSync("data/bands").filter((f) => f.endsWith(".json"));
+    expect(bandFiles.length).toBeGreaterThan(0);
+    const files = [
+      ...rootFiles.map((f) => `data/${f}`),
+      ...bandFiles.map((f) => `data/bands/${f}`),
+    ];
+    const all = files.flatMap((f) => JSON.parse(readFileSync(f, "utf8")).concerts ?? []);
     expect(all.length).toBeGreaterThan(0);
     for (const c of all) {
       const state = saleState(c, now);
