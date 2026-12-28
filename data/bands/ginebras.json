@@ -7,7 +7,7 @@
       "pop"
     ]
   },
-  "updated_on": "2026-12-04",
+  "updated_on": "2026-12-27",
   "sources": [
     "https://www.laganzua.net/noticias/32052-ginebras-gira-donde-nada-es-para-tanto-en-febrero-de-2027-por-una-decena-de-ciudades",
     "https://www.laganzua.net/conciertos/entradas-ginebras",
@@ -34,12 +34,13 @@
       "ticket_check": {
         "state": "ok",
         "availability": null,
-        "checked_on": "2026-12-15",
+        "checked_on": "2026-12-28",
         "source": "https://www.bringthenoise.events/evento/ginebras-santiago-de-compostela-2027/"
       }
     },
     {
       "date": "2027-02-19",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": null,
       "city": "Pamplona",
@@ -63,6 +64,7 @@
     },
     {
       "date": "2027-02-20",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": null,
       "city": "Bilbao",
@@ -86,6 +88,7 @@
     },
     {
       "date": "2027-02-26",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": null,
       "city": "Zaragoza",
@@ -130,10 +133,17 @@
         "fees": null,
         "source": "https://www.salarazzmatazz.com/agenda/27-02-2027-ginebras/",
         "checked_on": "2026-12-04"
+      },
+      "ticket_check": {
+        "state": "broken",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.festival-millenni.com/concert/ginebras-2/"
       }
     },
     {
       "date": "2027-03-04",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": "19:30",
       "city": "Madrid",
@@ -157,6 +167,7 @@
     },
     {
       "date": "2027-03-05",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": "19:30",
       "city": "Madrid",
@@ -230,6 +241,7 @@
     },
     {
       "date": "2027-04-23",
+      "announced_on": "2026-05-05",
       "time": null,
       "doors": null,
       "city": "Murcia",

@@ -38,6 +38,12 @@
         "fees": 1.5,
         "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
         "checked_on": "2026-12-14"
+      },
+      "ticket_check": {
+        "state": "broken",
+        "availability": null,
+        "checked_on": "2026-12-28",
+        "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027"
       }
     }
   ]
