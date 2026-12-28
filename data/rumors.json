@@ -27,6 +27,31 @@
       "cities": [
         "Córdoba"
       ]
+    },
+    {
+      "id": "taylor-swift-collab-202612",
+      "kind": "collab",
+      "band": "Taylor Swift",
+      "title": {
+        "es": "Taylor Swift anuncia colaboración con Bad Gyal",
+        "en": "Taylor Swift announces collaboration with Bad Gyal"
+      },
+      "summary": {
+        "es": "Taylor Swift anuncia una colaboración con la catalana Bad Gyal, un proyecto muy esperado tras meses de incertidumbre sobre su próximo disco.",
+        "en": "Taylor Swift announces a collaboration with Catalan artist Bad Gyal, a highly anticipated project after months of uncertainty about her next album."
+      },
+      "reliability": "rumor",
+      "status": "rumor",
+      "sources": [
+        {
+          "url": "https://jenesaispop.com/2026/12/28/535879/taylor-swift-anuncia-colabo-con-bad-gyal-tras-ofrecerle-4-millones/",
+          "outlet": "Jenesaispop",
+          "published_on": "2026-12-28"
+        }
+      ],
+      "first_seen": "2026-12-28",
+      "checked_on": "2026-12-28",
+      "expires_on": "2027-02-26"
     }
   ]
 }
