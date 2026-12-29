@@ -42,7 +42,7 @@ Blanco sobre rojo #9c2c19 da **7,53:1** en las acciones y la pestaña activa, qu
 | Parallax | Bajo en CSS si es nativo, alto si exige compatibilidad adicional | La demo transforma una capa, lo que evita modificar el layout, pero una textura grande consume memoria y puede perder fluidez. Puede competir con el primer render por rasterizado. El titular quieto y la caja reservada limitan CLS |
 | Mesh | Bajo estático, medio con reglas de movimiento | Tres gradientes estáticos se pintan al montar o redimensionar. Animar sus posiciones repintaría el fondo cada cuadro. La demo transforma la capa ya pintada durante dos segundos. Aun así consume memoria y composición. CLS bajo con caja estable y LCP sujeto al coste de pintura |
 
-Chrome local abortó en el arranque en modo headless. No hay capturas ni mediciones de LCP, CLS o fluidez. Para comprobar visualmente, abrir el índice a 375 px y en escritorio, navegar con Tab y Escape, filtrar Barcelona y abrir ambas fichas, y repetir emulando las dos preferencias de accesibilidad. La validación local automatizada cubre estructura y contratos, sin motor de layout.
+**Verificación local en Chromium (28/12/2026, archivo `file://`, modo offline).** No hubo solicitudes fuera de `file://`; a 320 y 375 px el `scrollWidth` fue igual al ancho de viewport; el diálogo de filtros abrió, Escape lo cerró y el foco volvió al botón; con `prefers-reduced-motion: reduce`, la capa tuvo `animation-name: none`. Las fuentes, el logo y los datos resuelven desde rutas locales. El cálculo de contraste se cubrió con los pares declarados en la tabla. No se midió en dispositivos reales ni se capturaron LCP, CLS o fluidez; esas cifras siguen estimadas.
 
 ## Recomendación para Jaime
 
@@ -54,4 +54,6 @@ Chrome local abortó en el arranque en modo headless. No hay capturas ni medicio
 
 Bento con malla estática funciona si la malla queda fuera de las tarjetas. Bento y vidrio pueden convivir en planos distintos, con vidrio solo en la hoja. Vidrio sobre malla animada o sobre parallax multiplica coste y ruido. Neumorfismo y vidrio mezclan dos señales de profundidad. Malla animada y parallax disputan la atención al recorrer la página.
 
-Si Jaime aprueba las propuestas, abrir por separado un ticket para el **destacado bento** con orden DOM, tema oscuro y pruebas de layout y CLS, otro para la **malla estática** con contraste y medición de peso y LCP, y uno exploratorio para **vidrio en filtros** con fallback opaco y comparación de rendimiento móvil. Estas son descripciones de trabajo futuro. La decisión final corresponde a Jaime.
+**Decisión de evaluación (28/12/2026):** adoptar bento para el destacado y gradient mesh estático en una sola cabecera. Descartar parallax y neumorphism. Dejar glassmorphism en pausa hasta medirlo en móviles modestos, porque el resultado actual no incluye datos de composición ni LCP/CLS reales. No se autoriza ningún cambio en producción con esta decisión de investigación.
+
+El siguiente trabajo, si se implementa, sería abrir por separado un ticket para el **destacado bento** con orden DOM, tema oscuro y pruebas de layout y CLS, y otro para la **malla estática** con contraste y medición de peso y LCP. El vidrio requiere una PoC de rendimiento móvil antes de proponer su implementación.
