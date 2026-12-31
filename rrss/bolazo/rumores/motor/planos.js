@@ -160,7 +160,7 @@ export const PLANOS = {
   // La noticia: Bolazo en un escenario con el cartel del concierto detrás. Fija para la escena «noticia»
   concierto({ g, B, p, reel }) {
     const c = new T.Group(), micro = crearObjeto("micro");
-    c.position.set(0, 5.95, -3.1);
+    c.position.set(0, 6.18, -3.1);
     g.add(c, micro);
     micro.scale.setScalar(0.62);
     caja(5.3, 3.4, 0.15, mat(COLOR.tinta), c, 0, 0, -0.1);
@@ -171,8 +171,8 @@ export const PLANOS = {
     if (p.etiqueta) cartel(p.etiqueta, 4.4, 0.42, c, 0, -0.76, 0, { color: "#7cf7ff", brilla: true });
     return (u, d, k, t) => {
       const e = rebote(u, 0.05, 0.5), b = Math.abs(Math.sin(t * 5.6));
-      c.scale.setScalar(Math.max(0.01, e));
-      const base = { z: 0.7, salto: b * 0.2, lado: Math.sin(t * 5.6) * 0.07, izq: [-1.05, 2.6 + b * 0.25, 0.4], der: [0.42, 2.15, 0.8], gesto: p.gesto, habla: Math.abs(Math.sin(t * 13)), t };
+      c.scale.setScalar(Math.max(0.01, e * 0.9));
+      const base = { z: 0.7, salto: b * 0.1, lado: Math.sin(t * 5.6) * 0.07, izq: [-1.05, 2.6 + b * 0.25, 0.4], der: [0.42, 2.15, 0.8], gesto: p.gesto, habla: Math.abs(Math.sin(t * 13)), t };
       B.pose(base);
       B.g.updateWorldMatrix(true, true);
       micro.position.copy(B.g.children[0].localToWorld(V(0.36, 2.2, 0.86)));
