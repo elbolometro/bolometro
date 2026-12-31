@@ -7,9 +7,9 @@ const base = { slug: "a", bandSlug: "a", date: "2027-06-01", city: "Madrid", tic
 const registration = (endsAt, extra = {}) => ({
   ...base,
   ...extra,
-  sale: { presales: [{ starts_at: "2027-01-10T10:00", registration_url: "https://r.example/", registration_ends_at: endsAt }] },
+  sale: { checked_on: "2026-12-08", presales: [{ starts_at: "2027-01-10T10:00", registration_url: "https://r.example/", registration_ends_at: endsAt }] },
 });
-const opens = (at, extra = {}) => ({ ...base, ...extra, sale: { on_sale_at: at } });
+const opens = (at, extra = {}) => ({ ...base, ...extra, sale: { checked_on: "2026-12-08", on_sale_at: at } });
 const group = (c) => classify(c, NOW, [])?.group ?? null;
 
 describe("classify: 72 horas y 14 dias exactos", () => {
@@ -26,7 +26,7 @@ describe("classify: 72 horas y 14 dias exactos", () => {
     expect(group(opens("2026-12-22T12:01"))).toBe(null);
   });
   it("preventa abierta sin fin es urgente", () => {
-    const c = { ...base, sale: { presales: [{ starts_at: "2026-12-08T10:00", url: "https://p.example/" }] } };
+    const c = { ...base, sale: { checked_on: "2026-12-08", presales: [{ starts_at: "2026-12-08T10:00", url: "https://p.example/" }] } };
     expect(classify(c, NOW, []).group).toBe("urgent");
     expect(classify(c, NOW, []).deadline).toBe(Infinity);
   });
@@ -94,7 +94,7 @@ describe("salesThisWeek (BOLO-152)", () => {
     expect(salesThisWeek([{ ...base }], NOW)).toBe(0);
     expect(salesThisWeek([opens("2026-12-15T12:00"), opens("2026-12-10T10:00"), opens("2026-12-09T10:00")], NOW)).toBe(3);
     expect(salesThisWeek([opens("2026-12-15T12:01")], NOW)).toBe(0); // 8 dias
-    const presale = { ...base, sale: { presales: [{ starts_at: "2026-12-08T10:00", url: "https://p.example/" }] } };
+    const presale = { ...base, sale: { checked_on: "2026-12-08", presales: [{ starts_at: "2026-12-08T10:00", url: "https://p.example/" }] } };
     expect(salesThisWeek([presale], NOW)).toBe(1);
   });
 });

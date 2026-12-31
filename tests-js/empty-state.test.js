@@ -68,7 +68,7 @@ describe("useful empty state", () => {
   });
 
   it("shows the 3 nearest sales, and nothing without them", async () => {
-    const soon = (slug, at) => concert(slug, "2027-06-01", "Burgos", { ticketUrl: "https://t.example/e", sale: { on_sale_at: at } });
+    const soon = (slug, at) => concert(slug, "2027-06-01", "Burgos", { ticketUrl: "https://t.example/e", sale: { checked_on: "2027-03-10", on_sale_at: at } });
     renderList(container, view([1, 2, 3, 4].map((n) => soon(`s${n}`, `2027-03-1${n}T10:00`))), { filters: { q: "zzz" } }, { linkBands: true });
     await loaded();
     expect($$(".empty-soon li.concert")).toHaveLength(3);
