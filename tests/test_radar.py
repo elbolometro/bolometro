@@ -1,7 +1,11 @@
 import datetime as dt
 import json
 import shutil
+import urllib.error
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import pytest
 
 from src import radar, radar_ticketmaster as tm
 from src.concerts import load_band
@@ -206,3 +210,88 @@ def test_grupo_nuevo_con_dos_fechas_conserva_las_dos(tmp_path):
     radar.write_proposals(report, tmp_path)  # applying twice does not duplicate concerts
     _, concerts = load_band(tmp_path / "zeta.json")
     assert [c.date.isoformat() for c in concerts] == ["2027-06-01", "2027-06-02"]
+
+
+def _cli(tmp_path, opener, capsys, environ={"TICKETMASTER_API_KEY": "CLAVEFICTICIA"}):
+    """Runs the CLI with one official page configured; returns (report, everything that was output)."""
+    out, md = tmp_path / "r.json", tmp_path / "r.md"
+    args = ["--today", "2026-12-11", "--data", str(FX / "data_min"), "--out", str(out), "--md", str(md)]
+    assert radar.main(args, environ=environ, opener=opener) == 0
+    captured = capsys.readouterr()
+    written = "".join(f.read_text() for f in tmp_path.rglob("*") if f.is_file())
+    return json.loads(out.read_text()), written + captured.out + captured.err
+
+
+def _with_page(monkeypatch, tm_response):
+    """Opener: Ticketmaster answers tm_response(url); the official page of the fixtures also works."""
+    url, html = venue_page()
+    monkeypatch.setattr(radar, "load_sources", lambda: {"official_hosts": [], "pages": [url]})
+    asked = []
+
+    def opener(requested, *a):
+        asked.append(requested)
+        return html.encode() if requested == url else tm_response(requested)
+
+    return opener, asked
+
+
+def test_url_filtra_por_salida_a_la_venta_desde_hoy():
+    for today, since in ((TODAY, "2026-12-10T23:00:00Z"), (dt.date(2027, 7, 1), "2027-06-30T22:00:00Z")):
+        query = parse_qs(urlparse(tm.build_url("k", today)).query)
+        assert query["countryCode"] == ["ES"] and query["classificationName"] == ["music"]
+        assert query["onsaleStartDateTime"] == [since]
+
+
+def test_dos_fases_en_horario_de_verano():
+    data = tm_data("tm_presale.json")
+    sales = data["_embedded"]["events"][0]["sales"]
+    sales["public"]["startDateTime"] = "2027-04-02T08:00:00Z"
+    sales["presales"][0]["startDateTime"] = "2027-03-31T08:00:00Z"
+    event = tm.parse(data)[0]
+    assert event.on_sale_at == "2027-04-02T10:00"
+    assert event.presales[0]["starts_at"] == "2027-03-31T10:00"
+
+
+@pytest.mark.parametrize("code, cause", [(401, "key rejected"), (429, "rate limit"), (500, "HTTP 500")])
+def test_errores_http_se_explican_y_siguen_las_demas_fuentes(tmp_path, capsys, monkeypatch, code, cause):
+    def fail(url):
+        raise urllib.error.HTTPError(url, code, url, {}, None)
+
+    opener, asked = _with_page(monkeypatch, fail)
+    report, output = _cli(tmp_path, opener, capsys)
+    assert any(cause in n and "not consulted" in n for n in report["notes"])
+    assert len(asked) == 2 and reasons(report) == ["single_source"]  # the official page was processed
+    assert "CLAVEFICTICIA" not in output
+
+
+@pytest.mark.parametrize("body", [b"no es json", b"[1]", b'{"_embedded": {"events": [{"dates": "x"}]}}'])
+def test_respuesta_invalida_no_rompe(tmp_path, capsys, body):
+    report, output = _cli(tmp_path, lambda *a: body, capsys)
+    assert any("invalid response" in n for n in report["notes"])
+    assert "CLAVEFICTICIA" not in output
+
+
+def test_barrido_incompleto_y_respuesta_de_mas_de_1_mb(tmp_path, capsys):
+    data = tm_data("tm_presale.json")
+    data["page"] = {"size": 100, "totalElements": 250, "totalPages": 3, "number": 0}
+    data["relleno"] = "x" * 1_500_000
+
+    def opener(url, timeout, max_bytes):
+        return json.dumps(data).encode()[:max_bytes + 1]
+
+    report, output = _cli(tmp_path, opener, capsys)
+    assert len(report["notes"]) == 1 and "incomplete" in report["notes"][0]
+    assert "incomplete" in output and "CLAVEFICTICIA" not in output
+
+
+def test_barrido_completo_sin_aviso():
+    data = tm_data("tm_presale.json")
+    data["page"] = {"size": 100, "totalElements": 1, "totalPages": 1, "number": 0}
+    assert radar.run(TODAY, {}, [data], [])["notes"] == []
+
+
+def test_solo_ticketmaster_con_varios_dominios_es_una_fuente():
+    urls = ["https://www.ticketmaster.es/event/a", "https://ticketmaster.com/event/b"]
+    a = radar.Announcement("Zeta", "2027-06-01", "Sala", "Madrid", None, "2026-12-20T10:00", [], [], urls, True)
+    proposals, rejected = radar.evaluate([a], {}, TODAY, ["ticketmaster.es", "www.ticketmaster.es"])
+    assert proposals == [] and [r["reason"] for r in rejected] == ["single_source"]
