@@ -75,6 +75,8 @@ jobs:
         if: steps.hay.outputs.reels == 'si' && steps.voz.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/voz && cd ~/voz
+          # El tag v1.1 tambien publica los archivos v1.0 (comprobado el 2026-12-31: HTTP 200 y estos hashes).
+          # El .onnx del tag v1.0 es otro archivo: si se cambia el tag, hay que cambiar los hashes.
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do
             curl -fsSL --retry 3 -O "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$f"
           done
