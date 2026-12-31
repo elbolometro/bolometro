@@ -1,0 +1,30 @@
+{
+  "id": "fugees-concert-202612",
+  "banda": "Fugees",
+  "comprobado": "2026-12-31, a mano",
+  "certeza": "anunciado",
+  "tira": ["FUGEES EN MADRID", "15 DE MARZO DE 2027", "MOVISTAR ARENA", "30 AÑOS DE «THE SCORE»"],
+  "hechos": [
+    { "id": "n1", "tipo": "noticia", "dato": "Ms. Lauryn Hill y Wyclef Jean celebran los 30 años de The Score el 15 de marzo de 2027 en el Movistar Arena de Madrid", "url": "https://www.movistararena.es/en/noticias/ms-lauryn-hill-y-wyclef-jean-celebrar-n-los-30-a-os-de-the-score-en-el-movistar-arena-de-madrid" },
+    { "id": "n2", "tipo": "noticia", "dato": "Único concierto en Madrid el 15 de marzo; Pras no actúa", "url": "https://jenesaispop.com/2026/12/29/535971/fugees-concierto-madrid/" },
+    { "id": "c1", "tipo": "curiosidad", "dato": "Enya estuvo a punto de demandarlos por usar «Boadicea» en «Ready or Not» sin pedir permiso", "cita": "We were actually on the verge of suing them because of the copyright infringement", "url": "https://en.wikipedia.org/wiki/Ready_or_Not_(Fugees_song)" },
+    { "id": "c1b", "tipo": "curiosidad", "dato": "Enya estuvo a punto de demandarlos por usar «Boadicea» en «Ready or Not» sin pedir permiso", "cita": "failed to acknowledge Enya in any way or get prior permission", "url": "https://www.grunge.com/1449868/untold-truth-of-enya/" },
+    { "id": "c2", "tipo": "curiosidad", "dato": "Llegaron a un acuerdo sin ir a juicio", "cita": "an out-of-court settlement", "url": "https://en.wikipedia.org/wiki/Ready_or_Not_(Fugees_song)" },
+    { "id": "c3", "tipo": "curiosidad", "dato": "Quisieron cambiar la letra de «Killing Me Softly» y los autores se negaron", "cita": "the songwriters, Norman Gimbel and Charles Fox, refused", "url": "https://en.wikipedia.org/wiki/Killing_Me_Softly_with_His_Song" },
+    { "id": "c3b", "tipo": "curiosidad", "dato": "Quisieron cambiar la letra de «Killing Me Softly» y los autores se negaron", "cita": "It was more Norman [Gimbel] and Charlie [Fox] that wanted their song to not be changed", "url": "https://www.vice.com/en/article/on-this-day-in-1996-the-fugees-soared-to-1-with-a-song-that-exposed-a-new-generation-to-a-classic-and-almost-featured-competely-different-lyrics/" },
+    { "id": "c4", "tipo": "curiosidad", "dato": "Esa versión ganó un Grammy en 1997", "cita": "won the 1997 Grammy for Best R&B Performance by a Duo or Group with Vocal", "url": "https://en.wikipedia.org/wiki/Killing_Me_Softly_with_His_Song" },
+    { "id": "c5", "tipo": "curiosidad", "dato": "Montaron el estudio en el sótano del tío de Wyclef Jean", "cita": "set up a studio in Wyclef Jean's uncle's basement", "url": "https://en.wikipedia.org/wiki/The_Score_(album)" },
+    { "id": "c7", "tipo": "curiosidad", "dato": "The Score salió en febrero de 1996", "cita": "February 13, 1996", "url": "https://en.wikipedia.org/wiki/The_Score_(album)" },
+    { "id": "c6", "tipo": "curiosidad", "dato": "Unos 22 millones de copias vendidas (estimación)", "cita": "With an estimated 22 million copies sold worldwide", "url": "https://en.wikipedia.org/wiki/The_Score_(album)" }
+  ],
+  "escenas": [
+    { "tipo": "gancho", "lineas": ["ENYA CASI LLEVA", "A FUGEES *A JUICIO*"], "objeto": "carta", "rotulo": "¿DEMANDA?", "gesto": ["miedo", "grito"], "etiqueta": "Y AHORA VIENEN A MADRID", "tono": "no", "hechos": ["c1", "c1b", "n1"] },
+    { "tipo": "dato", "lineas": ["USARON SU CANCIÓN", "SIN *PEDIR PERMISO*"], "objeto": "casete", "rotulo": "READY OR NOT", "gesto": ["sospecha", "sorpresa"], "etiqueta": "FUGEES, 1996", "remate": "HUBO ACUERDO", "tono": "si", "hechos": ["c1", "c2"] },
+    { "tipo": "dato", "lineas": ["QUISIERON CAMBIARLE", "LA LETRA *A ESTA*"], "objeto": "hoja", "rotulo": "KILLING ME SOFTLY", "gesto": ["feliz", "pena"], "remate": "LES DIJERON QUE NO", "tono": "no", "hechos": ["c3", "c3b"] },
+    { "tipo": "dato", "lineas": ["LA CANTARON", "CON LA LETRA *ORIGINAL*"], "objeto": "trofeo", "rotulo": "1997", "gesto": ["serio", "risa"], "plano": "asoma", "remate": "Y GANÓ UN GRAMMY", "tono": "si", "confeti": true, "hechos": ["c4"] },
+    { "tipo": "dato", "lineas": ["¿EL ESTUDIO?", "EL *SÓTANO* DE UN TÍO"], "objeto": "sotano", "gesto": ["sospecha", "sorpresa"], "cifra": { "valor": 22, "unidad": "MILLONES DE DISCOS" }, "hechos": ["c5", "c6"] },
+    { "tipo": "noticia", "lineas": ["30 AÑOS DESPUÉS,", "FUGEES EN *MADRID*"], "fecha": { "dia": "15", "mes": "MARZO", "anio": "2027" }, "etiqueta": "MOVISTAR ARENA", "hechos": ["n1", "n2"] },
+    { "tipo": "cierre", "lineas": ["¿READY", "*OR NOT?*"] }
+  ],
+  "caption": "Enya estuvo a punto de llevarlos a juicio. Luego vendieron unos 22 millones de discos. 🎧\n\nFugees usaron una canción suya en «Ready or Not» sin pedir permiso y acabaron llegando a un acuerdo. También quisieron cambiar la letra de «Killing Me Softly», los autores dijeron que no, la cantaron con la original y ganó un Grammy.\n\nTodo salió de un estudio montado en el sótano del tío de Wyclef.\n\n🗓️ 15 de marzo de 2027, Movistar Arena, Madrid. Vienen Lauryn Hill y Wyclef Jean; Pras no está en el cartel.\n\n¿Team «Ready or Not» o team «Killing Me Softly»? 👇\n\nMás rumores y anuncios en elbolometro.es (enlace en la bio).\n\n#Fugees #LaurynHill #ConciertosMadrid #HipHop #Bolazo"
+}

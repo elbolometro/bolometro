@@ -1,0 +1,6 @@
+{
+  "modelo": "claude-sonnet-5-6",
+  "max_reels": 2,
+  "max_intentos": 3,
+  "max_fuentes": 9
+}
