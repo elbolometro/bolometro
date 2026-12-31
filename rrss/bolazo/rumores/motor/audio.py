@@ -1,11 +1,11 @@
-"""Banda sonora original para piezas «pro»: música por tramos y un efecto por cada acción. Todo sintetizado, sin derechos de terceros.
-Uso: python3 motor/pro/audio.py <carpeta>"""
+"""Mezcla de la voz con música y efectos. Todo sintetizado aquí, sin derechos de terceros.
+Uso: python3 audio.py <carpeta de trabajo>  (lee reel.json y voz/N.wav, escribe audio.wav)"""
 import json, sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt
-dest = sys.argv[1]; T = json.load(open(f"{dest}/tiempos.json")); B, SR = T["B"], 48000
+dest = sys.argv[1]; T = json.load(open(f"{dest}/reel.json", encoding="utf-8")); B, SR = 60 / 132, 48000
 N = int(T["fin"] * SR); rng = np.random.default_rng(5)
-mus, efe = np.zeros((N + 3 * SR, 2)), np.zeros((N + 3 * SR, 2)); duck = np.ones(N + 3 * SR)
+mus, efe = np.zeros((N + 3 * SR, 2)), np.zeros((N + 3 * SR, 2))
 tt = lambda d: np.arange(int(d * SR)) / SR
 ruido = lambda d: rng.standard_normal(int(d * SR))
 def fil(x, f, tipo="low", o=2): return sosfilt(butter(o, np.array(f) / (SR / 2), tipo, output="sos"), x)
@@ -57,36 +57,60 @@ FX = {
     "risa": lambda: np.concatenate([np.pad(voz(520 - 22 * i, 400 - 18 * i, .12, A, A), (0, int(.05 * SR))) for i in range(8)]),
     "moscas": lambda: tono(210, 235, .95, sierra) * (.6 + .4 * np.sin(2 * np.pi * 5 * tt(.95))) * .2,
 }
-for t, n, v in T["fx"]:
-    s = FX[n](); pon(efe, s, t, v * .5, {"msj": -.35, "msj2": .35, "tic": -.2, "tac": .2}.get(n, 0))
-    if n in ("golpe", "exito", "grito", "error"): i, m = int(t * SR), int(.35 * SR); duck[i:i + m] = np.minimum(duck[i:i + m], np.linspace(.45, 1, m))
+# --- cada plano tiene su ambiente y sus golpes ---
+AMBIENTE = {"coger": "misterio", "equipo": "lleno", "montana": "lleno", "letrero": "nada", "lluvia": "tension", "ensenar": "base",
+            "gigante": "misterio", "persecucion": "tension", "hablar": "misterio", "noticia": "lleno", "cierre": "base"}
+GOLPE = {"coger": [("pop", .5), ("cinta", .4)], "equipo": [("golpe", .4)], "montana": [("exito", .5)], "letrero": [("error", .5), ("coro", .5)],
+         "lluvia": [("golpe", .5)], "ensenar": [("exito", .7)], "gigante": [("golpe", 1), ("grito", .35)], "persecucion": [("grito", .45)],
+         "hablar": [("pop", .5)], "noticia": [("golpe", .5), ("exito", .6)], "cierre": [("pop", .6)]}
+fx, tramos = [], []
+for i, p in enumerate(T["planos"]):
+    clase = p["accion"] if p["tipo"] in ("gancho", "historia") else p["tipo"]
+    tramos.append((p["ini"], p["ini"] + p["dur"], AMBIENTE[clase]))
+    if i: fx.append((p["ini"] - .18, "barrido", .55))
+    fx += [(p["golpe"], n, v) for n, v in GOLPE[clase]]
+    if clase == "montana": fx.append((p["ini"] + .1, "subida", .5))
+    if clase == "gigante": fx.append((max(p["ini"], p["golpe"] - .5), "baja", .8))
+    if clase == "lluvia": fx += [(p["ini"] + .4 + .22 * j, "flip", .35) for j in range(int((p["dur"] - .6) / .22))]
+    if clase in ("coger", "persecucion"): fx.append((p["ini"] + .1, "pasos", .5))
+    if p.get("confeti"): fx.append((p["golpe"] + .1, "yuju", .7))
+fx.append((T["vuelta"] - .1, "rebobina", .5))
+for t, n, v in fx:
+    if t < T["fin"]:
+        pon(efe, FX[n](), max(0, t), v * .5)
 # --- música: mi menor, cuatro compases ---
 raices, acs = [40, 36, 43, 38], [(64, 67, 71), (60, 64, 67), (62, 67, 71), (62, 66, 69)]; mel = [76, 0, 79, 76, 83, 0, 81, 79]
-for a, z, modo in T["musica"]:
-    for i in range(a, z):
-        t, c = i * B, (i // 4) % 4; q = raices[c]; ult = i == z - 1
-        if modo == "tension":
-            pon(mus, bajo(40, B * .45), t, .28 + .03 * i); pon(mus, bajo(40, B * .45), t + B / 2, .2 + .03 * i)
-            if i % 2 == 0: pon(mus, bombo(), t, .55)
-            continue
-        if modo == "nada": continue
-        if modo == "chat":
-            pon(mus, bajo(q, B * .8), t, .3); pon(mus, charles(), t + B / 2, .22); pon(mus, pluck(acs[c][i % 3] + 12), t + B / 2, .12, .3)
-            if i % 2 == 0: pon(mus, bombo(), t, .6)
-            continue
-        if modo == "roto": pon(mus, bombo(), t, .8); pon(mus, bajo(q, B * .4), t, .3); continue
-        pon(mus, bombo(), t, .85); duck_i = int(t * SR); pon(mus, charles(.04), t, .16, -.3); pon(mus, charles(.09), t + B / 2, .3, .2); pon(mus, charles(.03), t + B * .75, .14, .3)
-        if i % 2: pon(mus, palma(), t, .55)
-        for h, dd in ((0, 0), (.5, 12), (.75, 0)): pon(mus, bajo(q + dd, B * .24 if h else B * .42), t + h * B, .36)
-        pon(mus, acorde(acs[c], .26), t + B / 2, .3, -.25)
-        if modo == "lleno":
-            for h in (0, .5):
-                m = mel[(2 * i + int(h * 2)) % 8]
-                if m: pon(mus, pluck(m), t + h * B, .2, .25); pon(mus, pluck(m), t + h * B + .3, .07, -.5)
-        if ult: [pon(mus, palma(), t + h * B, .25 + .3 * h) for h in (.5, .75)]
-mix = mus * duck[:, None] * .9 + efe * 1.15
-# El eco que sobra al final entra al principio: el bucle no se corta
-cola = mix[N:N + SR // 2]; mix = mix[:N]; mix[: len(cola)] += cola * .6
-mix = np.tanh(mix * 1.1); mix *= .56 / np.abs(mix).max()
+for i in range(int(T["vuelta"] / B)):
+    t, c = i * B, (i // 4) % 4; q = raices[c]
+    modo = next(m for a, z, m in tramos if a <= t < z or z == tramos[-1][1])
+    if modo == "nada": continue
+    if modo == "misterio":
+        pon(mus, bajo(q, B * .5), t, .3); pon(mus, pluck(acs[c][i % 3]), t + B / 2, .16, .3); pon(mus, charles(), t + B / 2, .14)
+        if i % 4 == 0: pon(mus, bombo(), t, .6)
+        continue
+    if modo == "tension":
+        pon(mus, bajo(40, B * .45), t, .4); pon(mus, bajo(41 if i % 4 == 3 else 40, B * .45), t + B / 2, .34); pon(mus, bombo(), t, .6)
+        continue
+    pon(mus, bombo(), t, .85); pon(mus, charles(.04), t, .16, -.3); pon(mus, charles(.09), t + B / 2, .3, .2); pon(mus, charles(.03), t + B * .75, .14, .3)
+    if i % 2: pon(mus, palma(), t, .55)
+    for h, dd in ((0, 0), (.5, 12), (.75, 0)): pon(mus, bajo(q + dd, B * .24 if h else B * .42), t + h * B, .36)
+    pon(mus, acorde(acs[c], .26), t + B / 2, .3, -.25)
+    if modo == "lleno":
+        for h in (0, .5):
+            m = mel[(2 * i + int(h * 2)) % 8]
+            if m: pon(mus, pluck(m), t + h * B, .2, .25); pon(mus, pluck(m), t + h * B + .3, .07, -.5)
+# --- voz: al frente; la música baja mientras habla ---
+voces = np.zeros(N + 3 * SR)
+for i, p in enumerate(T["planos"]):
+    with wave.open(f"{dest}/voz/{i}.wav") as w:
+        x, sr = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768, w.getframerate()
+    x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
+    x = fil(x, 90, "high"); x = np.tanh(2.2 * x / np.abs(x).max()) / np.tanh(2.2)
+    j = int(p["voz"] * SR); voces[j:j + len(x)] += x
+habla = np.convolve((np.abs(voces) > .03).astype(float), np.ones(SR // 6) / (SR // 6), "same").clip(0, .5) * 2
+mus /= max(1e-9, np.abs(mus).max()); efe /= max(1e-9, np.abs(efe).max())
+mix = (mus * .34 * (1 - .62 * habla)[:, None] + efe * .42 * (1 - .4 * habla)[:, None] + (voces * .8)[:, None])[:N]
+mix[-int(.12 * SR):] *= np.linspace(1, 0, int(.12 * SR))[:, None]
+mix *= .92 / np.abs(mix).max()
 with wave.open(f"{dest}/audio.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())
-print(f"audio {N / SR:.1f} s, {len(T['fx'])} efectos")
+print(f"audio {N / SR:.1f} s, {len(fx)} efectos")

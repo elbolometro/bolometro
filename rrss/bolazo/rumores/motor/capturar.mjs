@@ -3,7 +3,7 @@
 const { chromium } = await import(process.env.PLAYWRIGHT || "@playwright/test");
 const [, , salida, grupo, minutos = "0"] = process.argv;
 const nav = await chromium.launch({ executablePath: process.env.CHROME || undefined });
-const pag = await nav.newPage({ viewport: { width: 410, height: 860 }, deviceScaleFactor: 2, locale: "es-ES" });
+const pag = await nav.newPage({ viewport: { width: 350, height: 700 }, deviceScaleFactor: 2, locale: "es-ES" });
 const fin = Date.now() + Number(minutos) * 60_000;
 for (;;) {
   await pag.goto("https://elbolometro.es/rumores", { waitUntil: "networkidle", timeout: 45_000 });

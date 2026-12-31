@@ -1,0 +1,4 @@
+# Voz y sonido de los reels (solo en el workflow reels-rumores.yml)
+kokoro-onnx==0.7.0
+numpy==2.6.0
+scipy==1.18.1
