@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // BOLO-148: the stamp and the main action of a row, one case per kind of saleState (es and en)
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./helpers/popover-polyfill.js";
 import { initI18n, setLanguage } from "../web/src/i18n.js";
 import { renderSaleAction, renderSaleStamp, stateOf } from "../web/src/sale-view.js";
@@ -9,7 +9,7 @@ import { madridToUtcMs } from "../web/src/shared/dates.ts";
 const NOW = new Date(madridToUtcMs("2026-12-10", "12:00"));
 const SELLER = "https://tickets.example/x";
 const base = { slug: "g-madrid", artist: "Grupo", bandSlug: "g", city: "Madrid", venue: "Sala", date: "2027-06-01", fullDate: "1 jun 2027", ticketUrl: SELLER, status: null };
-const withSale = (sale, extra = {}) => ({ ...base, sale, ...extra });
+const withSale = (sale, extra = {}) => ({ ...base, sale: sale && { checked_on: "2026-12-10", ...sale }, ...extra });
 const back = (on) => ({ history: [{ on, change: "status", from: "sold_out", to: null }] });
 
 // [kind, concert, stamp (es), action text (es) or null, href or null]
@@ -119,7 +119,7 @@ describe("renderSaleStamp and renderSaleAction by kind", () => {
     const button = renderSaleAction(concert, stateOf(concert, NOW), { now: NOW, anchor: "x" });
     document.body.replaceChildren(button);
     button.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(document.querySelector("dialog.remind-sheet, dialog [class*=remind]")).not.toBeNull();
+    // the sheet is a lazy chunk: wait for it instead of a fixed delay
+    await vi.waitFor(() => expect(document.querySelector("dialog.remind-sheet, dialog [class*=remind]")).not.toBeNull(), { timeout: 4000 });
   });
 });

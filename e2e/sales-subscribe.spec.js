@@ -2,7 +2,7 @@
 import { expect, test } from "./helpers/test.js";
 
 const concert = (slug, city, day) => ({
-  slug, band: { name: `Grupo ${slug}`, slug }, city, venue: `Sala ${slug}`, date: `2027-06-0${day}`, sale: { on_sale_at: `2026-12-1${day}T10:00` },
+  slug, band: { name: `Grupo ${slug}`, slug }, city, venue: `Sala ${slug}`, date: `2027-06-0${day}`, sale: { checked_on: "2026-12-08", on_sale_at: `2026-12-1${day}T10:00` },
 });
 const FIXTURE = [concert("a", "Madrid", 1), concert("b", "Sevilla", 2)];
 

@@ -4,7 +4,7 @@ import { expect, test } from "./helpers/test.js";
 const concert = (slug, sale, day) => ({
   slug, band: { name: `Grupo ${slug}`, slug }, city: "Madrid", venue: `Sala ${slug}`, date: `2027-06-0${day}`, sale,
 });
-const FIXTURE = ["a", "b", "c"].map((s, i) => concert(s, { on_sale_at: `2026-12-${String(9 + i).padStart(2, "0")}T10:00` }, i + 1));
+const FIXTURE = ["a", "b", "c"].map((s, i) => concert(s, { checked_on: "2026-12-08", on_sale_at: `2026-12-${String(9 + i).padStart(2, "0")}T10:00` }, i + 1));
 
 // Client only (the concerts API is intercepted): two days before the default FIXED_NOW
 test.use({ now: "2026-12-08T11:00:00Z" });
