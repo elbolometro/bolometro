@@ -1,4 +1,5 @@
-// BOLO-231: the site lives at bolometro.es; the old *.workers.dev origin must not come back to web/ or worker/.
+// BOLO-231: the site lives at elbolometro.es; the old *.workers.dev origin must not come back to web/ or worker/.
+// BOLO-272: bolometro.es (without "el") is another company's site and must never appear.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,8 +15,8 @@ const files = (dir) =>
   );
 
 describe("canonical domain", () => {
-  it("is bolometro.es", () => {
-    expect(SITE_ORIGIN).toBe("https://bolometro.es");
+  it("is elbolometro.es", () => {
+    expect(SITE_ORIGIN).toBe("https://elbolometro.es");
   });
 
   it("web/ and worker/ never mention workers.dev", () => {
@@ -25,6 +26,13 @@ describe("canonical domain", () => {
         const text = readFileSync(path, "utf8");
         return text.replace(ALLOWED[path] ?? "", "").toLowerCase().includes("workers.dev");
       });
+    expect(offenders).toEqual([]);
+  });
+
+  it("nothing links to bolometro.es, which is not ours", () => {
+    const offenders = [...files("web"), ...files("worker"), "README.md", "CLAUDE.md", "docs/openapi.yaml", "wrangler.jsonc"]
+      .filter((path) => !BINARY.test(path))
+      .filter((path) => /(?<![a-z])bolometro\.es/i.test(readFileSync(path, "utf8")));
     expect(offenders).toEqual([]);
   });
 });
