@@ -34,7 +34,7 @@ test avisa si falta. Un minuto de vídeo tarda unos 15 minutos en pintarse sin t
 ## Configuración
 
 - Secreto `CLAUDE_CODE_OAUTH_TOKEN` (el mismo de los rumores).
-- Para el borrador: secreto `BUFFER_API_KEY` y variables `BUFFER_ORG_ID` y `BUFFER_CHANNEL_ID`. Sin ellos, el vídeo
+- Para el borrador: secreto `BUFFER_API_KEY` y `BUFFER_ORG_ID` y `BUFFER_CHANNEL_ID` (variables o secretos). Sin ellos, el vídeo
   se descarga de la ejecución.
 - `config.json`: modelo, reels por tanda, intentos y fuentes.
 

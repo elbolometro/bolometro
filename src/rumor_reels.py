@@ -393,6 +393,7 @@ def make_scripts(rumors, out, config, today, write=write_script):
             script = write(rumor, config, today)
         except ReelError as error:
             report.append(f"### {rumor['band']}: sin reel\n\n{error}\n".replace("@", "@\u200b"))
+            print(f"::warning::{' '.join(rumor['band'].split())}: sin reel, el motivo est\u00e1 en el resumen")
             continue
         folder = out / script["id"]
         folder.mkdir(exist_ok=True)
@@ -530,9 +531,11 @@ def main(argv=None):
         for folder in folders(args.out):
             print(render(folder, args.esperar))
         return 0
-    env = [os.environ.get(k) for k in ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID")]
+    names = ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID")
+    env = [os.environ.get(k) for k in names]
     if not all(env):
-        print("::notice::Sin credenciales de Buffer: el v\u00eddeo se queda en los artefactos de la ejecuci\u00f3n")
+        missing = ", ".join(k for k, value in zip(names, env, strict=True) if not value)
+        print(f"::warning::Falta {missing}: el v\u00eddeo se queda en los artefactos de la ejecuci\u00f3n")
         return 0
     failed = False
     for folder in folders(args.out):

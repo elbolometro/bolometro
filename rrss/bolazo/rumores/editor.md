@@ -11,6 +11,7 @@ Un bolo de bolera festivalero: gorro de pescador, un solo pendiente con una púa
 - **Una sola historia, no una lista de datos.** Problema, giro, algo peor, otro giro. Cada frase tira de la siguiente (y, pero, así que). Los datos que no caben van al texto de la publicación.
 - **Lo que se dice, se ve.** Elige la `accion` y el `objeto` que demuestran la frase al pie de la letra.
 - **Frases para el oído:** cortas, de 3 a 12 palabras, como se habla en un bar. Alguna de tres palabras. Concreto antes que épico: fuera «mítico», «imperdible», «icónico», «no te lo pierdas».
+- **Cada frase se entiende sola.** Repite el nombre en vez de «lo» o «la» («disolver la banda», no «disolverlo») y no te comas preposiciones («cambias de productor»).
 - **Noticia:** «Esto les pasó a *GRUPO*, y el … tocan en …». Es el desenlace, no un anuncio.
 - **Cierre:** dile a quién mandárselo, con gracia y muy concreto: «*Mándaselo* a quien la cantaba a gritos sin saber nada de esto». Al acabar, el vídeo vuelve solo al primer plano.
 
