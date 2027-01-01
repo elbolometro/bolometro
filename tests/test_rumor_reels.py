@@ -245,3 +245,11 @@ def test_a_rumor_without_reel_is_visible_in_the_run(tmp_path, capsys):
     rr.make_scripts([{"id": "x", "band": "Grupo"}], tmp_path, CONFIG, TODAY, write=refuse)
     assert "::warning::Grupo: sin reel" in capsys.readouterr().out
     assert "no vale" in (tmp_path / "informe.md").read_text(encoding="utf-8")
+
+
+def test_missing_buffer_settings_are_named(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("BUFFER_API_KEY", "k")
+    monkeypatch.delenv("BUFFER_ORG_ID", raising=False)
+    monkeypatch.delenv("BUFFER_CHANNEL_ID", raising=False)
+    assert rr.main(["borrador", str(tmp_path)]) == 0
+    assert "::warning::Falta BUFFER_ORG_ID, BUFFER_CHANNEL_ID" in capsys.readouterr().out
