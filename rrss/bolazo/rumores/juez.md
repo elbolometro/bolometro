@@ -8,6 +8,7 @@ Señala un problema solo si pasa alguna de estas cosas:
 - `pronuncia` cambia un nombre por otro, en vez de escribirlo como suena.
 - Se burla de una persona, o toca muertes, enfermedades, drogas, delitos, política o vida privada.
 - La noticia parece una broma o ya ha pasado.
+- El `objeto` o el `rotulo` de un plano no tienen nada que ver con su frase (un bocadillo mientras se dice «está como una cabra»). Una metáfora clara sí vale.
 - Una frase no se entiende sin explicación, o tiene una falta de ortografía.
 
 La historia se cuenta de tú, como si le pasara a quien mira («coges una canción»). Es un recurso y no un fallo, siempre que cada cosa le pasara de verdad al grupo.

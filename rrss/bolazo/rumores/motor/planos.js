@@ -5,10 +5,15 @@ import { T, COLOR, V, aro, azar, bola, caida, caja, cartel, cilindro, luz, mat, 
 import { crearObjeto } from "./objetos.js";
 
 const paso = (u) => u * 11;
+// Por dónde se coge un objeto: abajo y por delante. Se mide una vez y la mano va ahí aunque se mueva, gire o cambie de tamaño
+const asidero = (o) => {
+  const c = new T.Box3().setFromObject(o), punto = V(c.min.x * 0.35 + c.max.x * 0.15, c.min.y * 0.72, c.max.z + 0.06);
+  return () => { o.updateWorldMatrix(true, false); return o.localToWorld(punto.clone()); };
+};
 export const PLANOS = {
   // Se acerca de puntillas, agarra el objeto del pedestal y lo levanta
   coger({ g, B, p, objeto }) {
-    const o = objeto(), ped = new T.Group();
+    const o = objeto(), ped = new T.Group(), asa = asidero(o);
     g.add(o, ped);
     ped.position.set(1.3, 0, 0.3);
     cilindro(0.6, 0.72, 1.45, mat(COLOR.morado), ped, 0, 0.72, 0);
@@ -19,7 +24,7 @@ export const PLANOS = {
       o.rotation.set(0, mezcla(Math.sin(t * 1.5) * 0.5, -0.15, a), l * 0.14);
       const base = { x: mezcla(-1.55, -0.4, w), z: 0.35, giro: mezcla(0.95, 0.4, a), anda: w < 1 ? paso(u) : null, gesto: l > 0.3 ? p.gesto : "chulo", mira: [1 - l, 0], lado: w < 1 ? Math.sin(paso(u)) * 0.05 : 0, t };
       B.pose(base);
-      const mano = B.local(o.position.clone().add(V(-0.5, -0.12, 0.12)));
+      const mano = B.local(asa());
       B.pose({ ...base, der: a > 0 ? mano.map((v, i) => mezcla([0.85, 1.5, 0.5][i], v, a)) : [0.85, 1.5, 0.5], izq: [-0.8, 1.6, 0.5] });
       return { de: [mezcla(2.4, 0.4, u / d), mezcla(1.6, 2.7, u / d), 8.6], a: [mezcla(0, 0.3, w), 2.75, 0] };
     };
@@ -74,17 +79,17 @@ export const PLANOS = {
     for (const y of [-1.1, 1.1]) caja(5.6, 0.08, 0.08, marco, s, 0, y, 0, 0.03);
     for (const x of [-2.8, 2.8]) caja(0.08, 2.28, 0.08, marco, s, x, 0, 0, 0.03);
     return (u, d, k, t) => {
-      const c = Math.max(0.25, k - 0.2), e = u < c ? 0 : u < c + 0.35 ? (Math.sin(u * 70) > 0 ? 1 : 0.1) : 1;
+      const c = p.tipo === "gancho" ? 0.12 : Math.max(0.25, k - 0.2), e = u < c ? 0 : u < c + 0.35 ? (Math.sin(u * 70) > 0 ? 1 : 0.1) : 1;
       cara.material.color.copy(tono).multiplyScalar(e * 1.25 + 0.03);
       marco.emissiveIntensity = e * 1.6;
       const q = suave(u, c + 0.1, c + 0.5) * (1 - suave(u, d - 0.55, d - 0.2));
       B.pose({ giro: q * 2.5, inclina: -0.1 * q, izq: [-0.95, mezcla(1.3, 2, q), 0.4], der: [0.95, mezcla(1.3, 2, q), 0.4], gesto: u > c ? p.gesto : "chulo", mira: [0, u > c ? 1 : 0], t });
-      return { de: [0, mezcla(2.4, 1.5, u / d), mezcla(8.4, 9.6, u / d)], a: [0, mezcla(3.2, 3.9, suave(u, c, c + 0.8)), 0], luz: mezcla(0.95, 0.16, suave(u, 0, 0.25)), extra: { pos: [0, 5.2, -1], color: tono, fuerza: e * 60 } };
+      return { de: [0, mezcla(2.4, 1.5, u / d), mezcla(8.4, 9.6, u / d)], a: [0, mezcla(3.2, 3.9, suave(u, c, c + 0.8)), 0], luz: mezcla(0.95, 0.34, suave(u, 0, 0.25)), extra: { pos: [0, 5.2, -1], color: tono, fuerza: e * 60 } };
     };
   },
   // Le caen encima un montón de copias mientras se lleva las manos a la cabeza
   lluvia({ g, B, p, objeto, n }) {
-    const r = azar(n + 31), cosas = [...Array(26)].map((_, i) => { const o = objeto(), a = r() * 6.28, q = 1.2 + r() * 2.1; o.scale.setScalar(0.85); g.add(o); return { o, x: Math.cos(a) * q, z: Math.sin(a) * q * 0.8 + 0.2, d: r() * 0.62, rx: r() * 6, ry: r() * 6, h: (i % 4) * 0.05 }; });
+    const r = azar(n + 31), cosas = [...Array(26)].map((_, i) => { const o = objeto(), a = r() * 6.28, q = 1.2 + r() * 2.1; o.scale.setScalar(0.85); g.add(o); const z = Math.sin(a) * q * 0.8 + 0.2, x = Math.cos(a) * q; return { o, x: z > 0 && Math.abs(x) < 1.5 ? 1.5 * Math.sign(x) : x, z, /* ninguna tapa la cara */ d: r() * 0.62, rx: r() * 6, ry: r() * 6, h: (i % 4) * 0.05 }; });
     return (u, d, k, t) => {
       for (const c of cosas) {
         const q = caida(u, c.d * d, c.d * d + 0.75), f = 1 - q;
@@ -99,7 +104,7 @@ export const PLANOS = {
   },
   // Enseña el objeto como si fuera un trofeo de tómbola; con `confeti`, fiesta
   ensenar({ g, B, p, objeto, n }) {
-    const o = objeto(), rayos = new T.Group(), r = azar(n + 5);
+    const o = objeto(), rayos = new T.Group(), r = azar(n + 5), asa = asidero(o);
     g.add(o, rayos);
     rayos.position.set(0.95, 3.3, -1.2);
     for (let i = 0; i < 10; i++) { const q = pieza(new T.PlaneGeometry(0.28, 4.4), new T.MeshBasicMaterial({ color: COLOR.amarillo, transparent: true, opacity: 0.13, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), rayos, 0, 0, 0, false); q.rotation.z = (i / 10) * Math.PI; }
@@ -112,7 +117,9 @@ export const PLANOS = {
       rayos.rotation.z = t * 0.5;
       rayos.scale.setScalar(e + 0.001);
       papeles.forEach((q) => { const c = u - k; q.m.visible = c > 0; q.m.position.set(q.x + Math.sin(c * 3 + q.f) * 0.3, 7.6 - c * q.v * 1.5 - (q.f % 1) * 2, q.z); q.m.rotation.set(c * 5 + q.f, c * 4, q.f); });
-      B.pose({ x: -0.55, giro: 0.14, lado: 0.05 * Math.sin(t * 4), salto: p.confeti && u > k ? b * 2 : 0, der: [1.15, 2.1 + b, 0.75], izq: [-0.85, mezcla(1.2, p.confeti ? 2.8 : 1.4, e), 0.45], gesto: e > 0.4 ? p.gesto : "chulo", mira: [0.8, 0.5], t });
+      const base = { x: -0.55, giro: 0.14, lado: 0.05 * Math.sin(t * 4), salto: p.confeti && u > k ? b * 2 : 0, izq: [-0.85, mezcla(1.2, p.confeti ? 2.8 : 1.4, e), 0.45], gesto: e > 0.4 ? p.gesto : "chulo", mira: [0.8, 0.5], t };
+      B.pose(base);
+      B.pose({ ...base, der: B.local(asa()) });
       return { de: [mezcla(-1.2, 0.9, u / d), 2.8, mezcla(8.4, 7.6, u / d)], a: [0.1, 3.1, 0] };
     };
   },
@@ -146,15 +153,18 @@ export const PLANOS = {
   },
   // Confidencia a cámara, en primer plano, con el objeto flotando al lado
   hablar({ g, B, p, objeto }) {
-    const o = objeto();
+    const o = p.objeto ? objeto() : new T.Group(), asa = p.objeto && asidero(o);
     g.add(o);
     return (u, d, k, t) => {
       const e = rebote(u, Math.max(0.05, k - 0.2), k + 0.2);
-      o.position.set(1.05, 3.55 + Math.sin(t * 2) * 0.06, 0.8);
+      o.position.set(0.98, 3.1 + Math.sin(t * 2) * 0.06, 0.95);
       o.scale.setScalar(Math.max(0.001, e) * 0.85);
       o.rotation.set(0, -0.25 + Math.sin(t * 1.4) * 0.2, 0.1);
-      B.pose({ x: -0.4, giro: 0.12, lado: Math.sin(t * 2.4) * 0.05 + 0.04, inclina: 0.06, izq: [-0.85, 1.5 + Math.sin(t * 5) * 0.12, 0.6], der: [0.62, 2.18, 0.72], gesto: p.gesto, mira: [0, 0], habla: Math.abs(Math.sin(t * 13)), t });
-      return { de: [mezcla(-0.5, 0.4, u / d), 2.9, mezcla(7.7, 7, u / d)], a: [0.12, 3.25, 0] };
+      // Sin objeto, la mano hace de pantalla junto a la boca, como quien cuenta un secreto
+      const base = { x: p.objeto ? -0.4 : -0.1, giro: 0.12, lado: Math.sin(t * 2.4) * 0.05 + 0.04, inclina: 0.06, izq: [-0.85, 1.5 + Math.sin(t * 5) * 0.12, 0.6], der: [0.6, 2.4, 0.75], gesto: p.gesto, mira: [0, 0], t };
+      B.pose(base);
+      if (asa) B.pose({ ...base, der: B.local(asa()).map((v, i) => mezcla(base.der[i], v, Math.min(1, e))) });
+      return { de: [mezcla(-0.5, 0.4, u / d), 2.9, mezcla(7.5, 6.4, u / d)], a: [0.12, 3.25, 0] };
     };
   },
   // La noticia: Bolazo en un escenario con el cartel del concierto detrás. Fija para la escena «noticia»
@@ -163,7 +173,10 @@ export const PLANOS = {
     c.position.set(0, 6.18, -3.1);
     g.add(c, micro);
     micro.scale.setScalar(0.62);
-    caja(5.3, 3.4, 0.15, mat(COLOR.tinta), c, 0, 0, -0.1);
+    caja(5.3, 3.4, 0.15, new T.MeshBasicMaterial({ color: "#0d0820" }), c, 0, 0, -0.1);
+    const neon = luz(COLOR.rosa, 1.8);
+    for (const y of [-1.72, 1.72]) caja(5.5, 0.07, 0.1, neon, c, 0, y, 0, 0.03);
+    for (const x of [-2.72, 2.72]) caja(0.07, 3.5, 0.1, neon, c, x, 0, 0, 0.03);
     const f = p.fecha, etiqueta = reel.certeza === "anunciado" ? "ANUNCIADO" : "SE RUMOREA";
     cartel(etiqueta, 2.2, 0.4, c, 0, 1.4, 0.02, { fondo: reel.certeza === "anunciado" ? "#c6ff3d" : "#ffd23f", brilla: true });
     cartel(p.rotulo || reel.banda.toUpperCase(), 4.8, 1.05, c, 0, 0.62, 0, { color: "#ffffff", brilla: true });
@@ -172,7 +185,7 @@ export const PLANOS = {
     return (u, d, k, t) => {
       const e = rebote(u, 0.05, 0.5), b = Math.abs(Math.sin(t * 5.6));
       c.scale.setScalar(Math.max(0.01, e * 0.9));
-      const base = { z: 0.7, salto: b * 0.1, lado: Math.sin(t * 5.6) * 0.07, izq: [-1.05, 2.6 + b * 0.25, 0.4], der: [0.42, 2.15, 0.8], gesto: p.gesto, habla: Math.abs(Math.sin(t * 13)), t };
+      const base = { z: 0.7, salto: b * 0.1, lado: Math.sin(t * 5.6) * 0.07, izq: [-1.05, 2.6 + b * 0.25, 0.4], der: [0.42, 2.15, 0.8], gesto: p.gesto, t };
       B.pose(base);
       B.g.updateWorldMatrix(true, true);
       micro.position.copy(B.g.children[0].localToWorld(V(0.36, 2.2, 0.86)));
@@ -182,14 +195,16 @@ export const PLANOS = {
   },
   // Cierre: enseña el móvil con la web. Fijo para la escena «cierre»
   movil({ g, B, p, captura }) {
-    const o = crearObjeto("telefono", "EL BOLÓMETRO", captura);
+    const o = crearObjeto("telefono", "EL BOLÓMETRO", captura), asa = asidero(o);
     o.scale.setScalar(1.6);
     g.add(o);
     return (u, d, k, t) => {
       const e = rebote(u, 0.05, 0.5);
       o.position.set(0.98, mezcla(-1.5, 2.6, e), 0.9);
       o.rotation.set(0, -0.28 + Math.sin(t * 1.5) * 0.08, 0.06);
-      B.pose({ x: -0.75, giro: 0.2, lado: Math.sin(t * 3) * 0.05, der: [1.0, 1.9, 0.75], izq: [-0.9, 2.3 + Math.sin(t * 9) * 0.25, 0.5], gesto: p.gesto, mira: [0.5, 0], habla: Math.abs(Math.sin(t * 13)), t });
+      const base = { x: -0.75, giro: 0.2, lado: Math.sin(t * 3) * 0.05, izq: [-0.9, 2.3 + Math.sin(t * 9) * 0.25, 0.5], gesto: p.gesto, mira: [0.5, 0], t };
+      B.pose(base);
+      B.pose({ ...base, der: B.local(asa()) });
       return { de: [mezcla(-0.6, 0.5, u / d), 2.7, mezcla(9, 8.4, u / d)], a: [0.12, 3.1, 0], marca: suave(u, 0.3, 0.7) };
     };
   },

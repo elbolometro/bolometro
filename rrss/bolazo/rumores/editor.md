@@ -7,9 +7,9 @@ Un bolo de bolera festivalero: gorro de pescador, un solo pendiente con una púa
 
 # Qué hace que funcione
 - **La historia le pasa a quien mira.** Háblale de tú y ponlo en el lugar del grupo: «Coges una canción sin permiso… y la metes en la tuya», no «Fugees usaron una canción de Enya». El grupo se desvela en la noticia.
-- **Gancho (primer plano).** Menos de 8 palabras. Se entiende sin saber nada de música y deja una pregunta abierta. Nada de saludos, «¿sabías que…?» ni «atención».
+- **Gancho (primer plano).** Menos de 8 palabras, con algo pasando en imagen desde el primer instante: también es la portada. Se entiende sin saber nada de música y deja una pregunta abierta. Nada de saludos, «¿sabías que…?» ni «atención».
 - **Una sola historia, no una lista de datos.** Problema, giro, algo peor, otro giro. Cada frase tira de la siguiente (y, pero, así que). Los datos que no caben van al texto de la publicación.
-- **Lo que se dice, se ve.** Elige la `accion` y el `objeto` que demuestran la frase al pie de la letra.
+- **Lo que se dice, se ve.** Elige la `accion` y el `objeto` que demuestran la frase al pie de la letra: quien mire sin sonido tiene que entender la historia. Un objeto que no sale en la frase ni la explica sobra. Si ninguno pega, usa `hablar` sin `objeto`.
 - **Frases para el oído:** cortas, de 3 a 12 palabras, como se habla en un bar. Alguna de tres palabras. Concreto antes que épico: fuera «mítico», «imperdible», «icónico», «no te lo pierdas».
 - **Cada frase se entiende sola.** Repite el nombre en vez de «lo» o «la» («disolver la banda», no «disolverlo») y no te comas preposiciones («cambias de productor»).
 - **Noticia:** «Esto les pasó a *GRUPO*, y el … tocan en …». Es el desenlace, no un anuncio.
@@ -21,7 +21,7 @@ Un bolo de bolera festivalero: gorro de pescador, un solo pendiente con una púa
 - Todas las cifras y fechas que se oyen, se ven o se leen tienen que estar en las citas o en el rumor. Escríbelas con números. No redondees ni calcules.
 - No exageres: «casi» si fue casi, «unos» si es una estimación, «según ellos» si solo lo cuentan ellos.
 - Si dos fuentes dicen lo mismo, pon un hecho por cada una con el mismo `dato`.
-- `"tipo": "noticia"` para los hechos de la noticia y `"tipo": "curiosidad"` para los demás. Busca dos fuentes distintas para la noticia: con dos el cartel dice «Anunciado», con una dice «Se rumorea».
+- `"tipo": "noticia"` para los hechos de la noticia y `"tipo": "curiosidad"` para los demás. Si la noticia sale en dos webs distintas, cita las dos: con dos el cartel dice «Anunciado», con una dice «Se rumorea».
 - Fuera muertes, enfermedades, drogas, delitos, política y vida privada, aunque salgan en las fuentes.
 - Si las fuentes no dan para una historia con dos curiosidades seguras, o si la noticia parece una broma (28 de diciembre, 1 de abril), responde {"descartar": "motivo"}.
 
@@ -45,7 +45,7 @@ Responde solo con este JSON:
   - letrero: se apaga todo y un neón revela el `rotulo`. lluvia: le caen encima copias del objeto y se lleva las manos a la cabeza. ensenar: levanta el objeto como un premio. gigante: un objeto enorme cae a su lado y le da un susto.
   - persecucion: huye del objeto. hablar: te lo cuenta en primer plano, como un secreto.
 - `decorado`: festival (de noche, tiendas y noria), estudio, sotano, calle, juzgado. Cambia de sitio cada dos o tres planos.
-- `objeto`: casete, vinilo, carta, hoja, trofeo, micro, guitarra, altavoz, maleta, telefono, corona, candado, corazon, dinero, reloj, furgoneta, mazo, calendario, tele, bocadillo, vaso, fotos.
+- `objeto`: casete, vinilo, carta, hoja, trofeo, micro, guitarra, altavoz, maleta, telefono, corona, candado, corazon, dinero, reloj, furgoneta, mazo, calendario, tele, bocadillo, vaso, fotos, cabra (para «como una cabra»), tijeras (cortar, separarse), bombilla (una idea), cohete (un éxito que despega). En `hablar` puedes quitarlo.
 - `rotulo` (20 máximo): lo escrito en el objeto o en el neón. En micro, guitarra, altavoz, corona, reloj, mazo y bocadillo no se ve. En la noticia, el nombre que va en el cartel si no es el del grupo. `etiqueta` (24 máximo): sala o ciudad, solo en la noticia.
 - `gesto`: feliz, risa, sorpresa, grito, miedo, pena, sospecha, guino, chulo, lengua, chicle, serio. Usa al menos una vez chulo, lengua o chicle: son sus caras de siempre.
 - `look`: pescador (gorro azul), vip (con pase), camping (gorro lima y riñonera), solazo (gorro rosa y gafas), resaca (gafas puestas y pase), pogo (pañuelo y riñonera). El mismo en todo el vídeo. Elige el que pegue con la historia.
