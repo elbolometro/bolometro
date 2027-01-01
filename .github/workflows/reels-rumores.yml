@@ -43,7 +43,7 @@ jobs:
           BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID || secrets.BUFFER_CHANNEL_ID }}
         run: |
           for name in BUFFER_ORG_ID BUFFER_CHANNEL_ID; do
-            if [ -z "${!name}" ]; then echo "::warning::Falta $name: no habrá borrador en Buffer"; else echo "$name: ok"; fi
+            if [ -z "${!name}" ]; then echo "::warning::Falta $name: el video se queda sin borrador en Buffer"; else echo "$name: ok"; fi
           done
       - name: Guion con fuentes comprobadas
         env:
