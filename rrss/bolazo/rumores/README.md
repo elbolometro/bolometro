@@ -46,7 +46,7 @@ sigue el volumen de la voz (`boca` en `voz.json`).
 
 - Repetir o forzar uno: Actions > Reels de rumores > Run workflow, con el id de `data/rumors.json`.
 - En local: carpeta `salida/<id>/guion.json` y `python3 -m src.rumor_reels render salida` (necesita `npm ci`,
-  Chromium de Playwright, ffmpeg, `motor/requirements.txt` y la voz: los dos archivos de Kokoro que descarga el
+  Chromium de Playwright, ffmpeg, `motor/requirements.txt` y la voz: los archivos de Supertonic 3 que descarga el
   workflow, en la carpeta que diga `BOLAZO_VOZ`).
 - Ver fotogramas sueltos: `node motor/render.mjs <trabajo> <salida> --hoja 0.5,3,8`.
 - `guiones/` tiene un ejemplo comprobado a mano, que sirve de referencia de tono.

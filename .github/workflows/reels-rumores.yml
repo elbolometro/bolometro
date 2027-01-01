@@ -78,20 +78,15 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/voz
-          key: kokoro-v1.0
+          key: supertonic-3-int8-2026-05-11
       - name: Descargar la voz
         if: steps.hay.outputs.reels == 'si' && steps.voz.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/voz && cd ~/voz
-          # El tag v1.1 tambien publica los archivos v1.0 (comprobado el 2026-12-31: HTTP 200 y estos hashes).
-          # El .onnx del tag v1.0 es otro archivo: si se cambia el tag, hay que cambiar los hashes.
-          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
-            curl -fsSL --retry 3 -O "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$f"
-          done
-          sha256sum -c - <<'FIN'
-          beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx
-          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
-          FIN
+          f=sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+          curl -fsSL --retry 3 -O "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$f.tar.bz2"
+          echo "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  $f.tar.bz2" | sha256sum -c -
+          tar xjf "$f.tar.bz2" --strip-components=1 && rm "$f.tar.bz2"
       - name: Video
         if: steps.hay.outputs.reels == 'si'
         run: BOLAZO_VOZ=~/voz python3 -m src.rumor_reels render salida --esperar 12
