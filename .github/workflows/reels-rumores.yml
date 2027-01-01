@@ -2,7 +2,7 @@
 # literal quotes, renders the video and leaves it as a DRAFT in Buffer. It never publishes: a person does, in Buffer.
 # It runs on the merge and not on the bot PR because merging is the human check that the rumor is real.
 # Uses the Claude plan (CLAUDE_CODE_OAUTH_TOKEN, only in the script step). Optional: BUFFER_API_KEY (secret, scope
-# assets:write and posts:write), BUFFER_ORG_ID and BUFFER_CHANNEL_ID (variables). Without them the video stays as an artifact.
+# assets:write and posts:write), BUFFER_ORG_ID and BUFFER_CHANNEL_ID (variables or secrets). Without them the video stays as an artifact.
 name: Reels de rumores
 
 on:
@@ -37,6 +37,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Ver si se puede usar Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID || secrets.BUFFER_ORG_ID }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID || secrets.BUFFER_CHANNEL_ID }}
+        run: |
+          for name in BUFFER_API_KEY BUFFER_ORG_ID BUFFER_CHANNEL_ID; do
+            if [ -z "${!name}" ]; then echo "::warning::Falta $name: no habrá borrador en Buffer"; else echo "$name: ok"; fi
+          done
       - name: Guion con fuentes comprobadas
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -98,8 +107,8 @@ jobs:
         if: steps.hay.outputs.reels == 'si'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
-          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID || secrets.BUFFER_ORG_ID }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID || secrets.BUFFER_CHANNEL_ID }}
         run: python3 -m src.rumor_reels borrador salida
       - name: Avisar en el PR de rumores
         if: always() && github.event_name == 'push'
