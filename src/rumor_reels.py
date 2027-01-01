@@ -33,7 +33,7 @@ from src.source_reader import read_text
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "rrss" / "bolazo" / "rumores"
 PROPS = ("casete vinilo carta hoja trofeo micro guitarra altavoz maleta telefono corona candado corazon dinero reloj furgoneta mazo "
-         "calendario tele bocadillo vaso fotos").split()
+         "calendario tele bocadillo vaso fotos cabra tijeras bombilla cohete").split()
 GESTURES = "feliz risa sorpresa grito miedo pena sospecha guino chulo lengua chicle serio".split()
 ACTIONS = "coger equipo montana letrero lluvia ensenar gigante persecucion hablar".split()
 PLACES = "festival estudio sotano calle juzgado".split()
@@ -231,7 +231,8 @@ def _shot_errors(where, shot, ids):
         errors.append(f"{where}: gesto desconocido ({shot.get('gesto')})")
     if shot.get("tipo") in ("gancho", "historia"):
         for key, known in (("accion", ACTIONS), ("decorado", PLACES), ("objeto", PROPS)):
-            if shot.get(key) not in known:
+            # A close-up can do without a prop: better none than one that has nothing to do with the phrase
+            if shot.get(key) not in known and not (key == "objeto" and shot.get("accion") == "hablar" and shot.get(key) is None):
                 errors.append(f"{where}: {key} desconocido ({shot.get(key)})")
         if shot.get("accion") == "letrero" and not shot.get("rotulo"):
             errors.append(f"{where}: el letrero necesita «rotulo»")
@@ -285,6 +286,20 @@ def check_facts(script, rumor, texts, today):
     if len({f["dato"] for f in script["hechos"] if f["tipo"] == "curiosidad" and f["id"] in good}) < 2:
         errors.append("hacen falta al menos dos curiosidades comprobadas")
     return errors
+
+
+def second_source(script, rumor, texts):
+    """The poster says it is a rumor when only one site is quoted: if another page has the band and the date, it must be quoted too."""
+    quoted, band = {_site(f["url"]) for f in script["hechos"] if f["tipo"] == "noticia"}, _fold(rumor["band"])
+    day = scene_date(script["planos"][-2]) if script["planos"][-2].get("fecha") else None
+    if len(quoted) != 1 or day is None:
+        return []
+    for url, text in texts.items():
+        page = _fold(text)
+        if _site(url) not in quoted and band in page and any((d, m) == (day.day, day.month) and y in (None, day.year) for d, m, y in _dates(page)):
+            return [f"la noticia solo cita {quoted.pop()} y la fecha tambi\u00e9n sale en {url}: si esa p\u00e1gina habla del mismo concierto o gira, "
+                    "a\u00f1ade un hecho de tipo noticia con su cita literal"]
+    return []
 
 
 def scene_date(scene):
@@ -347,7 +362,7 @@ def write_script(rumor, config, today, ask=ask_claude, fetch=download):
         raise ReelError("no se han podido leer al menos dos fuentes")
     pages = "\n\n".join(f'<fuente url="{u}">\n{t.replace("<", " ")}\n</fuente>' for u, t in texts.items())
     base = f"HOY: {today.isoformat()}\n\n{facts}\n\nFUENTES:\n{pages}"
-    errors, previous = [], None
+    errors, previous, asked = [], None, False
     for _ in range(config["max_intentos"]):
         retry = "" if not errors else ("\n\nTU VERSI\u00d3N ANTERIOR:\n" + json.dumps(previous, ensure_ascii=False)
                                        + "\n\nCORRIGE ESTO Y DEVUELVE EL JSON ENTERO:\n- " + "\n- ".join(errors))
@@ -355,6 +370,8 @@ def write_script(rumor, config, today, ask=ask_claude, fetch=download):
         if previous.get("descartar"):
             raise ReelError(f"el guionista lo descarta: {str(previous['descartar'])[:200]}")
         errors = check_shape(previous) or check_facts(previous, rumor, texts, today)
+        if not errors and not asked:  # asked only once: the other page may be about something else
+            errors, asked = second_source(previous, rumor, texts), True
         if errors:
             continue
         script = tidy(previous, rumor)
@@ -426,9 +443,15 @@ def timeline(script, voice):
         hit = next(w["ini"] for w in words if w["clave"])
         # The key word can be the first one: the action still needs time to be seen
         shots.append({**shot, "ini": round(start, 3), "dur": round(length, 3), "voz": round(start + lead, 3), "palabras": words,
-                      "golpe": round(max(hit, start + .45), 3)})
+                      "golpe": round(max(hit, start + .45), 3), "boca": said.get("boca", [])})
         start += length
     return {k: script[k] for k in ("banda", "certeza", "look")} | {"planos": shots, "vuelta": round(start, 3), "fin": round(start + LOOP, 3)}
+
+
+def cover_ms(reel):
+    """The cover is the hook once the action is done and the whole phrase can be read."""
+    hook = reel["planos"][0]
+    return round(1000 * min(max(hook["golpe"] + .5, hook["palabras"][-1]["ini"] + .1), hook["dur"] - .15))
 
 
 def render(folder, wait_minutes=0, run=subprocess.run):
@@ -442,7 +465,9 @@ def render(folder, wait_minutes=0, run=subprocess.run):
             print("::warning::no se ha podido capturar la web; el m\u00f3vil del final sale sin ella")
         run([sys.executable, engine / "voz.py", folder / "guion.json", work], check=True, timeout=300)
         voice = json.loads((work / "voz.json").read_text(encoding="utf-8"))
-        (work / "reel.json").write_text(json.dumps(timeline(script, voice), ensure_ascii=False), encoding="utf-8")
+        reel = timeline(script, voice)
+        (work / "reel.json").write_text(json.dumps(reel, ensure_ascii=False), encoding="utf-8")
+        (folder / "portada.txt").write_text(str(cover_ms(reel)), encoding="utf-8")
         run([sys.executable, engine / "audio.py", work], check=True, timeout=300)
         run(["node", engine / "render.mjs", work, video], check=True, timeout=2400)
     check_video(video)
@@ -469,14 +494,22 @@ def _post(url, data, headers):
         return json.loads(response.read())
 
 
-def draft_input(channel, asset, caption):
+def read_cover(folder):
+    """Without a valid cover the draft is still saved, with the first frame."""
+    try:
+        return max(0, int((folder / "portada.txt").read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return 0
+
+
+def draft_input(channel, asset, caption, cover=0):
     """Always a draft: there is no parameter, variable or flag to publish."""
     return {"channelId": channel, "text": caption, "schedulingType": "automatic", "mode": "addToQueue", "saveToDraft": True,
-            "needsApproval": False, "aiAssisted": True, "assets": [{"video": {"id": asset}}],
+            "needsApproval": False, "aiAssisted": True, "assets": [{"video": {"id": asset, "metadata": {"thumbnailOffset": cover}}}],
             "metadata": {"instagram": {"type": "reel", "shouldShareToFeed": True}}}
 
 
-def save_draft(video, caption, key, organization, channel, post=_post):
+def save_draft(video, caption, key, organization, channel, post=_post, *, cover=0):
     """Uploads the video and creates the draft. Not retried: a doubtful answer could leave it twice."""
     auth, content = {"Authorization": f"Bearer {key}"}, video.read_bytes()
     b64 = lambda s: base64.b64encode(s.encode()).decode()  # noqa: E731
@@ -486,7 +519,7 @@ def save_draft(video, caption, key, organization, channel, post=_post):
             "Upload-Metadata": f"filename {b64(video.name)},organizationId {b64(organization)}"})
         query = ("mutation($i: CreatePostInput!){createPost(input:$i){... on PostActionSuccess{post{id}} "
                  "... on MutationError{message}}}")
-        answer = post("https://api.buffer.com", json.dumps({"query": query, "variables": {"i": draft_input(channel, asset["id"], caption)}}).encode(),
+        answer = post("https://api.buffer.com", json.dumps({"query": query, "variables": {"i": draft_input(channel, asset["id"], caption, cover)}}).encode(),
                       {**auth, "Content-Type": "application/json"})
     except (OSError, ValueError, KeyError) as error:
         raise ReelError(f"Buffer no ha aceptado el borrador ({getattr(error, 'code', type(error).__name__)})") from None
@@ -541,7 +574,7 @@ def main(argv=None):
     for folder in folders(args.out):
         script = json.loads((folder / "guion.json").read_text(encoding="utf-8"))
         try:
-            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env)
+            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env, cover=read_cover(folder))
             line = f"\nBorrador de {script['banda']} guardado en Buffer, sin publicar.\n"
         except ReelError as error:
             failed, line = True, f"\n{script['banda']}: {error}. El v\u00eddeo est\u00e1 en los artefactos.\n"

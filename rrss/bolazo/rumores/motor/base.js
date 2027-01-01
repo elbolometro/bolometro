@@ -8,6 +8,8 @@ const { brand } = await (await fetch("/brand.json")).json();
 const marca = Object.fromEntries(Object.entries(brand).filter(([n]) => !n.startsWith("$")).map(([n, v]) => [n, v.$value]));
 export const COLOR = { ...marca, crema: marca.cream, tinta: marca.ink, blanco: marca.white, rojo: marca.coral, neon: "#39b6ff", oro: "#ffc21a" };
 export const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: 0.42, ...extra });
+// Acabado de juguete de vinilo: una capa de barniz que recoge el reflejo de los focos
+export const vinilo = (color, extra = {}) => new T.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12, ...extra });
 export const luz = (color, fuerza = 1.6) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: fuerza });
 export const oro = () => mat(COLOR.oro, { metalness: 0.75, roughness: 0.28, emissive: 0x5a3500, emissiveIntensity: 0.7 });
 export const pieza = (geo, material, padre, x = 0, y = 0, z = 0, sombra = true) => {

@@ -173,9 +173,9 @@ def test_buffer_only_gets_drafts(tmp_path):
     def post(url, data, headers):
         sent.append((url, data, headers))
         return {"id": "asset"} if "uploads" in url else {"data": {"createPost": {"post": {"id": "p1"}}}}
-    assert rr.save_draft(video, "texto", "k", "org", "canal", post) == "p1"
+    assert rr.save_draft(video, "texto", "k", "org", "canal", post, cover=1500) == "p1"
     body = json.loads(sent[1][1])["variables"]["i"]
-    assert body["saveToDraft"] is True and body["assets"] == [{"video": {"id": "asset"}}]
+    assert body["saveToDraft"] is True and body["assets"] == [{"video": {"id": "asset", "metadata": {"thumbnailOffset": 1500}}}]
     source = Path(rr.__file__).read_text(encoding="utf-8")
     assert "shareNow" not in source and '"saveToDraft": False' not in source
     with pytest.raises(rr.ReelError, match="no"):
@@ -253,3 +253,48 @@ def test_missing_buffer_settings_are_named(tmp_path, capsys, monkeypatch):
     monkeypatch.delenv("BUFFER_CHANNEL_ID", raising=False)
     assert rr.main(["borrador", str(tmp_path)]) == 0
     assert "::warning::Falta BUFFER_ORG_ID, BUFFER_CHANNEL_ID" in capsys.readouterr().out
+
+
+def test_a_second_page_with_the_news_is_asked_for_only_once():
+    pages = {A: PAGES[A], B: PAGES[B].replace("Arrancan", "Los Ficticios arrancan")}
+    single = copy.deepcopy(SCRIPT)
+    single["hechos"] = single["hechos"][:3]
+    single["planos"][-2]["hechos"] = ["n1"]
+    texts = rr.read_sources(pages, 5, pages.get)
+    assert B in rr.second_source(single, RUMOR, texts)[0]
+    assert rr.second_source(SCRIPT, RUMOR, texts) == []
+    assert rr.second_source(single, dict(RUMOR, band="Otro Grupo"), texts) == []
+    ask = fake_claude([single, single])
+    assert rr.write_script(RUMOR, CONFIG, TODAY, ask, pages.get)["certeza"] == "rumor"  # insisting does not leave the rumor without reel
+    assert "cita literal" in ask.calls[2][1]
+
+
+def test_only_a_close_up_can_go_without_prop():
+    assert errors(lambda s: s["planos"][2].pop("objeto")) == []
+    assert "objeto desconocido" in " ".join(errors(lambda s: s["planos"][3].pop("objeto")))
+
+
+def test_the_mouth_follows_the_voice():
+    voice = [{"dur": 2.0, "pesos": [1] * len(s["frase"].split()), "boca": [0, .5, 1]} for s in SCRIPT["planos"]]
+    assert rr.timeline(rr.tidy(SCRIPT, RUMOR), voice)["planos"][0]["boca"] == [0, .5, 1]
+
+
+def test_the_cover_shows_the_whole_hook():
+    voice = [{"dur": 2.0, "pesos": [1] * len(s["frase"].split())} for s in SCRIPT["planos"]]
+    reel = rr.timeline(rr.tidy(SCRIPT, RUMOR), voice)
+    hook = reel["planos"][0]
+    assert max(hook["golpe"], hook["palabras"][-1]["ini"]) < rr.cover_ms(reel) / 1000 < hook["dur"]
+
+
+def test_a_missing_or_broken_cover_does_not_lose_the_drafts(tmp_path, monkeypatch):
+    for name, cover in (("r1", None), ("r2", "nada"), ("r3", "1500")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "guion.json").write_text(json.dumps({"id": name, "banda": name, "caption": "c"}), encoding="utf-8")
+        if cover:
+            (tmp_path / name / "portada.txt").write_text(cover, encoding="utf-8")
+    for key in ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID"):
+        monkeypatch.setenv(key, "x")
+    covers = []
+    monkeypatch.setattr(rr, "save_draft", lambda *_, cover: covers.append(cover))
+    assert rr.main(["borrador", str(tmp_path)]) == 0
+    assert covers == [0, 0, 1500]

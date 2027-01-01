@@ -1,5 +1,5 @@
 // Bolazo en 3D: cuerpo, cara y extremidades. `pose` lo coloca entero en cada fotograma.
-import { T, COLOR, V, aro, bola, caja, cartel, lim, mat, mezcla, pieza } from "./base.js";
+import { T, COLOR, V, aro, bola, caja, cartel, lim, mat, mezcla, pieza, vinilo } from "./base.js";
 
 // Cada cara: párpado (0 abierto, 1 cerrado), cejas (altura y ángulo), ojos, boca abierta (ancho, alto) o línea de boca (1 sonríe, -1 triste, 0 seria)
 export const GESTOS = {
@@ -92,7 +92,7 @@ export function crearBolazo(nombreLook = "pescador") {
   const g = new T.Group(), cuerpo = new T.Group();
   cuerpo.position.y = 0.35;
   g.add(cuerpo);
-  const crema = mat(COLOR.crema, { roughness: 0.28 }), tinta = mat(COLOR.tinta), blanco = mat(COLOR.blanco, { roughness: 0.3 }), rayas = mat(COLOR[look.rayas], { roughness: 0.35 }), suela = mat(COLOR[look.zapas], { roughness: 0.4 });
+  const crema = vinilo(COLOR.crema), tinta = mat(COLOR.tinta), blanco = mat(COLOR.blanco, { roughness: 0.3 }), rayas = mat(COLOR[look.rayas], { roughness: 0.35 }), suela = mat(COLOR[look.zapas], { roughness: 0.4 });
   const perfil = [[0, 0], [0.52, 0], [0.72, 0.12], [0.86, 0.45], [0.87, 0.75], [0.76, 1.1], [0.55, 1.42], [0.36, 1.68], [0.3, 1.86], [0.33, 2.02], [0.47, 2.24], [0.58, 2.5], [0.6, 2.72], [0.54, 2.98], [0.36, 3.2], [0.15, 3.29], [0, 3.3]];
   const puntos = new T.SplineCurve(perfil.map((p) => new T.Vector2(...p))).getPoints(90).map((p) => new T.Vector2(Math.max(0, p.x), p.y));
   pieza(new T.LatheGeometry(puntos, 56), crema, cuerpo);
@@ -144,8 +144,11 @@ export function crearBolazo(nombreLook = "pescador") {
     b.pulsera.position.copy(curva.getPoint(0.8));
     b.pulsera.quaternion.setFromUnitVectors(V(0, 0, 1), curva.getTangent(0.8));
   };
+  // La boca sigue a la locución: la abre `hablar` (0 callado, 1 del todo abierta) en todos los planos, sin pedirlo cada uno
+  let voz = 0;
+  const hablar = (v) => { voz = v; };
   // izq y der son las manos en coordenadas del cuerpo; `mira` es [x, y] entre -1 y 1; `anda` es la fase del paso
-  const pose = ({ x = 0, y = 0, z = 0, giro = 0, lado = 0, inclina = 0, salto = 0, izq = [-0.95, 1.15, 0.4], der = [0.95, 1.15, 0.4], codo = 0.15, gesto = "feliz", mira = [0, 0], anda = null, sentado = false, habla = 0, t = 0 }) => {
+  const pose = ({ x = 0, y = 0, z = 0, giro = 0, lado = 0, inclina = 0, salto = 0, izq = [-0.95, 1.15, 0.4], der = [0.95, 1.15, 0.4], codo = 0.15, gesto = "feliz", mira = [0, 0], anda = null, sentado = false, t = 0 }) => {
     g.position.set(x, y + Math.max(0, salto), z);
     g.rotation.y = giro;
     cuerpo.rotation.set(inclina, 0, lado);
@@ -169,16 +172,17 @@ export function crearBolazo(nombreLook = "pescador") {
       q.ceja.rotation.z = c.chula ? (i ? 0.28 : 0.05) : (i ? -1 : 1) * (c.angulo ?? 0);
       q.o.scale.setScalar(c.ojos ?? 1);
     });
-    const abierta = c.boca ?? (habla > 0.15 ? [1, 0.5] : null);
+    const dice = voz > 0.1;
+    const abierta = c.boca ? [c.boca[0], c.boca[1] * (dice ? 0.35 + 0.8 * voz : 0.8)] : dice ? [1.25 - 0.3 * voz, 0.25 + 0.95 * voz] : null;
     boca.visible = Boolean(abierta);
-    if (abierta) boca.scale.set(abierta[0], abierta[1] * (1 - 0.45 * habla), 1.3);
+    if (abierta) boca.scale.set(abierta[0], abierta[1], 1.3);
     lengua.visible = Boolean(c.lengua);
     chicle.visible = Boolean(c.chicle);
-    chicle.scale.setScalar(0.35 + 0.65 * Math.abs(Math.sin(t * 1.7)));
+    chicle.scale.setScalar((0.35 + 0.65 * Math.abs(Math.sin(t * 1.7))) * (1 - 0.35 * voz));
     pendiente.rotation.set(0, 0, Math.sin(t * 5.2) * 0.16 - lado * 0.9);
     lineas.forEach(({ k, l }) => { l.visible = !abierta && k === c.linea; });
   };
   // Punto del mundo en coordenadas del cuerpo, para que las manos toquen objetos
   const local = (p) => { g.updateWorldMatrix(true, true); return cuerpo.worldToLocal(p.clone()).toArray(); };
-  return { g, pose, local };
+  return { g, pose, local, hablar };
 }

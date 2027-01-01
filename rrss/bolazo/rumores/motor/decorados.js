@@ -91,7 +91,7 @@ export const DECORADOS = {
       const p = new T.Group();
       p.name = "publico";
       p.userData.fase = i * 2.1;
-      p.position.set(-3.6 + i * 0.9, -2.1, 2.7 + (i % 2) * 0.6);
+      p.position.set(-3.6 + i * 0.9, -1.5, 2.7 + (i % 2) * 0.6);
       g.add(p);
       pieza(cuerpo, mat("#3a2f58"), p);
       cilindro(0.3, 0.52, 0.34, mat(tonos[i % 4], { roughness: 0.8 }), p, 0, 1.86, 0);
@@ -101,6 +101,6 @@ export const DECORADOS = {
 };
 export const animarDecorado = (g, t) => g.traverse((o) => {
   if (o.name === "noria") o.rotation.z = t * 0.12;
-  if (o.name === "foco") o.rotation.set(0.32, 0, Math.sin(t * 1.3 + o.userData.fase) * 0.4);
-  if (o.name === "publico") o.position.y = -2.1 + Math.abs(Math.sin(t * 6.6 + o.userData.fase)) * 0.22;
+  if (o.name === "foco") o.rotation.set(0.04, 0, Math.sin(t * 1.3 + o.userData.fase) * 0.4);
+  if (o.name === "publico") o.position.y = -1.5 + Math.abs(Math.sin(t * 6.6 + o.userData.fase)) * 0.22;
 });

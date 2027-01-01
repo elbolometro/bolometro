@@ -141,6 +141,58 @@ export const OBJETOS = {
     cilindro(0.035, 0.035, 0.7, mat(COLOR.rosa), g, 0.14, 0.75, 0).rotation.z = -0.22;
     cartel(r || "FEST", 0.5, 0.36, g, 0, 0.02, 0.385, { color: "#16120f" });
   },
+  cabra(g) {
+    const pelo = mat("#f4efe6", { roughness: 0.9 }), t = mat(COLOR.tinta), cuerno = mat("#b08a5a");
+    const c = bola(0.42, pelo, g, -0.08, -0.05, 0);
+    c.scale.set(1.15, 0.85, 0.8);
+    for (const x of [-0.36, 0.18]) for (const z of [-0.17, 0.17]) { cilindro(0.07, 0.06, 0.42, pelo, g, x, -0.45, z); cilindro(0.065, 0.07, 0.1, t, g, x, -0.68, z); }
+    const k = new T.Group();
+    k.position.set(0.42, 0.34, 0.08);
+    k.rotation.y = -0.75;
+    g.add(k);
+    const h = bola(0.25, pelo, k);
+    h.scale.set(1.25, 0.95, 0.85);
+    bola(0.15, mat("#e9b8a8"), k, 0.24, -0.06, 0).scale.set(1, 0.8, 0.95);
+    for (const s of [-1, 1]) {
+      bola(0.075, mat(COLOR.blanco), k, 0.14, 0.11, s * 0.16);
+      bola(0.036, t, k, 0.195, 0.11 + s * 0.02, s * 0.185);
+      const o = bola(0.11, pelo, k, -0.08, 0.06, s * 0.27);
+      o.scale.set(0.6, 0.4, 1.5);
+      const q = aro(0.17, 0.045, cuerno, k, -0.12, 0.2, s * 0.1, 2.1);
+      q.rotation.z = 0.9;
+    }
+    pieza(new T.ConeGeometry(0.07, 0.24, 10), pelo, k, 0.22, -0.28, 0).rotation.x = Math.PI;
+    bola(0.09, pelo, g, -0.56, 0.12, 0);
+    g.scale.set(-0.88, 0.88, 0.88); // mira hacia Bolazo
+  },
+  tijeras(g) {
+    const acero = mat("#8f97b3", { metalness: 0.45, roughness: 0.5 });
+    for (const s of [-1, 1]) {
+      const h = new T.Group();
+      g.add(h);
+      h.rotation.z = s * 0.3;
+      h.position.z = s * 0.025;
+      forma([[-0.07, -0.05], [0.07, -0.05], [0.05, 0.5], [0, 0.72], [-0.07, 0.5]], 0.03, acero, h);
+      aro(0.19, 0.055, mat(COLOR.rojo), h, -s * 0.05, -0.36, 0);
+      caja(0.09, 0.2, 0.07, mat(COLOR.rojo), h, 0, -0.12, 0, 0.03);
+    }
+    tumbado(cilindro(0.05, 0.05, 0.14, oro(), g));
+  },
+  bombilla(g) {
+    bola(0.42, new T.MeshStandardMaterial({ color: "#ffe27a", emissive: "#ffc83d", emissiveIntensity: 1.1, roughness: 0.15 }), g, 0, 0.2, 0);
+    cilindro(0.3, 0.2, 0.22, luz("#ffd35c", 0.9), g, 0, -0.2, 0);
+    for (const y of [-0.36, -0.46, -0.56]) aro(0.17, 0.05, mat("#b9b6c8", { metalness: 0.8 }), g, 0, y, 0).rotation.x = Math.PI / 2;
+    bola(0.12, mat(COLOR.tinta), g, 0, -0.62, 0);
+  },
+  cohete(g, r) {
+    pieza(new T.LatheGeometry([[0, -0.5], [0.24, -0.5], [0.33, -0.2], [0.33, 0.15], [0.22, 0.5], [0, 0.8]].map((p) => new T.Vector2(...p)), 36), mat(COLOR.blanco, { roughness: 0.25 }), g);
+    pieza(new T.ConeGeometry(0.235, 0.36, 36), mat(COLOR.rojo), g, 0, 0.65, 0);
+    tumbado(cilindro(0.13, 0.13, 0.08, mat(COLOR.cian, { roughness: 0.1 }), g, 0, 0.2, 0.3));
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + Math.PI / 2, q = caja(0.07, 0.4, 0.34, mat(COLOR.rojo), g, Math.cos(a) * 0.36, -0.42, Math.sin(a) * 0.36, 0.03); q.rotation.y = -a + Math.PI / 2; }
+    pieza(new T.ConeGeometry(0.17, 0.42, 20), luz("#ff9a2e", 2), g, 0, -0.72, 0).rotation.x = Math.PI;
+    if (r) cartel(r, 0.5, 0.18, g, 0, -0.14, 0.335, { color: "#14101c" });
+    g.rotation.z = -0.3;
+  },
   fotos(g, r) {
     [[-0.2, 0.1, 0.16], [0.18, -0.04, -0.12]].forEach(([x, y, a], i) => {
       const f = new T.Group();

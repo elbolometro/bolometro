@@ -3,7 +3,8 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { T, lim, rebote, suave } from "./base.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { T, azar, mezcla, lim, rebote, suave } from "./base.js";
 import { crearBolazo } from "./bolazo.js";
 import { DECORADOS, animarDecorado } from "./decorados.js";
 import { crearObjeto } from "./objetos.js";
@@ -22,20 +23,21 @@ const R = new T.WebGLRenderer({ canvas: document.getElementById("lienzo"), antia
 R.setPixelRatio(devicePixelRatio);
 R.setSize(720, 1280, false);
 R.shadowMap.enabled = true;
-R.toneMapping = T.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.05;
+R.toneMapping = T.NeutralToneMapping; // respeta los colores de la marca; ACES los apagaba
+R.toneMappingExposure = 1;
 const S = new T.Scene();
 S.background = new T.Color();
 S.fog = new T.Fog(0, 13, 36);
+S.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; // reflejos
 const camara = new T.PerspectiveCamera(50, 720 / 1280, 0.1, 80);
 const comp = new EffectComposer(R);
 comp.setPixelRatio(devicePixelRatio);
 comp.setSize(720, 1280);
 comp.addPass(new RenderPass(S, camara));
-comp.addPass(new UnrealBloomPass(new T.Vector2(360, 640), 0.3, 0.5, 1.5));
+comp.addPass(new UnrealBloomPass(new T.Vector2(360, 640), 0.28, 0.5, 1.6));
 comp.addPass(new OutputPass());
 
-S.add(new T.HemisphereLight("#9a8cff", "#2a1626", 0.95));
+S.add(new T.HemisphereLight("#9a8cff", "#2a1626", 0.5));
 const clave = new T.SpotLight("#fff", 160, 32, 0.62, 0.6);
 clave.position.set(3.5, 9, 7);
 clave.castShadow = true;
@@ -48,6 +50,18 @@ relleno.position.set(-0.6, 1.6, 8);
 const contra = new T.PointLight("#fff", 60, 20), extra = new T.PointLight("#fff", 0, 14);
 contra.position.set(-4, 4.5, -2.5);
 S.add(clave, clave.target, relleno, contra, extra);
+
+// Motas de luz en el aire: dan profundidad cuando se mueve la cámara
+const punto = document.createElement("canvas");
+punto.width = punto.height = 32;
+const px = punto.getContext("2d"), halo = px.createRadialGradient(16, 16, 0, 16, 16, 16);
+halo.addColorStop(0, "#fff");
+halo.addColorStop(1, "#fff0");
+px.fillStyle = halo;
+px.fillRect(0, 0, 32, 32);
+const r = azar(77), motas = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ map: new T.CanvasTexture(punto), color: "#ffe9c4", size: 0.12, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
+motas.geometry.setAttribute("position", new T.Float32BufferAttribute(Array.from({ length: 180 }, (_, i) => (i % 3 === 0 ? (r() - 0.5) * 9 : i % 3 === 1 ? r() * 8 : r() * 8 - 4)), 3));
+S.add(motas);
 
 const B = crearBolazo(reel.look);
 S.add(B.g);
@@ -112,23 +126,30 @@ window.seek = (segundos) => {
   planos.forEach((q) => { q.g.visible = q === p; });
   Object.values(decorados).forEach(({ g }) => { g.visible = g === p.lugar.g; g.position.z = 0; });
   animarDecorado(p.lugar.g, t);
+  const boca = p.boca ?? [], q = (t - p.voz) * 30, j = Math.floor(q);
+  B.hablar(q < 0 ? 0 : mezcla(boca[j] ?? 0, boca[j + 1] ?? 0, q - j));
   const c = p.mover(u, d, k, t), l = p.lugar, fuerza = (c.luz ?? 1) * l.fuerza;
   S.background.set(l.fondo).multiplyScalar(c.luz ? Math.max(0.3, c.luz) : 1);
   S.fog.color.copy(S.background);
   clave.color.set(l.clave);
-  clave.intensity = 175 * fuerza;
-  relleno.intensity = 1.15 * fuerza;
+  clave.intensity = 128 * fuerza;
+  relleno.intensity = 0.8 * fuerza;
   contra.color.set(l.contra);
   contra.intensity = (60 + (c.pulso ?? 0) * 110) * fuerza;
   extra.intensity = c.extra?.fuerza ?? 0;
   if (c.extra) { extra.color.set(c.extra.color); extra.position.set(...c.extra.pos); }
   if (c.fondoCorre) p.lugar.g.position.z = -(c.fondoCorre % 2.2);
+  S.environmentIntensity = 0.3 * fuerza;
+  motas.position.set(Math.sin(t * 0.3) * 0.5, Math.sin(t * 0.23) * 0.4, 0);
   const tiembla = c.tiembla ?? 0;
-  camara.position.set(c.de[0] * p.espejo + Math.sin(t * 71) * tiembla, c.de[1] + Math.cos(t * 83) * tiembla, c.de[2]);
+  // Pulso de cámara en mano, y entrada con latigazo en cada corte (el primero no, que es la portada)
+  const pulso = [Math.sin(t * 1.9) * 0.05 + Math.sin(t * 4.3) * 0.015, Math.cos(t * 1.6) * 0.04], corte = i && !vuelta ? (1 - suave(u, 0, 0.26)) ** 2 : 0;
+  camara.position.set(c.de[0] * p.espejo + pulso[0] + Math.sin(t * 71) * tiembla, c.de[1] + pulso[1] + Math.cos(t * 83) * tiembla, c.de[2]);
   // Golpe de zoom en la palabra marcada, y otro suave a mitad de los planos largos
-  camara.fov = 50 - 3.2 * rebote(u, k, k + 0.22) - (d > 3.2 ? 2 * suave(u, d * 0.72, d * 0.72 + 0.2) : 0);
+  camara.fov = 50 + 16 * corte - 4 * rebote(u, k, k + 0.22) - (d > 3.2 ? 2 * suave(u, d * 0.72, d * 0.72 + 0.2) : 0);
   camara.updateProjectionMatrix();
   camara.lookAt(...c.a);
+  camara.rotateZ(corte * 0.1 * p.espejo + Math.sin(t * 1.3) * 0.006);
   subtitulo(i, t);
   cifra(p, u);
   marca.style.opacity = lim(c.marca ?? 0);
