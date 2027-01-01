@@ -33,7 +33,9 @@ describe("Bolazo keeps its identity in the reels", () => {
     expect(codigo).toContain("const pendiente = vestir(cuerpo, look);");
   });
   it("there is a single voice", () => {
-    expect(leer("voz.py").match(/voice=VOZ/g)).toHaveLength(1);
+    const voz = leer("voz.py");
+    expect(voz.match(/\bVOZ\b/g)).toHaveLength(2); // the constant and its only use
+    expect(voz).toMatch(/g\.sid, [^=]*= VOZ,/);
   });
 });
 
