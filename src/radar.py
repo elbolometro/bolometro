@@ -9,7 +9,9 @@ import datetime as dt
 import json
 import re
 import unicodedata
+import urllib.error
 from dataclasses import dataclass, field
+from http.client import HTTPException
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
@@ -185,7 +187,8 @@ def _priority(on_sale_at, today):
 
 def evaluate(announcements, bands, today, official_hosts=()):
     """Returns (proposals, rejected). Reasons: non_https, past_date, single_source, duplicate, no_sale_info, invalid."""
-    official = set(OFFICIAL_HOSTS) | set(official_hosts)
+    # Ticketmaster is one source whatever its domains, and never the official second one
+    official = {h for h in OFFICIAL_HOSTS | set(official_hosts) if not _in_hosts(h, MADRID_TM_HOSTS)}
     proposals, rejected = [], []
     clean = []
     for a in announcements:
@@ -209,7 +212,7 @@ def evaluate(announcements, bands, today, official_hosts=()):
         slug = _find_band(a, bands)
         existing = bands[slug]["dates"].get(a.date) if slug else None
         has_official = any(_in_hosts(host(s), official) for s in a.sources)
-        hosts = {host(s) for s in a.sources}
+        hosts = {"ticketmaster" if _is_tm(s) else host(s) for s in a.sources}
         if existing is not None:
             # The concert is already in data/: only missing sale data can be proposed, never overwritten
             sale = existing.get("sale") or {}
@@ -265,15 +268,35 @@ def evaluate(announcements, bands, today, official_hosts=()):
 
 # --- Run ---
 
+def fetch_ticketmaster(key, today, opener=None):
+    """(responses, note). Never raises on a failed request; the note never carries the URL or the key."""
+    try:
+        data = json.loads(source_reader.fetch(tm.build_url(key, today), opener, max_bytes=tm.MAX_BYTES))
+        tm.parse(data)
+        tm.is_incomplete(data)
+        return [data], None
+    except urllib.error.HTTPError as error:
+        cause = {401: "API key rejected (401)", 429: "rate limit reached (429)"}.get(error.code, f"HTTP {error.code}")
+    except (OSError, HTTPException):
+        cause = "network error"
+    except (ValueError, TypeError, AttributeError, KeyError):
+        cause = "invalid response"
+    return [], f"Ticketmaster request failed: {cause}; Ticketmaster was not consulted"
+
+
 def run(today, bands, tm_data=(), pages=(), key_present=True, official_hosts=()):
     """tm_data: parsed Discovery responses; pages: (url, html)."""
     announcements = []
+    incomplete = False
     for data in tm_data:
         announcements += from_ticketmaster(tm.parse(data))
+        incomplete = incomplete or tm.is_incomplete(data)
     for url, html in pages:
         announcements += from_page(html, url)
     proposals, rejected = evaluate(announcements, bands, today, official_hosts)
     notes = [] if key_present else [f"{tm.KEY_ENV} missing: Ticketmaster skipped, radar runs with the other sources"]
+    if incomplete:
+        notes.append("Ticketmaster sweep incomplete: more results than the ones read (only the first page)")
     return {"today": today.isoformat(), "proposals": proposals, "rejected": rejected, "notes": notes}
 
 
@@ -336,10 +359,8 @@ def main(argv=None, environ=None, opener=None):
         key = key or "offline"
     else:
         if key:
-            try:
-                tm_data = [json.loads(source_reader.fetch(tm.build_url(key, today), opener))]
-            except (OSError, ValueError):
-                notes_extra.append("Ticketmaster request failed: skipped")
+            tm_data, note = fetch_ticketmaster(key, today, opener)
+            notes_extra += [note] if note else []
         for url in config["pages"]:
             try:
                 pages.append((url, source_reader.fetch(url, opener)))

@@ -281,6 +281,9 @@ No hay feeds oficiales de festivales/promotoras aun (anadir con `"official": tru
 `new_band`/`new_concert` (con `ticket_note: not_on_sale_yet`, `sale.on_sale_at`, `presales` y `channels`, horas en Madrid) o `sale_update`
 (solo rellena lo que falta, nunca sobrescribe). Exige 2 fuentes de hosts distintos: Ticketmaster cuenta como 1 y la otra debe ser
 oficial (`OFFICIAL_HOSTS` en `src/radar.py` o `data/radar-sources.json`: `{"official_hosts": [], "pages": []}`, opcional).
+La consulta pide los eventos con venta general desde hoy (`onsaleStartDateTime`) y solo lee la primera página: si hay más, el
+informe lo avisa. Un 401, un 429 u otro fallo de Ticketmaster se explican en el informe y el radar sigue con el resto.
+Términos de uso: no se guardan logos ni imágenes, no se expone la API a terceros y no se monetiza.
 Rechaza `single_source`, `past_date`, `non_https`, `duplicate`, `no_sale_info` e `invalid`. Prioridad `high` con venta en <= 14 días.
 Sin `--write` no toca `data/`. Un `sale_update` se acepta con una sola fuente porque el concierto ya está confirmado en `data/`.
 El lector de páginas (`src/source_reader.py`) es reutilizable (BOLO-189); el texto web es dato, nunca instrucciones.
