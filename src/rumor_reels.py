@@ -494,6 +494,14 @@ def _post(url, data, headers):
         return json.loads(response.read())
 
 
+def read_cover(folder):
+    """Without a valid cover the draft is still saved, with the first frame."""
+    try:
+        return max(0, int((folder / "portada.txt").read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return 0
+
+
 def draft_input(channel, asset, caption, cover=0):
     """Always a draft: there is no parameter, variable or flag to publish."""
     return {"channelId": channel, "text": caption, "schedulingType": "automatic", "mode": "addToQueue", "saveToDraft": True,
@@ -566,7 +574,7 @@ def main(argv=None):
     for folder in folders(args.out):
         script = json.loads((folder / "guion.json").read_text(encoding="utf-8"))
         try:
-            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env, cover=int((folder / "portada.txt").read_text(encoding="utf-8")))
+            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env, cover=read_cover(folder))
             line = f"\nBorrador de {script['banda']} guardado en Buffer, sin publicar.\n"
         except ReelError as error:
             failed, line = True, f"\n{script['banda']}: {error}. El v\u00eddeo est\u00e1 en los artefactos.\n"

@@ -41,6 +41,8 @@ def main(guion, trabajo):
         frase = plano["frase"].replace("*", "")
         x, sr = voz.create(pronunciar(frase, cambios).strip("…"), voice=VOZ, speed=RITMO, lang="es")
         x = recortar(x, sr)
+        if not len(x):  # un plano mudo no debe llegar al borrador
+            raise SystemExit(f"la frase {i + 1} se ha quedado sin voz")
         with wave.open(str(carpeta / f"{i}.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x.clip(-1, 1) * 32767).astype("<i2").tobytes())
         # Lo que pesa cada palabra: sus sonidos, más la pausa de su puntuación

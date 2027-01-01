@@ -284,3 +284,17 @@ def test_the_cover_shows_the_whole_hook():
     reel = rr.timeline(rr.tidy(SCRIPT, RUMOR), voice)
     hook = reel["planos"][0]
     assert max(hook["golpe"], hook["palabras"][-1]["ini"]) < rr.cover_ms(reel) / 1000 < hook["dur"]
+
+
+def test_a_missing_or_broken_cover_does_not_lose_the_drafts(tmp_path, monkeypatch):
+    for name, cover in (("r1", None), ("r2", "nada"), ("r3", "1500")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "guion.json").write_text(json.dumps({"id": name, "banda": name, "caption": "c"}), encoding="utf-8")
+        if cover:
+            (tmp_path / name / "portada.txt").write_text(cover, encoding="utf-8")
+    for key in ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID"):
+        monkeypatch.setenv(key, "x")
+    covers = []
+    monkeypatch.setattr(rr, "save_draft", lambda *_, cover: covers.append(cover))
+    assert rr.main(["borrador", str(tmp_path)]) == 0
+    assert covers == [0, 0, 1500]
