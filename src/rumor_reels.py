@@ -32,14 +32,16 @@ from src.source_reader import read_text
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "rrss" / "bolazo" / "rumores"
-PROPS = ("carta casete vinilo trofeo sotano altavoz micro guitarra furgoneta libreta reloj bocadillo hoja tele corona "
-         "maleta candado corazon telefono dinero").split()
-GESTURES = "miedo sorpresa risa pena guino sospecha grito serio feliz".split()
+PROPS = ("casete vinilo carta hoja trofeo micro guitarra altavoz maleta telefono corona candado corazon dinero reloj furgoneta mazo "
+         "calendario tele bocadillo vaso fotos").split()
+GESTURES = "feliz risa sorpresa grito miedo pena sospecha guino chulo lengua chicle serio".split()
+ACTIONS = "coger equipo montana letrero lluvia ensenar gigante persecucion hablar".split()
+PLACES = "festival estudio sotano calle juzgado".split()
+LOOKS = "pescador vip camping solazo resaca pogo".split()  # every one keeps the pick earring: see motor/bolazo.js
 PAGE_CHARS = 24_000
 CLAUDE_TIMEOUT = 420
 SENSITIVE = re.compile(r"\b(muert[eoa]s?|murio|fallec\w+|suicid\w+|asesin\w+|carcel|prision|preso|condena\w*|detenid\w+|drogas?|"
                        r"cocaina|heroina|cancer|enfermedad\w*|abus\w+|agresi\w+|violaci\w+|divorci\w+)\b")
-COUNTER = re.compile(r"^\d (?:COSAS|DATOS|HISTORIAS|DE \d)\b")  # "3 COSAS DE...", "1 DE 3": not a claim
 
 
 class ReelError(Exception):
@@ -150,16 +152,15 @@ def _numbers(text):
 
 
 def _texts(script):
-    """[(where, text)] of everything that is read on screen or below the video."""
-    out = [("tira", x) for x in script["tira"]]
-    for n, scene in enumerate(script["escenas"], 1):
-        out += [(f"escena {n}", x) for x in (*scene["lineas"], scene.get("remate"), scene.get("rotulo")) if x]
-        if scene.get("etiqueta") and not COUNTER.match(scene["etiqueta"]):
-            out.append((f"escena {n}", scene["etiqueta"]))
-        if scene.get("cifra"):
-            out.append((f"escena {n}", f"{scene['cifra']['valor']} {scene['cifra']['unidad']}"))
-        if scene.get("fecha"):
-            out.append((f"escena {n}", " ".join(str(v) for v in scene["fecha"].values())))
+    """[(where, text)] of everything that is heard, seen or read below the video."""
+    out = []
+    for n, shot in enumerate(script["planos"], 1):
+        out += [(f"plano {n}", shot[k]) for k in ("frase", "rotulo", "etiqueta") if shot.get(k)]
+        if shot.get("cifra"):
+            out.append((f"plano {n}", f"{shot['cifra']['valor']} {shot['cifra']['unidad']}"))
+        if shot.get("fecha"):
+            out.append((f"plano {n}", " ".join(str(v) for v in shot["fecha"].values())))
+    out += [("pronuncia", v) for v in script.get("pronuncia", {}).values()]
     return out + [("texto", re.sub(r"(?m)^\d\. ", "", script["caption"]))]
 
 
@@ -175,17 +176,14 @@ def _str(value, top, where, name, errors, required=False):
 def check_shape(script):
     """Errors of format. With any of them the other checks cannot run."""
     errors = []
-    scenes, facts, strip = script.get("escenas"), script.get("hechos"), script.get("tira")
-    if not isinstance(scenes, list) or not isinstance(facts, list) or not all(isinstance(x, dict) for x in scenes + facts):
-        return ["faltan «escenas» o «hechos»"]
-    kinds = [s.get("tipo") for s in scenes]
-    if not 5 <= len(kinds) <= 7 or kinds != ["gancho", *["dato"] * (len(kinds) - 3), "noticia", "cierre"]:
-        errors.append("las escenas deben ser gancho, de 2 a 4 dato, noticia y cierre")
-    if not isinstance(strip, list) or not 2 <= len(strip) <= 4:
-        errors.append("«tira» debe tener de 2 a 4 textos")
-    else:
-        for text in strip:
-            _str(text, 40, "tira", "texto", errors, True)
+    shots, facts = script.get("planos"), script.get("hechos")
+    if not isinstance(shots, list) or not isinstance(facts, list) or not all(isinstance(x, dict) for x in shots + facts):
+        return ["faltan «planos» o «hechos»"]
+    kinds = [s.get("tipo") for s in shots]
+    if not 8 <= len(kinds) <= 13 or kinds != ["gancho", *["historia"] * (len(kinds) - 3), "noticia", "cierre"]:
+        errors.append("los planos deben ser gancho, de 5 a 10 historia, noticia y cierre")
+    if script.get("look") not in LOOKS:
+        errors.append(f"look desconocido ({script.get('look')})")
     _str(script.get("caption"), 2200, "texto", "caption", errors, True)
     ids = []
     for fact in facts:
@@ -199,38 +197,59 @@ def check_shape(script):
             errors.append(f"{where}: falta «url»")
     if len(set(map(str, ids))) != len(ids):
         errors.append("hay hechos con el mismo id")
-    for n, scene in enumerate(scenes, 1):
-        where, lines = f"escena {n}", scene.get("lineas")
-        if not isinstance(lines, list) or not 1 <= len(lines) <= 2:
-            errors.append(f"{where}: «lineas» debe tener 1 o 2 textos")
-            continue
-        for line in lines:
-            _str(line, 22, where, "lineas", errors, True)
-        if not re.fullmatch(r"[^*]*\*[^*]+\*[^*]*", " ".join(map(str, lines))) or any(str(x).count("*") % 2 for x in lines):
-            errors.append(f"{where}: marca una sola palabra o expresi\u00f3n entre asteriscos")
-        _str(scene.get("remate"), 20, where, "remate", errors)
-        _str(scene.get("etiqueta"), 24, where, "etiqueta", errors)
-        _str(scene.get("rotulo"), 18, where, "rotulo", errors)
-        if scene.get("tipo") in ("gancho", "dato"):
-            if scene.get("objeto") not in PROPS:
-                errors.append(f"{where}: objeto desconocido ({scene.get('objeto')})")
-            gesture = scene.get("gesto")
-            if not isinstance(gesture, list) or len(gesture) != 2 or any(x not in GESTURES for x in gesture):
-                errors.append(f"{where}: «gesto» son dos caras de la lista")
-        if scene.get("tipo") != "cierre":
-            cited = scene.get("hechos")
-            if not isinstance(cited, list) or not cited or any(c not in ids for c in cited):
-                errors.append(f"{where}: cita al menos un hecho que exista")
-        figure = scene.get("cifra")
-        if figure is not None:
-            if not isinstance(figure, dict) or type(figure.get("valor")) is not int or figure["valor"] < 0:
-                errors.append(f"{where}: «cifra.valor» debe ser un entero")
-            else:
-                _str(figure.get("unidad"), 20, where, "cifra.unidad", errors, True)
-        date = scene.get("fecha")
-        if date is not None and (not isinstance(date, dict) or set(date) != {"dia", "mes", "anio"}
-                                 or str(date["mes"]).lower() not in _MONTHS):
-            errors.append(f"{where}: «fecha» lleva dia, mes (en letra) y anio")
+    for n, shot in enumerate(shots, 1):
+        errors += _shot_errors(f"plano {n}", shot, ids)
+    if errors:
+        return errors
+    words = sum(len(s["frase"].split()) for s in shots)
+    if not 60 <= words <= 115:
+        errors.append(f"la locuci\u00f3n tiene {words} palabras y debe tener de 60 a 115")
+    for n, (a, b) in enumerate(zip(shots, shots[1:]), 2):
+        if a.get("accion") and a.get("accion") == b.get("accion"):
+            errors.append(f"plano {n}: repite la acci\u00f3n del plano anterior")
+    spoken, sounds = " ".join(s["frase"] for s in shots), script.get("pronuncia", {})
+    if not isinstance(sounds, dict) or not all(isinstance(v, str) and re.fullmatch(r"[^\W\d_][^\W\d_ '-]*(?: [^\W\d_ '-]+){0,5}", v) and len(v) <= 40
+                                               and k in spoken for k, v in sounds.items()):
+        errors.append("«pronuncia» lleva nombres que salen en las frases y c\u00f3mo suenan, solo con letras")
+    return errors
+
+
+def _shot_errors(where, shot, ids):
+    errors, phrase = [], shot.get("frase")
+    _str(phrase, 100, where, "frase", errors, True)
+    if errors:
+        return errors
+    if not re.fullmatch(r"[^*]*\*[^*]+\*[^*]*", phrase):
+        errors.append(f"{where}: marca una sola expresi\u00f3n entre asteriscos")
+    elif not re.search(r"[.?!\u2026]$", phrase.replace("*", "")):
+        errors.append(f"{where}: la frase acaba en punto, interrogaci\u00f3n, exclamaci\u00f3n o puntos suspensivos")
+    if len(phrase.split()) > 16:
+        errors.append(f"{where}: la frase pasa de 16 palabras")
+    _str(shot.get("rotulo"), 20, where, "rotulo", errors)
+    _str(shot.get("etiqueta"), 24, where, "etiqueta", errors)
+    if shot.get("gesto") not in GESTURES:
+        errors.append(f"{where}: gesto desconocido ({shot.get('gesto')})")
+    if shot.get("tipo") in ("gancho", "historia"):
+        for key, known in (("accion", ACTIONS), ("decorado", PLACES), ("objeto", PROPS)):
+            if shot.get(key) not in known:
+                errors.append(f"{where}: {key} desconocido ({shot.get(key)})")
+        if shot.get("accion") == "letrero" and not shot.get("rotulo"):
+            errors.append(f"{where}: el letrero necesita «rotulo»")
+    if shot.get("tipo") in ("gancho", "noticia"):
+        if not shot.get("hechos"):
+            errors.append(f"{where}: cita al menos un hecho que exista")
+    cited = shot.get("hechos", [])
+    if not isinstance(cited, list) or any(c not in ids for c in cited):
+        errors.append(f"{where}: «hechos» solo lleva ids que existan")
+    figure = shot.get("cifra")
+    if figure is not None:
+        if not isinstance(figure, dict) or type(figure.get("valor")) is not int or figure["valor"] < 0:
+            errors.append(f"{where}: «cifra.valor» debe ser un entero")
+        else:
+            _str(figure.get("unidad"), 24, where, "cifra.unidad", errors, True)
+    date = shot.get("fecha")
+    if date is not None and (not isinstance(date, dict) or set(date) != {"dia", "mes", "anio"} or str(date["mes"]).lower() not in _MONTHS):
+        errors.append(f"{where}: «fecha» lleva dia, mes (en letra) y anio")
     return errors
 
 
@@ -252,9 +271,9 @@ def check_facts(script, rumor, texts, today):
             backing.append(quote)
     errors += claims_without_backing(script, backing)
     news = [f for f in script["hechos"] if f["tipo"] == "noticia" and f["id"] in good]
-    scene = script["escenas"][-2]
+    scene = script["planos"][-2]
     if not any(f["id"] in scene["hechos"] for f in news):
-        errors.append("la escena de la noticia no cita ning\u00fan hecho de tipo noticia")
+        errors.append("el plano de la noticia no cita ning\u00fan hecho de tipo noticia")
     if scene.get("fecha"):
         wanted = scene_date(scene)
         if wanted is None or wanted < today:
@@ -301,22 +320,16 @@ def certainty(script):
 
 def tidy(script, rumor):
     """Only the known fields, with the id and the certainty decided here and not by the model."""
-    scene_keys = ("tipo", "lineas", "objeto", "rotulo", "gesto", "etiqueta", "remate", "cifra", "tono", "plano", "confeti", "fecha", "hechos")
-    upper = {"lineas", "rotulo", "etiqueta", "remate"}
-
-    def clean(key, value):
-        if key not in upper:
-            return value
-        return [x.upper() for x in value] if isinstance(value, list) else value.upper()
-    scenes = [{k: clean(k, s[k]) for k in scene_keys if s.get(k) is not None} for s in script["escenas"]]
-    for s in scenes:
+    keys = ("tipo", "frase", "accion", "decorado", "objeto", "rotulo", "etiqueta", "gesto", "cifra", "confeti", "fecha", "hechos")
+    shots = [{k: (s[k].upper() if k in ("rotulo", "etiqueta") else s[k]) for k in keys if s.get(k) is not None} for s in script["planos"]]
+    for s in shots:
         if "cifra" in s:
             s["cifra"] = {"valor": s["cifra"]["valor"], "unidad": s["cifra"]["unidad"].upper()}
         if "fecha" in s:
             s["fecha"] = {k: str(s["fecha"][k]).upper() for k in ("dia", "mes", "anio")}
-    return {"id": rumor["id"], "banda": rumor["band"], "certeza": certainty(script), "tira": [x.upper() for x in script["tira"]],
-            "hechos": [{k: f[k] for k in ("id", "tipo", "dato", "cita", "url")} for f in script["hechos"]],
-            "escenas": scenes, "caption": script["caption"].strip()}
+    return {"id": rumor["id"], "banda": rumor["band"], "certeza": certainty(script), "look": script["look"],
+            "pronuncia": script.get("pronuncia", {}), "hechos": [{k: f[k] for k in ("id", "tipo", "dato", "cita", "url")} for f in script["hechos"]],
+            "planos": shots, "caption": script["caption"].strip()}
 
 
 # --- Script ---
@@ -360,9 +373,8 @@ def review_sheet(script):
     by_fact = {}
     for f in script["hechos"]:  # the news is one single claim, however each site words it
         by_fact.setdefault("" if f["tipo"] == "noticia" else f["dato"], set()).add(_site(f["url"]))
-    out = [f"### {line(script['banda'])}: {'anunciado' if script['certeza'] == 'anunciado' else 'se rumorea'}", "", "**En pantalla**", ""]
-    out += [f"{n}. {line(' '.join(s['lineas']).replace('*', ''))}" + (f" → {line(s['remate'])}" if s.get("remate") else "")
-            + (f" → {s['cifra']['valor']} {line(s['cifra']['unidad'])}" if s.get("cifra") else "") for n, s in enumerate(script["escenas"], 1)]
+    out = [f"### {line(script['banda'])}: {'anunciado' if script['certeza'] == 'anunciado' else 'se rumorea'}", "", "**Lo que se oye**", ""]
+    out += [f"{n}. {line(s['frase']).replace('*', '')}" for n, s in enumerate(script["planos"], 1)]
     out += ["", "**Datos y fuentes**", ""]
     for f in script["hechos"]:
         doubt = " ⚠️ una sola fuente" if len(by_fact["" if f["tipo"] == "noticia" else f["dato"]]) < 2 else ""
@@ -393,18 +405,45 @@ def make_scripts(rumors, out, config, today, write=write_script):
 
 # --- Video ---
 
+LEAD, LOOP = .12, .2  # silence before each phrase; seconds of the first shot at the end, so that the repeat does not jump
+
+
+def timeline(script, voice):
+    """Start, length, key moment and seconds of each word, from how long each phrase takes to say."""
+    shots, start = [], 0.0
+    for shot, said in zip(script["planos"], voice, strict=True):
+        rest = {"noticia": .9, "cierre": .45}.get(shot["tipo"], .28) + (.35 if shot.get("cifra") else 0)
+        lead = LEAD + (.25 if shot.get("accion") == "letrero" else 0)
+        length = max(1.7, lead + said["dur"] + rest)
+        words, passed, inside, total = [], 0, False, sum(said["pesos"])
+        for word, weight in zip(shot["frase"].split(), said["pesos"], strict=True):
+            key = inside or "*" in word
+            if word.count("*") == 1:
+                inside = not inside
+            words.append({"t": word.replace("*", ""), "ini": round(start + lead + said["dur"] * passed / total, 3), "clave": key})
+            passed += weight
+        hit = next(w["ini"] for w in words if w["clave"])
+        # The key word can be the first one: the action still needs time to be seen
+        shots.append({**shot, "ini": round(start, 3), "dur": round(length, 3), "voz": round(start + lead, 3), "palabras": words,
+                      "golpe": round(max(hit, start + .45), 3)})
+        start += length
+    return {k: script[k] for k in ("banda", "certeza", "look")} | {"planos": shots, "vuelta": round(start, 3), "fin": round(start + LOOP, 3)}
+
+
 def render(folder, wait_minutes=0, run=subprocess.run):
     script, engine = json.loads((folder / "guion.json").read_text(encoding="utf-8")), KIT / "motor"
-    video, shot = folder / f"{script['id']}.mp4", folder / "web.jpg"
-    with tempfile.TemporaryDirectory() as work:
+    video = folder / f"{script['id']}.mp4"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
         try:  # the web shot is a garnish: the reel does not depend on it
-            run(["node", engine / "capturar.mjs", shot, script["banda"], str(wait_minutes)], check=True, timeout=wait_minutes * 60 + 180)
+            run(["node", engine / "capturar.mjs", work / "web.jpg", script["banda"], str(wait_minutes)], check=True, timeout=wait_minutes * 60 + 180)
         except (OSError, subprocess.SubprocessError):
-            print("::warning::no se ha podido capturar la web; el \u00faltimo plano sale sin captura")
-        for command in (["node", engine / "montar.mjs", folder / "guion.json", work, shot],
-                        [sys.executable, engine / "audio.py", work],
-                        ["node", engine / "render.mjs", work, video]):
-            run(command, check=True, timeout=900)
+            print("::warning::no se ha podido capturar la web; el m\u00f3vil del final sale sin ella")
+        run([sys.executable, engine / "voz.py", folder / "guion.json", work], check=True, timeout=300)
+        voice = json.loads((work / "voz.json").read_text(encoding="utf-8"))
+        (work / "reel.json").write_text(json.dumps(timeline(script, voice), ensure_ascii=False), encoding="utf-8")
+        run([sys.executable, engine / "audio.py", work], check=True, timeout=300)
+        run(["node", engine / "render.mjs", work, video], check=True, timeout=2400)
     check_video(video)
     return video
 
@@ -415,7 +454,7 @@ def check_video(video, run=subprocess.run):
     data = json.loads(done.stdout)
     picture = next(s for s in data["streams"] if s["codec_type"] == "video")
     length = float(data["format"]["duration"])
-    if (picture["width"], picture["height"]) != (1080, 1920) or not 10 <= length <= 35:
+    if (picture["width"], picture["height"]) != (1080, 1920) or not 20 <= length <= 60:
         raise SystemExit(f"{video.name}: formato inesperado ({picture['width']}x{picture['height']}, {length:.1f} s)")
     if not any(s["codec_type"] == "audio" for s in data["streams"]):
         raise SystemExit(f"{video.name}: sin sonido")

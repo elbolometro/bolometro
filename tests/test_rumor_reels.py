@@ -19,19 +19,27 @@ RUMOR = {"id": "los-ficticios-tour-202612", "kind": "tour", "band": "Los Fictici
 FILLER = "Texto de relleno para que sea una fuente con contenido suficiente. " * 5
 PAGES = {A: f"<p>Ensayaron 9 meses en un garaje sin luz. La gira empieza el 3 de abril de 2027 en Burgos. {FILLER}</p>",
          B: f"<p>El disco lo pagaron vendiendo una furgoneta. Arrancan el 3 de abril de 2027 en Burgos. {FILLER}</p>"}
+def shot(phrase, action, fact="c1", kind="historia", **more):
+    return {"tipo": kind, "frase": phrase, "accion": action, "decorado": "festival", "objeto": "furgoneta", "gesto": "chulo", "hechos": [fact], **more}
+
+
 SCRIPT = {
-    "tira": ["LOS FICTICIOS DE GIRA", "3 DE ABRIL, BURGOS"],
+    "look": "pescador", "pronuncia": {"Ficticios": "Fict\u00edsios"},
     "hechos": [
         {"id": "c1", "tipo": "curiosidad", "dato": "Ensayaron a oscuras", "cita": "Ensayaron 9 meses en un garaje sin luz", "url": A},
         {"id": "c2", "tipo": "curiosidad", "dato": "Vendieron la furgoneta", "cita": "El disco lo pagaron vendiendo una furgoneta", "url": B},
         {"id": "n1", "tipo": "noticia", "dato": "Gira", "cita": "La gira empieza el 3 de abril de 2027 en Burgos", "url": A},
         {"id": "n2", "tipo": "noticia", "dato": "Arranque", "cita": "Arrancan el 3 de abril de 2027 en Burgos", "url": B}],
-    "escenas": [
-        {"tipo": "gancho", "lineas": ["ensayaron", "*a oscuras*"], "objeto": "sotano", "gesto": ["miedo", "grito"], "hechos": ["c1"]},
-        {"tipo": "dato", "lineas": ["UN GARAJE", "*SIN LUZ*"], "objeto": "reloj", "rotulo": "9 MESES", "gesto": ["serio", "pena"], "hechos": ["c1"], "etiqueta": "1 DE 2"},
-        {"tipo": "dato", "lineas": ["\u00bfEL DISCO?", "*VENDIERON*"], "objeto": "furgoneta", "gesto": ["serio", "risa"], "remate": "LA FURGONETA", "hechos": ["c2"]},
-        {"tipo": "noticia", "lineas": ["Y AHORA,", "*GIRA*"], "fecha": {"dia": "3", "mes": "abril", "anio": "2027"}, "hechos": ["n1", "n2"]},
-        {"tipo": "cierre", "lineas": ["\u00bfLUZ", "*O NO?*"]}],
+    "planos": [
+        shot("Ensayas *a oscuras* en un garaje que da un poco de miedo.", "coger", kind="gancho"),
+        shot("No una tarde ni dos: te tiras *9 meses* sin ver ni la guitarra.", "montana", rotulo="9 meses", cifra={"valor": 9, "unidad": "meses"}),
+        shot("Pero para grabar el disco hace falta *dinero*.", "hablar"),
+        shot("Y *no tienes* ni para un bocadillo de los de gasolinera.", "lluvia"),
+        shot("As\u00ed que miras *la furgoneta* con cari\u00f1o.", "gigante", "c2"),
+        shot("Y la vendes. *Adi\u00f3s*, preciosa.", "persecucion", "c2"),
+        {"tipo": "noticia", "frase": "Esto les pas\u00f3 a Los *Ficticios*, y arrancan gira el 3 de abril en Burgos.", "gesto": "feliz",
+         "fecha": {"dia": "3", "mes": "abril", "anio": "2027"}, "hechos": ["n1", "n2"]},
+        {"tipo": "cierre", "frase": "*M\u00e1ndaselo* a quien tenga una furgoneta en venta.", "gesto": "guino"}],
     "caption": "Ensayaron 9 meses sin luz.\n\nM\u00e1s en elbolometro.es\n\n#Bolazo"}
 
 
@@ -69,17 +77,27 @@ def test_a_backed_script_has_no_errors():
 @pytest.mark.parametrize("change, expected", [
     (lambda s: s["hechos"][0].update(cita="Ensayaron 12 meses en un garaje sin luz"), "no aparece tal cual"),
     (lambda s: s["hechos"][0].update(url="https://tres.example/x"), "no es una de las fuentes"),
-    (lambda s: s["escenas"][1].update(rotulo="12 MESES"), "cifras sin respaldo"),
-    (lambda s: s["escenas"][1].update(cifra={"valor": 90, "unidad": "meses"}), "cifras sin respaldo"),
+    (lambda s: s["planos"][1].update(rotulo="12 MESES"), "cifras sin respaldo"),
+    (lambda s: s["planos"][1].update(frase="Te tiras *12 meses* sin ver ni la guitarra ni a tus colegas."), "cifras sin respaldo"),
+    (lambda s: s["planos"][1].update(cifra={"valor": 90, "unidad": "meses"}), "cifras sin respaldo"),
     (lambda s: s.update(caption=s["caption"] + " 40.000 personas"), "cifras sin respaldo"),
-    (lambda s: s["escenas"][3]["fecha"].update(dia="4"), "la fecha de la noticia no est\u00e1"),
-    (lambda s: s["escenas"][3]["fecha"].update(anio="2026"), "ya ha pasado"),
-    (lambda s: s["escenas"][3].update(hechos=["c1"]), "no cita ning\u00fan hecho de tipo noticia"),
-    (lambda s: s["escenas"][2].update(remate="Y FUERON A PRISI\u00d3N"), "tema delicado"),
-    (lambda s: s["escenas"][2].update(lineas=["UNA L\u00cdNEA DEMASIADO LARGA PARA LEERSE", "*YA*"]), "pasa de 22"),
-    (lambda s: s["escenas"][2].update(objeto="dragon"), "objeto desconocido"),
-    (lambda s: s["escenas"][2].update(lineas=["<script>", "*X*"]), "debe ser texto"),
-    (lambda s: s["escenas"].pop(1), "de 2 a 4 dato"),
+    (lambda s: s["planos"][6]["fecha"].update(dia="4"), "la fecha de la noticia no est\u00e1"),
+    (lambda s: s["planos"][6]["fecha"].update(anio="2026"), "ya ha pasado"),
+    (lambda s: s["planos"][6].update(hechos=["c1"]), "no cita ning\u00fan hecho de tipo noticia"),
+    (lambda s: s["planos"][5].update(frase="Y acabas en *prisi\u00f3n* sin furgoneta."), "tema delicado"),
+    (lambda s: s["planos"][2].update(objeto="dragon"), "objeto desconocido"),
+    (lambda s: s["planos"][2].update(accion="volar"), "accion desconocido"),
+    (lambda s: s["planos"][2].update(accion="montana"), "repite la acci\u00f3n"),
+    (lambda s: s["planos"][2].update(accion="letrero"), "necesita \u00abrotulo\u00bb"),
+    (lambda s: s["planos"][2].update(frase="<script> *X*."), "debe ser texto"),
+    (lambda s: s["planos"][2].update(frase="Sin nada marcado y sin final"), "entre asteriscos"),
+    (lambda s: s["planos"][2].update(frase="Sin *final*"), "acaba en punto"),
+    (lambda s: s["planos"][2].update(frase="*Una* " + "a " * 16 + "b."), "pasa de 16 palabras"),
+    (lambda s: s["planos"].pop(1), "de 5 a 10 historia"),
+    (lambda s: [p.update(frase="*Nada*.") for p in s["planos"][2:6]], "de 60 a 115"),
+    (lambda s: s.update(look="traje"), "look desconocido"),
+    (lambda s: s.update(pronuncia={"Ficticios": "40 personas"}), "solo con letras"),
+    (lambda s: s.update(pronuncia={"Otro Grupo": "Otro"}), "que salen en las frases"),
     (lambda s: s.update(caption="sin web 9"), "falta elbolometro.es"),
 ])
 def test_what_cannot_be_proved_is_rejected(change, expected):
@@ -98,17 +116,17 @@ def test_the_model_does_not_choose_id_nor_certainty_nor_extra_fields():
     script["hechos"] = script["hechos"][:3]
     clean = rr.tidy(script, RUMOR)
     assert clean["id"] == RUMOR["id"] and clean["certeza"] == "rumor" and "comprobado" not in clean
-    assert clean["escenas"][0]["lineas"] == ["ENSAYARON", "*A OSCURAS*"]
+    assert clean["planos"][1]["rotulo"] == "9 MESES" and clean["planos"][6]["fecha"]["mes"] == "ABRIL"
 
 
 def test_it_retries_with_the_errors_and_the_verdict():
     bad = copy.deepcopy(SCRIPT)
-    bad["escenas"][1]["rotulo"] = "12 MESES"
+    bad["planos"][1]["rotulo"] = "12 MESES"
     ask = fake_claude([bad, SCRIPT])
     assert rr.write_script(RUMOR, CONFIG, TODAY, ask, fetch)["banda"] == "Los Ficticios"
     assert "cifras sin respaldo" in ask.calls[2][1]
-    with pytest.raises(rr.ReelError, match="escena 2: exagera"):
-        rr.write_script(RUMOR, CONFIG, TODAY, fake_claude([SCRIPT, SCRIPT], [["escena 2: exagera"]] * 2), fetch)
+    with pytest.raises(rr.ReelError, match="plano 2: exagera"):
+        rr.write_script(RUMOR, CONFIG, TODAY, fake_claude([SCRIPT, SCRIPT], [["plano 2: exagera"]] * 2), fetch)
 
 
 def test_only_the_search_step_has_tools():
@@ -165,13 +183,35 @@ def test_buffer_only_gets_drafts(tmp_path):
                       lambda url, *_: {"id": "a"} if "uploads" in url else {"data": {"createPost": {"message": "no"}}})
 
 
-def test_the_prompt_the_checks_and_the_drawings_share_props_and_gestures():
-    drawn = re.findall(r"^  (\w+)\(u", (KIT / "motor/objetos.js").read_text(encoding="utf-8"), re.M)
-    assert sorted(drawn) == sorted(rr.PROPS)
-    faces = (KIT / "motor/escenas.js").read_text(encoding="utf-8").split("const GESTOS = {")[1].split("\n};")[0]
-    assert sorted(re.findall(r"(\w+): \(u?\) =>", faces)) == sorted(rr.GESTURES)
+def test_the_prompt_the_checks_and_the_drawings_share_the_same_pieces():
     prompt = (KIT / "editor.md").read_text(encoding="utf-8")
-    assert all(re.search(rf"\b{name}\b", prompt) for name in (*rr.PROPS, *rr.GESTURES))
+
+    def drawn(file, start, pattern):
+        return set(re.findall(pattern, (KIT / "motor" / file).read_text(encoding="utf-8").split(start)[1].split("\n};")[0], re.M))
+    for known, found in ((rr.PROPS, drawn("objetos.js", "OBJETOS = {", r"^  (\w+)\(g")),
+                         (rr.ACTIONS + ["concierto", "movil"], drawn("planos.js", "PLANOS = {", r"^  (\w+)\(\{")),
+                         (rr.PLACES + ["escenario"], drawn("decorados.js", "DECORADOS = {", r"^  (\w+)\(g\)")),
+                         (rr.GESTURES, drawn("bolazo.js", "GESTOS = {", r"^  (\w+): \(\)")),
+                         (rr.LOOKS, drawn("bolazo.js", "LOOKS = {", r"^  (\w+): \(\)"))):
+        assert set(known) == found
+        fixed = {"concierto", "movil", "escenario"}  # not for the model to choose
+        assert all(re.search(rf"\b{name}\b", prompt) for name in set(known) - fixed)
+
+
+def test_timeline_follows_the_voice():
+    voice = [{"dur": 2.0, "pesos": [1] * len(s["frase"].split())} for s in SCRIPT["planos"]]
+    reel = rr.timeline(rr.tidy(SCRIPT, RUMOR), voice)
+    end = 0
+    for shot_, said in zip(reel["planos"], voice):
+        assert shot_["ini"] == pytest.approx(end, abs=.01)
+        end = shot_["ini"] + shot_["dur"]
+        assert shot_["voz"] + said["dur"] < end and shot_["ini"] < shot_["golpe"] < end
+        starts = [w["ini"] for w in shot_["palabras"]]
+        assert starts == sorted(starts) and starts[0] == shot_["voz"] and not any("*" in w["t"] for w in shot_["palabras"])
+        assert " ".join(w["t"] for w in shot_["palabras"]) == shot_["frase"].replace("*", "")
+    marked = [[w["t"] for w in s["palabras"] if w["clave"]] for s in reel["planos"]]
+    assert marked[:3] == [["a", "oscuras"], ["9", "meses"], ["dinero."]] and marked[-1] == ["M\u00e1ndaselo"]
+    assert reel["vuelta"] == pytest.approx(end, abs=.01) and reel["fin"] > reel["vuelta"]
 
 
 @pytest.mark.parametrize("path", sorted((KIT / "guiones").glob("*.json")), ids=lambda p: p.stem)
