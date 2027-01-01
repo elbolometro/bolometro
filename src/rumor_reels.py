@@ -393,6 +393,7 @@ def make_scripts(rumors, out, config, today, write=write_script):
             script = write(rumor, config, today)
         except ReelError as error:
             report.append(f"### {rumor['band']}: sin reel\n\n{error}\n".replace("@", "@\u200b"))
+            print(f"::warning::{' '.join(rumor['band'].split())}: sin reel, el motivo est\u00e1 en el resumen")
             continue
         folder = out / script["id"]
         folder.mkdir(exist_ok=True)
