@@ -4,7 +4,7 @@
   "styles": {
     "primary": "hip-hop"
   },
-  "updated_on": "2026-12-04",
+  "updated_on": "2027-01-02",
   "sources": [
     "https://www.laganzua.net/conciertos/entradas-kase-o",
     "https://www.taquilla.com/entradas/kase-o"
@@ -21,7 +21,29 @@
       "confirmed_by": [
         "https://www.taquilla.com/entradas/kase-o"
       ],
-      "checked_on": "2026-12-04"
+      "checked_on": "2026-12-04",
+      "announced_on": "2026-06-11",
+      "sale": {
+        "on_sale_at": "2026-06-12T12:00",
+        "limit_per_person": null,
+        "price_may_vary": null,
+        "presales": [],
+        "channels": [
+          {
+            "kind": "venue_web",
+            "name": "Roig Arena",
+            "url": "https://www.roigarena.com/en/event/KaseO-2027-06022027/"
+          },
+          {
+            "kind": "ticketer",
+            "name": "Enterticket",
+            "url": null,
+            "note": "Enlazado desde la web del artista, kaseoreal.com"
+          }
+        ],
+        "source": "https://www.roigarena.com/en/news/rapero-zaragozano-kase-o-actuara-6-febrero-roig-arena",
+        "checked_on": "2027-01-02"
+      }
     },
     {
       "date": "2027-02-20",
@@ -48,7 +70,27 @@
       "confirmed_by": [
         "https://www.taquilla.com/entradas/kase-o"
       ],
-      "checked_on": "2026-12-04"
+      "checked_on": "2026-12-04",
+      "sale": {
+        "on_sale_at": null,
+        "limit_per_person": null,
+        "price_may_vary": null,
+        "presales": [],
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Baila",
+            "url": "https://tickets.baila.fm/kase-o-camisa-de-fuerza-madrid-2027"
+          },
+          {
+            "kind": "ticketer",
+            "name": "Enterticket",
+            "url": "https://www.enterticket.es/eventos/kase-o-camisa-de-fuerza-madrid-711336"
+          }
+        ],
+        "source": "https://www.movistararena.es/consejos-compra-segura/kase-o-camisa-de-fuerza-2027/",
+        "checked_on": "2027-01-02"
+      }
     },
     {
       "date": "2027-04-24",

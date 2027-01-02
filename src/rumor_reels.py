@@ -436,20 +436,22 @@ def make_scripts(rumors, out, config, today, write=write_script):
 LEAD, LOOP = .12, .2  # silence before each phrase; seconds of the first shot at the end, so that the repeat does not jump
 
 
+def _pairs(first, second):
+    """zip(strict=True), which needs Python 3.10."""
+    if len(first) != len(second):
+        raise ValueError(f"Distinta longitud: {len(first)} y {len(second)}")
+    return zip(first, second)
+
+
 def timeline(script, voice):
     """Start, length, key moment and seconds of each word, from how long each phrase takes to say."""
     shots, start = [], 0.0
-    if len(script["planos"]) != len(voice):  # zip(strict=True) needs Python 3.10
-        raise ValueError("planos y voz no casan")
-    for shot, said in zip(script["planos"], voice):
+    for shot, said in _pairs(script["planos"], voice):
         rest = {"noticia": .9, "cierre": .45}.get(shot["tipo"], .28) + (.35 if shot.get("cifra") else 0)
         lead = LEAD + (.25 if shot.get("accion") == "letrero" else 0)
         length = max(1.7, lead + said["dur"] + rest)
         words, passed, inside, total = [], 0, False, sum(said["pesos"])
-        spoken = shot["frase"].split()
-        if len(spoken) != len(said["pesos"]):
-            raise ValueError("palabras y pesos no casan")
-        for word, weight in zip(spoken, said["pesos"]):
+        for word, weight in _pairs(shot["frase"].split(), said["pesos"]):
             key = inside or "*" in word
             if word.count("*") == 1:
                 inside = not inside

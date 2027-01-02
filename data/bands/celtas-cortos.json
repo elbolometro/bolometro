@@ -7,7 +7,7 @@
       "rock"
     ]
   },
-  "updated_on": "2026-12-04",
+  "updated_on": "2027-01-02",
   "sources": [
     "https://www.laganzua.net/conciertos/entradas-celtas-cortos"
   ],
@@ -32,6 +32,27 @@
         "door_min": null,
         "source": "https://www.laganzua.net/conciertos/celtas-cortos-barcelona-1018176",
         "checked_on": "2026-12-04"
+      },
+      "sale": {
+        "on_sale_at": null,
+        "limit_per_person": null,
+        "price_may_vary": null,
+        "presales": [],
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Empremtes",
+            "url": "https://empremtes.com/artistes/celtas-cortos/"
+          },
+          {
+            "kind": "box_office",
+            "name": "Taquilla",
+            "url": null,
+            "note": "41 € (gastos incluidos), según la sala"
+          }
+        ],
+        "source": "https://www.salarazzmatazz.com/agenda/02-04-2027-celtas-cortos/",
+        "checked_on": "2027-01-02"
       }
     },
     {
@@ -54,6 +75,22 @@
         "door_min": null,
         "source": "https://www.laganzua.net/conciertos/celtas-cortos-tarragona-1016458",
         "checked_on": "2026-12-04"
+      },
+      "announced_on": "2026-05-21",
+      "sale": {
+        "on_sale_at": null,
+        "limit_per_person": null,
+        "price_may_vary": null,
+        "presales": [],
+        "channels": [
+          {
+            "kind": "venue_web",
+            "name": "CaixaBank Tarraco Arena",
+            "url": "https://www.tarracoarena.com/eventos/celtas-cortos-rock-burg/"
+          }
+        ],
+        "source": "https://www.tarracoarena.com/eventos/celtas-cortos-rock-burg/",
+        "checked_on": "2027-01-02"
       }
     }
   ]
