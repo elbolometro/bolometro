@@ -28,6 +28,8 @@ test("home strip, remind me, /entradas, concert page, back in place and nav bar"
   if (!(await row.locator("a.concert-link:visible").count())) await row.locator(".more-actions").click();
   const link = row.locator("a.concert-link:visible").first();
   const href = await link.getAttribute("href");
+  // Centred: at the edge of the viewport the sticky month heading can cover the link and swallow the click
+  await link.evaluate((n) => n.scrollIntoView({ block: "center" }));
   // Where the row is on screen at the click itself (Playwright may still scroll to reach the link)
   await page.evaluate(() => document.addEventListener("click", () => {
     const rows = document.querySelectorAll("#concerts li.concert");
