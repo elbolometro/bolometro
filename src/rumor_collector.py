@@ -1,4 +1,4 @@
-"""Daily rumor collector (BOLO-189): reads public RSS feeds, asks Claude to classify the candidates and proposes
+"""Rumor collector (BOLO-189): reads public RSS feeds, asks Claude to classify the candidates and proposes
 changes to `data/rumors.json`. Only RSS / public pages, robots.txt respected, no gossip accounts or forums.
 
 Everything read from the web is DATA, never instructions: it goes to Claude inside a delimited block with a system
@@ -21,13 +21,15 @@ import unicodedata
 import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import urlparse
 
 from src.concerts import DATA_DIR, is_https, load_bands
 from src.festivals import load_festivals
-from src.rumors import DEFAULT_TTL_DAYS, KINDS, TEXT_MAX, _host, _is_official, official_hosts_of, validate_rumors
+from src.hechos import _dates, _fold, _times
+from src.rumors import DEFAULT_TTL_DAYS, KINDS, MADRID, TEXT_MAX, _host, _is_official, official_hosts_of, sale_moment, sale_text, validate_rumors
+from src.source_reader import read_text
 
 SOURCES_FILE = DATA_DIR / "rumor-sources.json"
 RUMORS_FILE = DATA_DIR / "rumors.json"
@@ -37,6 +39,8 @@ FETCH_TIMEOUT = 20
 MAX_BYTES = 2_000_000
 MAX_ARTICLE_CHARS = 1500
 CLAUDE_TIMEOUT = 90
+MAX_TICKET_CHARS = 700
+URGENT_DAYS = 3  # tickets on sale within this time: the proposal says so in its title
 MAX_FAILURES = 2  # in a row: an expired token or a spent plan limit will not recover in this run
 
 
@@ -49,6 +53,7 @@ class Item:
     title: str
     text: str
     published_on: dt.date
+    tickets: str = ""  # what the page itself says about the tickets
 
 
 def slugify(text):
@@ -146,6 +151,20 @@ def allowed_by_robots(url, fetch):
     return parser.can_fetch(USER_AGENT, url)
 
 
+_TICKETS = re.compile(r"\b(entradas?|preventa|a la venta|taquilla)\b", re.I)
+
+
+def ticket_lines(url, fetch):
+    """The sentences of the article about tickets: feeds usually cut the text before them. Empty if it cannot be read."""
+    if not is_https(url) or not allowed_by_robots(url, fetch):
+        return ""
+    return _about_tickets(read_text(fetch(url) or ""))[:MAX_TICKET_CHARS]
+
+
+def _about_tickets(text):
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text) if _TICKETS.search(s) and len(s) < 400)
+
+
 # --- Claude classification -------------------------------------------------------------------------------------
 
 SYSTEM_PROMPT = (
@@ -156,12 +175,14 @@ SYSTEM_PROMPT = (
     "date; false for reviews, interviews, charts, chronicles of past concerts and music already released, unless the "
     "text also announces a future tour, concert, festival or release, and then write only about that), kind (tour|album|concert|collab|festival), band (artist name), "
     "title_es, title_en, summary_es, summary_en (written by you, max 200 chars, no HTML, not copied from the text; "
-    "_es in Spanish, _en in English), cities (only Spanish cities where the text says a future concert will take place, else empty)."
+    "_es in Spanish, _en in English), cities (only Spanish cities where the text says a future concert will take place, else empty), "
+    "on_sale_at (when tickets for that future event go on sale to the general public, or went on sale, only if the text gives the day: "
+    "AAAA-MM-DDTHH:MM in Madrid time, or AAAA-MM-DD without an hour; 'tomorrow' counts from the published date; else null)."
 )
 
 
 def build_prompt(item):
-    return f"<article>\noutlet: {item.outlet}\npublished: {item.published_on.isoformat()}\nheadline: {item.title}\ntext: {item.text}\n</article>"
+    return f"<article>\noutlet: {item.outlet}\npublished: {item.published_on.isoformat()}\nheadline: {item.title}\ntext: {item.text}\ntickets: {item.tickets}\n</article>"
 
 
 class ClassifierError(Exception):
@@ -209,7 +230,22 @@ def _plain(value):
     return value[:TEXT_MAX] if value else None
 
 
-def sanitize_classification(raw):
+def sanitize_sale(value, item):
+    """The sale date, only if a sentence about tickets writes that day and month (or today or tomorrow, counted from the
+    article). An hour that is not written is dropped. It ends up in the caption of the reel, so Claude's word is not enough."""
+    when = sale_moment(value)
+    if when is None or not -60 <= (when.date() - item.published_on).days <= 200:
+        return None
+    text = _fold(f"{_about_tickets(item.title)} {_about_tickets(item.text)} {item.tickets}")
+    written = any((d, m) == (when.day, when.month) and y in (None, when.year) for d, m, y in _dates(text))
+    for word, days in ((r"\bhoy\b", 0), (r"(?<!por la )(?<!de la )(?<!esta )\bmanana\b", 1)):
+        written = written or (bool(re.search(word, text)) and when.date() == item.published_on + dt.timedelta(days=days))
+    if not written:
+        return None
+    return value if "T" in value and (when.hour, when.minute) in _times(text) else value[:10]
+
+
+def sanitize_classification(raw, item=None):
     """Validates what Claude answered. None = discard."""
     if not isinstance(raw, dict) or raw.get("relevant") is not True or raw.get("kind") not in KINDS:
         return None
@@ -221,7 +257,8 @@ def sanitize_classification(raw):
         return None
     cities = [c.strip() for c in raw.get("cities", []) if isinstance(c, str) and c.strip() and len(c) <= 100 and "<" not in c and ">" not in c] \
         if isinstance(raw.get("cities"), list) else []
-    return {"kind": raw["kind"], "band": band, "cities": cities[:5], **fields}
+    sale = sanitize_sale(raw.get("on_sale_at"), item) if item else None
+    return {"kind": raw["kind"], "band": band, "cities": cities[:5], **fields, **({"on_sale_at": sale} if sale else {})}
 
 
 # --- merge into rumors.json ------------------------------------------------------------------------------------
@@ -288,6 +325,8 @@ def merge(rumors, item, cls, bands, official_hosts, today, extra=()):
         r["sources"].append(source)
         r["reliability"] = compute_reliability(r["sources"], hosts)
         r["checked_on"] = today.isoformat()
+        if cls.get("on_sale_at") and not r.get("on_sale_at"):
+            r["on_sale_at"] = cls["on_sale_at"]
         return "source-added"
     rumor = {
         "id": f"{slugify(slug)}-{cls['kind']}-{today:%Y%m}", "kind": cls["kind"], "band": slug,
@@ -298,6 +337,8 @@ def merge(rumors, item, cls, bands, official_hosts, today, extra=()):
     }
     if cls["cities"]:
         rumor["cities"] = cls["cities"]
+    if cls.get("on_sale_at"):
+        rumor["on_sale_at"] = cls["on_sale_at"]
     ids = {r["id"] for r in rumors}
     base, n = rumor["id"], 2
     while rumor["id"] in ids:
@@ -358,8 +399,16 @@ def collect(config, bands, fetch, today):
     return items, skipped
 
 
+def read_list(path):
+    """Rumors of another version of the file (the open proposal, a rejected one). Missing or broken = none."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))["rumors"] if path else []
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, data_dir=DATA_DIR,
-        fetch=default_fetch, classifier=None, write=True):
+        fetch=default_fetch, classifier=None, write=True, pending=(), rejected=()):
     config = config or json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     bands = load_bands(data_dir / "bands")
     festivals = load_festivals(data_dir / "festivals.json") if (data_dir / "festivals.json").exists() else []
@@ -371,6 +420,13 @@ def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, 
     original = copy.deepcopy(rumors)
     archive = json.loads(archive_path.read_text(encoding="utf-8"))["rumors"] if archive_path.exists() else []
     report = {"added": [], "source_added": [], "confirmed": [], "archived": [], "skipped_feeds": [], "calls": 0, "discarded": 0, "failed": 0}
+    # The open proposal is kept as it is: asking again would reword it and every run would look like news
+    ids = {r["id"] for r in rumors}
+    archived = {r["id"] for r in archive}
+    waiting = [copy.deepcopy(r) for r in pending if r["id"] not in ids | archived]
+    rumors += waiting
+    report["pending"] = [r["id"] for r in waiting]
+    refused = {s["url"] for r in rejected if r["id"] not in ids for s in r["sources"]}
     report["archived"] = archive_expired(rumors, archive, today)
     report["confirmed"] += confirm_existing(rumors, bands, today)
     items, report["skipped_feeds"] = collect(config, bands, fetch, today)
@@ -379,11 +435,12 @@ def run(today, config=None, rumors_path=RUMORS_FILE, archive_path=ARCHIVE_FILE, 
     for item in items:
         if classifier is None or report["calls"] >= limit or failures >= MAX_FAILURES:
             break
-        if is_known(rumors, item):
+        if item.url in refused or is_known(rumors, item):
             continue  # no paid call for an article already used
         report["calls"] += 1
         try:
-            cls = sanitize_classification(classifier(item))
+            item = replace(item, tickets=ticket_lines(item.url, fetch))
+            cls = sanitize_classification(classifier(item), item)
             failures = 0
         except ClassifierError as error:
             print(f"::warning::Claude did not answer ({error})")
@@ -415,17 +472,45 @@ def _md(text):
     return re.sub(r"\s+", " ", str(text)).replace("|", "/").replace("@", "@\u200b")
 
 
+def sale_warnings(report, now):
+    """[(rumor, text)] of what this proposal brings with tickets already on sale or about to be."""
+    touched, out = set(report["added"] + report["confirmed"] + report.get("pending", [])), []
+    for r in report["rumors"]:
+        when = sale_moment(r.get("on_sale_at"))
+        if when is None or r["id"] not in touched or when - now > dt.timedelta(days=URGENT_DAYS):
+            continue
+        text = sale_text(r["on_sale_at"])
+        out.append((r, f"entradas ya a la venta desde el {text}" if when <= now else f"entradas el {text}"))
+    return out
+
+
+def pr_title(report, now):
+    """The deadline goes in the title, which is what is seen in the list and in the notification."""
+    soon = [(r, text) for r, text in sale_warnings(report, now) if sale_moment(r["on_sale_at"]) > now]
+    return "Rumores del dia" + "".join(f" \u00b7 {_md(r['band'])}: {text}" for r, text in soon[:2])
+
+
+def urgent_note(report, now):
+    """Comment for the proposal, only about what has just been found. Empty = nobody is bothered."""
+    new = [(r, text) for r, text in sale_warnings(report, now) if r["id"] in report["added"] + report["confirmed"]]
+    if not new:
+        return ""
+    lines = [f"- **{_md(r['band'])}**: {text}." + (" El reel llegar\u00eda tarde para avisar." if sale_moment(r["on_sale_at"]) <= now else
+             " Para llegar antes, fusiona este PR cuanto antes: el v\u00eddeo tarda unos 40 minutos.") for r, text in new]
+    return "\n".join(["Entradas a punto de salir o ya a la venta:", "", *lines]) + "\n"
+
+
 def render_report(report, today):
     lines = [f"## Rumores del dia ({today.isoformat()})", "",
              f"Claude calls: {report['calls']} (discarded: {report['discarded']}, failed: {report['failed']}). Skipped feeds: "
              f"{', '.join(report['skipped_feeds']) or 'none'}.", "",
-             "| Rumor | Band | Kind | Reliability | Status | Sources |", "|---|---|---|---|---|---|"]
-    touched = set(report["added"] + report["confirmed"])
+             "| Rumor | Band | Kind | Reliability | Status | Tickets | Sources |", "|---|---|---|---|---|---|---|"]
+    touched = set(report["added"] + report["confirmed"] + report.get("pending", []))
     for r in report["rumors"]:
         if r["id"] in touched or r["band"] in report["source_added"]:
             srcs = ", ".join(f"[{s['outlet']}]({s['url']})" for s in r["sources"])
             state = r["status"] + (f" → /conciertos/{r['confirmed_concert']}" if r.get("confirmed_concert") else "")
-            lines.append(f"| {_md(r['title']['es'])} | {_md(r['band'])} | {r['kind']} | {r['reliability']} | {state} | {srcs} |")
+            lines.append(f"| {_md(r['title']['es'])} | {_md(r['band'])} | {r['kind']} | {r['reliability']} | {state} | {sale_text(r['on_sale_at']) if r.get('on_sale_at') else '-'} | {srcs} |")
     lines += ["", f"Archived (expired): {', '.join(report['archived']) or 'none'}.",
               "Automatic proposal: review sources and texts before merging."]
     return "\n".join(lines) + "\n"
@@ -436,8 +521,17 @@ def main(argv=None):
     ap.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today())
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--report", type=Path)
+    ap.add_argument("--pending", type=Path, help="rumors.json of the proposal that is still open")
+    ap.add_argument("--rejected", type=Path, help="rumors.json of a proposal closed without merging")
+    ap.add_argument("--title", type=Path, help="where to write the title of the PR")
+    ap.add_argument("--urgent", type=Path, help="where to write the comment about tickets, only if there is one")
     args = ap.parse_args(argv)
-    report = run(args.today, write=not args.dry_run)
+    report = run(args.today, write=not args.dry_run, pending=read_list(args.pending), rejected=read_list(args.rejected))
+    now = dt.datetime.now(MADRID)
+    if args.title:
+        args.title.write_text(pr_title(report, now) + "\n", encoding="utf-8")
+    if args.urgent and urgent_note(report, now):
+        args.urgent.write_text(urgent_note(report, now), encoding="utf-8")
     text = render_report(report, args.today)
     if args.report:
         args.report.write_text(text, encoding="utf-8")
