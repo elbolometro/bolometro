@@ -9,11 +9,11 @@ import { renderSubscribe } from "../web/src/subscribe.js";
 
 const es = JSON.parse(readFileSync("web/src/locales/es.json", "utf-8"));
 const en = JSON.parse(readFileSync("web/src/locales/en.json", "utf-8"));
-const ORIGIN = "https://bolometro.agentes-lab.workers.dev";
+const ORIGIN = "https://elbolometro.es";
 
 describe("URLs", () => {
   it("grupo y favoritos", () => {
-    expect(bandFeedUrl("los-uno")).toBe(`webcal://bolometro.agentes-lab.workers.dev/ical/bands/los-uno.ics`);
+    expect(bandFeedUrl("los-uno")).toBe(`webcal://elbolometro.es/ical/bands/los-uno.ics`);
     expect(bandFeedUrl("los-uno", { https: true })).toBe(`${ORIGIN}/ical/bands/los-uno.ics`);
     expect(favoritesFeedUrl(["a", "b"], { https: true })).toBe(`${ORIGIN}/ical/favorites.ics?g=a,b`);
     expect(favoritesFeedUrl([])).toBeNull();
@@ -42,6 +42,6 @@ describe("renderSubscribe", () => {
   });
   it("la ficha del grupo lo incluye", () => {
     const card = renderBandCard({ slug: "los-uno", name: "Los Uno", styles: { primary: "rock" } }, []);
-    expect(card.querySelector("a.subscribe-link").getAttribute("href")).toBe("webcal://bolometro.agentes-lab.workers.dev/ical/bands/los-uno.ics");
+    expect(card.querySelector("a.subscribe-link").getAttribute("href")).toBe("webcal://elbolometro.es/ical/bands/los-uno.ics");
   });
 });

@@ -6,7 +6,7 @@ Lo desarrolla de forma autónoma un equipo de agentes de Claude Code (planificad
 a partir de los tickets del proyecto Jira `BOLO`. Es el segundo proyecto del laboratorio de agentes, tras el
 [conversor de temperaturas](https://github.com/JaimeDiaz1991/poc_claude_engineer).
 
-- Web: https://bolometro.agentes-lab.workers.dev
+- Web: https://elbolometro.es
 - API: `GET /api/concerts`, `/api/bands`, `/api/bands/:slug`, `/api/bands/:slug/related`, `/api/styles` (ver más abajo)
 - Publicación: automática con el job `deploy` de `.github/workflows/ci.yml` en cada push a `main`.
   A mano (respaldo): `./scripts/publish.sh` (`scripts/publicar.sh` se mantiene como alias porque el despachador de

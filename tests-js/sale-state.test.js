@@ -17,7 +17,7 @@ const presale = {
   code_required: true,
   limit_per_person: 2,
 };
-const withPresale = { ...base, sale: { on_sale_at: "2026-12-12T10:00", limit_per_person: 4, presales: [presale] } };
+const withPresale = { ...base, sale: { checked_on: "2026-12-08", on_sale_at: "2026-12-12T10:00", limit_per_person: 4, presales: [presale] } };
 const limited = (checked_on) => ({ ...base, ticket_check: { state: "ok", availability: "limited", checked_on } });
 const back = (on) => ({ ...base, history: [{ on, change: "status", from: "sold_out", to: "on_sale" }] });
 
@@ -28,9 +28,9 @@ describe("saleState kinds", () => {
     ["back_on_sale", back("2026-12-05"), "buy"],
     ["on_sale", back("2026-12-04"), "buy"], // 4 days ago: no longer
     ["sold_out", { ...base, status: "sold_out" }, "none"],
-    ["sold_out", { ...base, status: "sold_out", sale: { resale: { url: URL_ } } }, "resale"],
+    ["sold_out", { ...base, status: "sold_out", sale: { checked_on: "2026-12-08", resale: { url: URL_ } } }, "resale"],
     ["registration_open", withPresale, "register"],
-    ["on_sale_soon", { ...base, sale: { on_sale_at: "2026-12-12T10:00" } }, "remind"],
+    ["on_sale_soon", { ...base, sale: { checked_on: "2026-12-08", on_sale_at: "2026-12-12T10:00" } }, "remind"],
     ["limited", limited("2026-12-05"), "buy"],
     ["on_sale", limited("2026-12-04"), "buy"], // stale
     ["on_sale", base, "buy"],
@@ -38,8 +38,8 @@ describe("saleState kinds", () => {
     ["door_only", { date: "2027-06-01", ticket_note: "door_only" }, "none"],
     ["unknown", { date: "2027-06-01" }, "none"],
     ["back_on_sale", { ...base, history: [{ on: "2026-12-07", change: "status", from: "sold_out", to: null }] }, "buy"],
-    ["unknown", { ...base, ticket_check: { state: "broken" }, sale: { channels: [{ url: URL_ }] } }, "none"],
-    ["unknown", { date: "2027-06-01", ticketCheck: { state: "mismatch", source: URL_ }, sale: { channels: [{ url: URL_ }] } }, "none"],
+    ["unknown", { ...base, ticket_check: { state: "broken" }, sale: { checked_on: "2026-12-08", channels: [{ url: URL_ }] } }, "none"],
+    ["unknown", { date: "2027-06-01", ticketCheck: { state: "mismatch", source: URL_ }, sale: { checked_on: "2026-12-08", channels: [{ url: URL_ }] } }, "none"],
     ["unknown", { date: "2027-06-01", ticket_note: "not_on_sale_yet" }, "none"],
     ["unknown", { ...base, date: "2026-12-01" }, "none"],
   ])("%s", (kind, concert, action) => {
@@ -66,7 +66,7 @@ describe("saleState kinds", () => {
     ["2027-03-28T10:00", "2027-03-28T07:59:00Z", "2027-03-28T08:00:00Z"],
     ["2026-10-25T10:00", "2026-10-25T08:59:00Z", "2026-10-25T09:00:00Z"],
   ])("DST change %s", (on_sale_at, before, after) => {
-    const concert = { ...base, sale: { on_sale_at } };
+    const concert = { ...base, sale: { checked_on: before.slice(0, 10), on_sale_at } };
     expect(saleState(concert, new Date(before)).kind).toBe("on_sale_soon");
     expect(saleState(concert, new Date(after)).kind).toBe("on_sale");
   });
@@ -98,7 +98,7 @@ describe("saleTexts", () => {
     saleTexts(saleState(concert, now), now).map(({ key, params }) =>
       es[key].replace(/\{\{(\w+)\}\}/g, (_, p) => params[p]),
     );
-  const soon = { ...base, sale: { on_sale_at: "2026-12-11T10:00" } };
+  const soon = { ...base, sale: { checked_on: "2026-12-08", on_sale_at: "2026-12-11T10:00" } };
 
   it("writes short dated lines", () => {
     expect(text(withPresale)).toEqual(["Inscr\u00edbete a la preventa antes del mi\u00e9 9, 22:00"]);
