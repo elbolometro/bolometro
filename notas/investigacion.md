@@ -259,3 +259,23 @@ que no lo haya: se puede volver a proponer con la ficha del concierto en la sala
 - Estilo: `latin` principal y `pop` secundario (Wikipedia: «Latin pop»; Shazam: «Pop Latino»).
 - Homónimos: es Camilo Echeverri Correa (Medellín, Sony Latin), el del enlace de Spotify de la sugerencia. Descartado el grupo mexicano Camila, que aparece en las mismas búsquedas.
 - Coordenadas de las 5 ciudades nuevas: de conocimiento general, sin contrastar en línea.
+
+## BOLO-260 · Venta 3, lote 4 (consulta en línea del 2027-01-02)
+
+En todos los conciertos se buscó: preventas, apertura de venta general, límite por persona, puntos de venta oficiales, reventa oficial y fecha de anuncio. En ninguno se encontró preventa, fecha de apertura, límite «por persona», reventa oficial ni fecha de anuncio: `announced_on` queda vacío.
+
+| Concierto | Consultado | Encontrado | `sale` |
+|---|---|---|---|
+| Talco, 2027-02-27, Madrid | [HFMN Crew](https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=58981&siteID=hfmncrew), [La Riviera](https://salariviera.com/conciertossalariviera/) | La sala enlaza a HFMN Crew; la ficha indica «Precio Taquilla: 30 €». | Canales: HFMN Crew y taquilla. |
+| Talco, 2027-03-12, Santiago | [HFMN Crew](https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61330&siteID=hfmncrew), [Sala Capitol](https://www.salacapitol.com/) | La sala enlaza a HFMN Crew. Un solo canal. | No hace falta. |
+| Talco, 2027-04-22, Zaragoza | [HFMN Crew](https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61334&siteID=hfmncrew), [Teatro de las Esquinas](https://teatrodelasesquinas.com/es/programacion-de-teatro-y-conciertos.html) | Solo HFMN Crew para este concierto. El teatro tiene un bloque general de puntos de venta (taquilla, Discos Linacero y su web), pero en sus páginas consultadas no aparece Talco: no se aplica. | No hace falta. |
+| Talco, 2027-04-23, Barcelona | [HFMN Crew](https://tickets.hfmncrew.com/web/?menu=1162&pagina=entradas&item=61332&siteID=hfmncrew), [Razzmatazz](https://www.salarazzmatazz.com/agenda/23-04-2027-talco/) | La sala indica «Puntos de venta: hfmn crew». Un solo canal. | No hace falta. |
+| Estrella Morente, 2027-01-08, Madrid | [Promotora](https://atlantidachamberorchestra.com/conciertos/estrella-morente-el-amor-brujo-auditorio-nacional-madrid/), [entradas.plus](https://atlantidachamberorchestra.entradas.plus/entradas/comprarEvento?idEvento=21354), [web de la artista](https://www.estrellamorente.es) | La artista enlaza a la promotora, y esta a entradas.plus. La promotora indica además «Venta física habilitada en en centros comerciales con servicio de venta de entradas». | Canales: entradas.plus y venta física. |
+| Estrella Morente, 2027-01-09, Granada | [Puntos de venta del Auditorio](https://www.manueldefalla.org/entradas.php), [Redentradas](https://www.redentradas.com/?entradas=estrella-morente-el-amor-brujo&provincia=granada&cpro=18&eid=3803) | Redentradas, taquilla del Teatro Isabel La Católica (anticipada) y taquilla del Auditorio (desde una hora antes, si hay). La página es general del Auditorio. | Tres canales. |
+| Meute, 2027-04-20, Barcelona | [Web del grupo](https://meute.eu/live), Fever | El grupo enlaza a [Fever](https://feverup.com/m/645846). Fever respondió 403 y no se insistió. Un solo canal. | No hace falta. |
+| Meute, 2027-04-21, Madrid | [Web del grupo](https://meute.eu/live), Fever | El grupo enlaza a [Fever](https://feverup.com/m/645847). Fever respondió 403 y no se insistió. Un solo canal. | No hace falta. |
+| Bihotza y Boikot, 2027-01-16, Villamalea | [Ticketvip](https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027), [web de Boikot](https://www.boikot.com.es/conciertos/) | Boikot enlaza a Ticketvip, que indica «Horario de taquilla 19:30» (posterior a la apertura de puertas del sábado, 18:00: no se guarda) y «máximo de 10 entradas por usuario/sesión». | Canales: Ticketvip y taquilla. |
+
+- El límite de Ticketvip es por usuario o sesión, no por persona: no se guarda en `limit_per_person`.
+- https://talco-punkchanka.com/ (enlazada por Sala Capitol) muestra artículos de casinos: no se usa como fuente.
+- Fuera de este ticket: [meute.eu/live](https://meute.eu/live) anuncia además el 2027-04-22 en Madrid (La Riviera) y el 2027-04-24 en Sevilla, que no están en `data/bands/meute.json`.

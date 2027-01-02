@@ -5,7 +5,7 @@
     "primary": "punk",
     "secondary": []
   },
-  "updated_on": "2026-12-14",
+  "updated_on": "2027-01-02",
   "sources": [
     "https://www.instagram.com/elpuntazo_gorrinodesananton/reel/DffnCudx6rq/",
     "https://www.instagram.com/elpuntazo_gorrinodesananton/p/Dfo49EcxyA3/",
@@ -25,6 +25,22 @@
       "festival": "gorrino-de-san-anton-2027",
       "ticket_url": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
       "source": "https://www.instagram.com/elpuntazo_gorrinodesananton/reel/DffnCudx6rq/",
+      "sale": {
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Ticketvip",
+            "url": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027"
+          },
+          {
+            "kind": "box_office",
+            "name": "Taquilla del recinto",
+            "url": null
+          }
+        ],
+        "source": "https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027",
+        "checked_on": "2027-01-02"
+      },
       "checked_on": "2026-12-14",
       "notes": "Inicio de conciertos a las 18:30; horario de cada grupo por confirmar. Taquilla: 30 €. Abono 2 días: 32 €.",
       "price": {

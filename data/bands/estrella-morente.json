@@ -4,7 +4,7 @@
   "styles": {
     "primary": "flamenco"
   },
-  "updated_on": "2026-12-04",
+  "updated_on": "2027-01-02",
   "sources": [
     "https://atlantidachamberorchestra.com/conciertos/estrella-morente-el-amor-brujo-auditorio-nacional-madrid/",
     "https://www.manueldefalla.org/programacion.php",
@@ -23,6 +23,23 @@
       "confirmed_by": [
         "https://www.taquilla.com/entradas/estrella-morente"
       ],
+      "sale": {
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "entradas.plus",
+            "url": "https://atlantidachamberorchestra.entradas.plus/entradas/comprarEvento?idEvento=21354"
+          },
+          {
+            "kind": "other",
+            "name": "Venta física",
+            "url": null,
+            "note": "En centros comerciales con servicio de venta de entradas."
+          }
+        ],
+        "source": "https://atlantidachamberorchestra.com/conciertos/estrella-morente-el-amor-brujo-auditorio-nacional-madrid/",
+        "checked_on": "2027-01-02"
+      },
       "checked_on": "2026-12-04"
     },
     {
@@ -37,6 +54,30 @@
         "https://www.conciertosengranada.es/conciertos/124373-estrella-morente",
         "https://www.taquilla.com/entradas/estrella-morente"
       ],
+      "sale": {
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Redentradas",
+            "url": "https://www.redentradas.com/?entradas=estrella-morente-el-amor-brujo&provincia=granada&cpro=18&eid=3803",
+            "note": "Teléfono: 958 10 81 81."
+          },
+          {
+            "kind": "box_office",
+            "name": "Taquilla del Teatro Municipal Isabel La Católica",
+            "url": null,
+            "note": "Venta anticipada. Información: 958 222 907."
+          },
+          {
+            "kind": "box_office",
+            "name": "Taquilla del Auditorio Manuel de Falla",
+            "url": null,
+            "note": "Desde una hora antes del concierto, si quedan entradas."
+          }
+        ],
+        "source": "https://www.manueldefalla.org/entradas.php",
+        "checked_on": "2027-01-02"
+      },
       "checked_on": "2026-12-04",
       "price": {
         "min": 29,

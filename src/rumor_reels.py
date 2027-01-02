@@ -44,6 +44,14 @@ SENSITIVE = re.compile(r"\b(muert[eoa]s?|murio|fallec\w+|suicid\w+|asesin\w+|car
                        r"cocaina|heroina|cancer|enfermedad\w*|abus\w+|agresi\w+|violaci\w+|divorci\w+)\b")
 
 
+def _zip_strict(a, b):
+    """``zip(strict=True)`` that also works on Python 3.9."""
+    a, b = list(a), list(b)
+    if len(a) != len(b):
+        raise ValueError(f"length mismatch: {len(a)} != {len(b)}")
+    return zip(a, b)
+
+
 class ReelError(Exception):
     """There is no reel for this rumor; the message explains why."""
 
@@ -429,12 +437,12 @@ LEAD, LOOP = .12, .2  # silence before each phrase; seconds of the first shot at
 def timeline(script, voice):
     """Start, length, key moment and seconds of each word, from how long each phrase takes to say."""
     shots, start = [], 0.0
-    for shot, said in zip(script["planos"], voice, strict=True):
+    for shot, said in _zip_strict(script["planos"], voice):
         rest = {"noticia": .9, "cierre": .45}.get(shot["tipo"], .28) + (.35 if shot.get("cifra") else 0)
         lead = LEAD + (.25 if shot.get("accion") == "letrero" else 0)
         length = max(1.7, lead + said["dur"] + rest)
         words, passed, inside, total = [], 0, False, sum(said["pesos"])
-        for word, weight in zip(shot["frase"].split(), said["pesos"], strict=True):
+        for word, weight in _zip_strict(shot["frase"].split(), said["pesos"]):
             key = inside or "*" in word
             if word.count("*") == 1:
                 inside = not inside
@@ -567,7 +575,7 @@ def main(argv=None):
     names = ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID")
     env = [os.environ.get(k) for k in names]
     if not all(env):
-        missing = ", ".join(k for k, value in zip(names, env, strict=True) if not value)
+        missing = ", ".join(k for k, value in _zip_strict(names, env) if not value)
         print(f"::warning::Falta {missing}: el v\u00eddeo se queda en los artefactos de la ejecuci\u00f3n")
         return 0
     failed = False
