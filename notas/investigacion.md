@@ -259,3 +259,20 @@ que no lo haya: se puede volver a proponer con la ficha del concierto en la sala
 - Estilo: `latin` principal y `pop` secundario (Wikipedia: «Latin pop»; Shazam: «Pop Latino»).
 - Homónimos: es Camilo Echeverri Correa (Medellín, Sony Latin), el del enlace de Spotify de la sugerencia. Descartado el grupo mexicano Camila, que aparece en las mismas búsquedas.
 - Coordenadas de las 5 ciudades nuevas: de conocimiento general, sin contrastar en línea.
+
+## BOLO-262: venta, lote 6 (consultado en directo el 2027-01-02)
+
+Un concierto futuro por grupo. En los cuatro se buscó fecha de anuncio, preventas, venta general, límite por persona, canales oficiales y reventa oficial, con búsqueda web y lectura de las páginas enlazadas. No se encontraron preventas ni reventa oficial en ninguno. No se revisaron las redes sociales de los grupos ni del festival.
+
+| Concierto | Consultado | Encontrado | Cambio en `data/` |
+|---|---|---|---|
+| Viva Suecia · Barcelona · 2027-01-16 | [Web oficial](https://www.vivasuecia.com/), [Fever](https://feverup.com/m/531128), búsqueda del anuncio | La web oficial enlaza solo a Fever para esta fecha. Sin fecha de anuncio, inicio de venta ni límite. Songkick (no oficial) data la venta el 2025-12-18; no se usa. | Ninguno: venta abierta y un solo canal. |
+| Thin Picks · Villamalea · 2027-01-15 | [TicketVIP](https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027), [puntos de venta de TicketVIP](https://www.ticketvip.es/puntosdeventa.aspx), búsqueda web | «Se permitirá un máximo de 10 entradas por usuario/sesión»; entradas marcadas «DISPONIBLE». La lista de puntos físicos es genérica y no nombra el festival ni Villamalea. Sin fecha de anuncio ni de venta. La página mezcla textos de otros eventos (preventa de otro artista), que no se usan. | `sale.limit_per_person` = 10. |
+| Supersubmarina · Madrid · 2027-03-02 | [Movistar Arena](https://www.movistararena.es/programacion/evento/supersubmarina-el-despertar-de-los-bichos), [La Ganzúa](https://www.laganzua.net/noticias/32990-supersubmarina-vuelven-a-madrid-en-2027-con-invitados-en-el-despertar-de-los-bichos), [Demócrata](https://www.democrata.es/actualidad/supersubmarina-concierto-madrid-2027-entradas/) | Agotado. Las dos noticias, fechadas el 2026-12-10, recogen el anuncio y la venta del 16 a las 10:00. Sin límite publicado. El recinto muestra un cuadro «Acceso a venta anticipada» sin nombre ni fecha; no se registra como preventa. La reventa en StubHub que recomienda un medio no es oficial. | `announced_on` = 2026-12-10 (día en que consta publicado el anuncio). |
+| The Next Movement · Barcelona · 2027-04-08 | [Jamboree](https://jamboreejazz.com/en/event/the-next-movement/), búsqueda web | La sala muestra «Sold out», enlaza a su venta en Onebox y lista General 24 € y socios 20 € (etiqueta de precio, no preventa). Sin fecha de anuncio, de venta ni límite. | `status` = `sold_out` y `sale.channels` con Onebox. |
+
+No consultados en esta pasada: las fichas de Baila.fm (Supersubmarina; se conserva lo comprobado el 2026-12-24), la web del Palau Sant Jordi (Viva Suecia) y la ficha de Entradas.com (The Next Movement).
+
+Para quien fusione: el límite de Thin Picks es literalmente «por usuario/sesión» y la web lo mostrará como «por persona». El `ticket_url` de The Next Movement sigue en Entradas.com, aunque la sala enlaza a Onebox.
+
+Pendiente para una persona (fuera de este ticket): Thin Picks conserva `ticket_check.state = broken` del 2026-12-28 aunque la página de TicketVIP se lee hoy, y el precio de The Next Movement (25,34 €, La Ganzúa) no coincide con el de la sala.
