@@ -9,6 +9,8 @@ export const DEFAULT_TTL_DAYS = 60;
 
 const plain = (v, max = 200) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= max && !/[<>]/.test(v);
 const day = (d) => typeof d === "string" && isPlainDate(d);
+// Madrid time, with or without the hour
+const onSale = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3]):[0-5]\d)?$/.test(v) && day(v.slice(0, 10));
 const i18n = (o) => o && typeof o === "object" && plain(o.es) && plain(o.en);
 const tracked = (url) => /[?&](utm_[^=&]*|affid|aff_id|affiliate|affiliate_id|aff_sub|clickref|awc|irclickid|gclid|fbclid)(=|&|$)/i.test(url);
 
@@ -31,6 +33,7 @@ export function validateRumor(r) {
   if (r.expires_on != null && !day(r.expires_on)) errors.push("expires_on");
   if (r.status === "confirmed" ? typeof r.confirmed_concert !== "string" || !SLUG.test(r.confirmed_concert) : r.confirmed_concert != null) errors.push("confirmed_concert");
   if (r.cities != null && !(Array.isArray(r.cities) && r.cities.every((c) => plain(c, 100)))) errors.push("cities");
+  if (r.on_sale_at != null && !onSale(r.on_sale_at)) errors.push("on_sale_at");
   return errors;
 }
 

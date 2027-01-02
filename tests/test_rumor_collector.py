@@ -272,6 +272,63 @@ def test_run_stops_after_repeated_claude_failures_and_reports_them(env, monkeypa
     assert "failed: 1" in rc.render_report(r, TODAY)
 
 
+SALE_ITEM = rc.Item("a", "Medio A", False, "https://medio-a.example/n", "Gira de Grupo", "Anuncian gira.", TODAY,
+                    "Las entradas salen ma\u00f1ana, domingo 20, a las 13h.")
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("2026-12-20T13:00", "2026-12-20T13:00"), ("2026-12-20", "2026-12-20"),
+    ("2026-13-40", None), ("pronto", None), (None, None), ("2029-12-20", None),
+])
+def test_sale_date_is_revalidated(value, expected):
+    assert rc.sanitize_sale(value, SALE_ITEM) == expected
+
+
+def test_sale_date_has_to_be_in_the_article():
+    assert rc.sanitize_sale("2026-12-23", rc.replace(SALE_ITEM, tickets="Entradas el 20.")) is None
+
+
+def sale_run(env, pending=(), rejected=()):
+    """One feed; the page of each article, unlike the feed, says when the tickets go on sale."""
+    page, seen = "<p>Gira nueva.</p><p>Las entradas salen el 20 de diciembre a las 13h.</p>", []
+
+    def classify(item):
+        seen.append(item)
+        return {**answer(item), "on_sale_at": "2026-12-20T13:00"}
+    r = rc.run(TODAY, config={**CONFIG, "feeds": CONFIG["feeds"][:1]}, rumors_path=env.rumors, archive_path=env.archive, data_dir=env.data,
+               fetch=lambda url: fetch(url) or (None if url.endswith("robots.txt") else page), classifier=classify,
+               pending=pending, rejected=rejected)
+    return r, seen
+
+
+def test_the_article_page_gives_the_sale_date_and_the_proposal_warns(env):
+    r, seen = sale_run(env)
+    assert "20 de diciembre" in seen[0].tickets and "tickets: " in rc.build_prompt(seen[0])
+    assert r["rumors"][0]["on_sale_at"] == "2026-12-20T13:00"
+    before, after = (dt.datetime(2026, 12, d, 15, tzinfo=rc.MADRID) for d in (19, 20))
+    assert "entradas el 20/12 a las 13:00" in rc.pr_title(r, before)
+    assert "fusiona" in rc.urgent_note(r, before) and "tarde" in rc.urgent_note(r, after)
+    assert rc.pr_title(r, after) == "Rumores del dia"
+    assert "20/12 a las 13:00" in rc.render_report(r, TODAY)
+
+
+def test_an_open_proposal_is_kept_word_for_word_and_costs_no_calls(env):
+    first, _ = sale_run(env)
+    text = env.rumors.read_text()
+    env.rumors.write_text('{"rumors": []}')
+    second, seen = sale_run(env, pending=first["rumors"])
+    assert seen == [] and env.rumors.read_text() == text and second["pending"]
+    assert rc.urgent_note(second, dt.datetime(2026, 12, 19, 15, tzinfo=rc.MADRID)) == ""  # already said
+
+
+def test_what_was_rejected_is_not_proposed_again(env):
+    first, _ = sale_run(env)
+    env.rumors.write_text('{"rumors": []}')
+    again, seen = sale_run(env, rejected=first["rumors"])
+    assert seen == [] and again["rumors"] == []
+    assert rc.read_list(env.data / "nope.json") == [] and rc.read_list(None) == []
+
+
 def test_prompt_gives_the_published_date_and_asks_only_for_what_is_to_come():
     assert f"published: {TODAY.isoformat()}" in rc.build_prompt(ITEM)
     assert "upcoming" in rc.SYSTEM_PROMPT

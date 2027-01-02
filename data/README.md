@@ -237,7 +237,7 @@ API: `GET /api/festivals`, `GET /api/festivals/:slug` (con `lineup`) y `/api/con
 Cada rumor: `id` (kebab-case, unico), `kind` (`tour`, `album`, `concert`, `collab`, `festival`), `band` (slug si existe, si no nombre),
 `title` y `summary` (`{es, en}`, redactados por nosotros, 1-200 caracteres, sin `<`/`>`), `reliability` (`official_hint`, `media`, `rumor`),
 `status` (`rumor`, `confirmed`, `denied`), `sources[]` (`url` https, `outlet`, `published_on`), `first_seen`, `checked_on`,
-`expires_on` (opcional; por defecto `first_seen` + 60 dias), `confirmed_concert` (slug del concierto; obligatorio con `confirmed`, prohibido en otro caso) y `cities` opcional.
+`expires_on` (opcional; por defecto `first_seen` + 60 dias), `confirmed_concert` (slug del concierto; obligatorio con `confirmed`, prohibido en otro caso) y `cities` opcional y `on_sale_at` opcional (cuando salen las entradas, hora de Madrid: `AAAA-MM-DD` o `AAAA-MM-DDTHH:MM`).
 Reglas (`src/rumors.py`, pytest): `official_hint` exige una fuente de un dominio oficial (web/redes del grupo, festival); `media` exige al menos una fuente no oficial;
 una sola fuente no oficial solo puede ser `rumor`; sin URL de afiliado ni parametros de seguimiento (`utm_*`, `affid`, `gclid`...).
 `expired` NO se guarda (se rechaza): se calcula (`effective_status`) cuando un `rumor` abierto pasa de `expires_on`.
@@ -246,7 +246,7 @@ API: `GET /api/rumors` (solo activos: estado `rumor` no caducado) y `?all=1` (hi
 
 ### Recolector diario (BOLO-189)
 
-`python3 -m src.rumor_collector` (workflow `rumores-del-dia.yml`, diario 06:15 UTC) lee los RSS de `data/rumor-sources.json`
+`python3 -m src.rumor_collector` (workflow `rumores-del-dia.yml`, seis veces al dia: GitHub arranca las programadas con horas de retraso) lee los RSS de `data/rumor-sources.json`
 (`feeds[]` con `id`, `name`, `url` https, `official`; `keywords`; `max_claude_calls` = tope de llamadas a Claude por ejecucion; `max_age_days`),
 respeta `robots.txt`, filtra por palabras clave y pide a Claude (`claude -p` sin herramientas, con la suscripcion: secreto `CLAUDE_CODE_OAUTH_TOKEN`; sin el, 0 llamadas; si falla 2 veces seguidas, para y lo cuenta en `failed`) `kind`, grupo, un resumen propio ES/EN
 y `upcoming`: solo entra lo que aun no ha pasado (fuera criticas, entrevistas y discos ya publicados), y `cities` solo lleva ciudades con un directo anunciado.
@@ -254,6 +254,9 @@ El texto de las noticias es dato, no instrucciones; la respuesta se revalida y l
 (fuente oficial = `official_hint`; una sola nota de medio = `rumor`; dos medios distintos = `media`). Deduplica por grupo + tipo (anade fuente),
 marca `confirmed` con `confirmed_concert` si `data/bands/` ya tiene un concierto futuro del grupo (en las ciudades citadas), y mueve los `rumor`
 caducados a `data/rumors-archive.json`. Abre o actualiza un unico PR `bot/rumores-del-dia` («Rumores del día»); nunca hace push a `main`.
+Entradas (BOLO-294): antes de preguntar a Claude baja el articulo y le pasa sus frases sobre entradas; `on_sale_at` solo se guarda si el articulo nombra ese dia.
+Si la venta es en 3 dias o menos, el titulo del PR lo dice y un comentario avisa. El PR abierto es el punto de partida de la siguiente ejecucion
+(`--pending`), asi que sin novedades no cambia; lo de un PR cerrado sin fusionar no se vuelve a proponer en 4 dias (`--rejected`).
 Los feeds de `rumor-sources.json` no estan verificados en vivo; un feed caido o prohibido por robots se omite y se cuenta en el informe.
 No hay feeds oficiales de festivales/promotoras aun (anadir con `"official": true`: su host cuenta como oficial).
 

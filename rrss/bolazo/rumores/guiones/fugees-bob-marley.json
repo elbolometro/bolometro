@@ -1,0 +1,239 @@
+{
+ "id": "fugees-bob-marley",
+ "banda": "Fugees",
+ "comprobado": "2027-01-02, a mano",
+ "certeza": "anunciado",
+ "hechos": [
+  {
+   "id": "n1",
+   "tipo": "noticia",
+   "dato": "Ms. Lauryn Hill y Wyclef Jean celebran los 30 años de The Score el 15 de marzo de 2027 en el Movistar Arena de Madrid, con YG Marley como invitado",
+   "cita": "una de las figuras emergentes del reggae actual",
+   "url": "https://www.movistararena.es/en/noticias/ms-lauryn-hill-y-wyclef-jean-celebrar-n-los-30-a-os-de-the-score-en-el-movistar-arena-de-madrid"
+  },
+  {
+   "id": "n2",
+   "tipo": "noticia",
+   "dato": "Único concierto en Madrid el 15 de marzo, con YG Marley como invitado",
+   "cita": "El concierto también contará con YG Marley como invitado",
+   "url": "https://jenesaispop.com/2026/12/29/535971/fugees-concierto-madrid/"
+  },
+  {
+   "id": "c1",
+   "tipo": "curiosidad",
+   "dato": "La versión de Fugees de «No Woman, No Cry» fue número uno en Nueva Zelanda",
+   "cita": "peaking atop the New Zealand Singles Chart for two weeks",
+   "url": "https://en.wikipedia.org/wiki/No_Woman,_No_Cry"
+  },
+  {
+   "id": "c2",
+   "tipo": "curiosidad",
+   "dato": "Lauryn Hill canta con Bob Marley en la versión de 1999 de «Turn Your Lights Down Low», número uno en Nueva Zelanda",
+   "cita": "reaching number one in New Zealand and Romania for two weeks",
+   "url": "https://en.wikipedia.org/wiki/Turn_Your_Lights_Down_Low"
+  },
+  {
+   "id": "c2b",
+   "tipo": "curiosidad",
+   "dato": "Lauryn Hill canta con Bob Marley en la versión de 1999 de «Turn Your Lights Down Low», número uno en Nueva Zelanda",
+   "cita": "Turn Your Lights Down Low Bob Marley feat. Lauryn Hill 05/12/1999",
+   "url": "https://charts.nz/number-ones"
+  },
+  {
+   "id": "c3",
+   "tipo": "curiosidad",
+   "dato": "La original es del disco Exodus, de 1977",
+   "cita": "from their 1977 album, Exodus",
+   "url": "https://en.wikipedia.org/wiki/Turn_Your_Lights_Down_Low"
+  },
+  {
+   "id": "c4",
+   "tipo": "curiosidad",
+   "dato": "YG Marley es hijo de Lauryn Hill y nieto de Bob Marley",
+   "cita": "the grandson of reggae pioneer Bob Marley",
+   "url": "https://en.wikipedia.org/wiki/YG_Marley"
+  },
+  {
+   "id": "c4b",
+   "tipo": "curiosidad",
+   "dato": "YG Marley es hijo de Lauryn Hill y nieto de Bob Marley",
+   "cita": "YG Marley es hijo de Lauryn Hill y Rohan Marley, nieto de Bob Marley",
+   "url": "https://modofestival.es/fugees-madrid-2027-movistar-arena-lauryn-hill-wyclef-jean-entradas/"
+  },
+  {
+   "id": "c5",
+   "tipo": "curiosidad",
+   "dato": "«Praise Jah in the Moonlight», su primer single, es de 2023",
+   "cita": "He rose to prominence with his 2023 debut single",
+   "url": "https://en.wikipedia.org/wiki/YG_Marley"
+  },
+  {
+   "id": "c6",
+   "tipo": "curiosidad",
+   "dato": "Lleva un trozo de «Crisis», de Bob Marley",
+   "cita": "The song also samples his grandfather Bob Marley and the Wailers' 1978 song",
+   "url": "https://en.wikipedia.org/wiki/Praise_Jah_in_the_Moonlight"
+  },
+  {
+   "id": "c6b",
+   "tipo": "curiosidad",
+   "dato": "Lleva un trozo de «Crisis», de Bob Marley",
+   "cita": "sampled by Bob's grandson YG Marley",
+   "url": "https://www.grammy.com/news/bob-marley-musical-family-guide-children-wife-siblings"
+  },
+  {
+   "id": "c7",
+   "tipo": "curiosidad",
+   "dato": "Fue número uno en Nueva Zelanda",
+   "cita": "The song also peaked at number one in New Zealand",
+   "url": "https://en.wikipedia.org/wiki/Praise_Jah_in_the_Moonlight"
+  },
+  {
+   "id": "c7b",
+   "tipo": "curiosidad",
+   "dato": "Fue número uno en Nueva Zelanda",
+   "cita": "Praise Jah In The Moonlight",
+   "url": "https://charts.nz/number-ones"
+  }
+ ],
+ "look": "pescador",
+ "pronuncia": {
+  "Fugees": "Fiuyis",
+  "Lauryn": "Lorin",
+  "Marley": "Marli",
+  "single": "singuel"
+ },
+ "planos": [
+  {
+   "tipo": "gancho",
+   "frase": "Versionas una canción *de Bob Marley*…",
+   "accion": "equipo",
+   "decorado": "estudio",
+   "objeto": "casete",
+   "rotulo": "NO WOMAN, NO CRY",
+   "gesto": "guino",
+   "hechos": [
+    "c1"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "…y eres número uno en *Nueva Zelanda*.",
+   "accion": "gigante",
+   "decorado": "festival",
+   "objeto": "oveja",
+   "gesto": "sorpresa",
+   "hechos": [
+    "c1"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Te vienes arriba y cantas a dúo *con el propio Bob*.",
+   "accion": "letrero",
+   "decorado": "estudio",
+   "objeto": "micro",
+   "rotulo": "BOB MARLEY",
+   "gesto": "chulo",
+   "hechos": [
+    "c2"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Él la sacó en 1977. Tú le pones voz *en 1999*.",
+   "accion": "ensenar",
+   "decorado": "estudio",
+   "objeto": "vinilo",
+   "rotulo": "EXODUS",
+   "gesto": "lengua",
+   "hechos": [
+    "c2",
+    "c3"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "¿Número uno? Otra vez en *Nueva Zelanda*.",
+   "accion": "persecucion",
+   "decorado": "calle",
+   "objeto": "oveja",
+   "gesto": "grito",
+   "hechos": [
+    "c2",
+    "c2b"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Años después, tu hijo saca *su primer single*.",
+   "accion": "hablar",
+   "decorado": "sotano",
+   "objeto": "micro",
+   "gesto": "chicle",
+   "hechos": [
+    "c5",
+    "c4"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Lleva un trozo de una canción *de su abuelo*.",
+   "accion": "coger",
+   "decorado": "sotano",
+   "objeto": "casete",
+   "rotulo": "CRISIS",
+   "gesto": "sospecha",
+   "hechos": [
+    "c6",
+    "c6b"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Y su abuelo es… *Bob Marley*.",
+   "accion": "letrero",
+   "decorado": "calle",
+   "objeto": "fotos",
+   "rotulo": "EL ABUELO",
+   "gesto": "sorpresa",
+   "hechos": [
+    "c4",
+    "c4b"
+   ]
+  },
+  {
+   "tipo": "historia",
+   "frase": "Adivina dónde es *número uno*.",
+   "accion": "lluvia",
+   "decorado": "festival",
+   "objeto": "oveja",
+   "gesto": "risa",
+   "hechos": [
+    "c7",
+    "c7b"
+   ]
+  },
+  {
+   "tipo": "noticia",
+   "frase": "Le pasó a Lauryn Hill, de Fugees. El 15 de marzo cantan en Madrid, *nieto incluido*.",
+   "gesto": "feliz",
+   "fecha": {
+    "dia": "15",
+    "mes": "MARZO",
+    "anio": "2027"
+   },
+   "etiqueta": "MOVISTAR ARENA",
+   "hechos": [
+    "n1",
+    "n2"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "*Mándaselo* a quien te llevarías al concierto. O a una oveja.",
+   "gesto": "guino"
+  }
+ ],
+ "caption": "Tres generaciones, un apellido y un país que no falla: Nueva Zelanda. 🐑\n\nFugees versionaron «No Woman, No Cry» y fueron número uno allí. En 1999, Lauryn Hill puso su voz junto a la de Bob Marley en «Turn Your Lights Down Low»: número uno otra vez. Y el primer single de su hijo YG Marley, con un trozo de «Crisis», de su abuelo Bob, también.\n\n🗓️ 15 de marzo de 2027, Movistar Arena, Madrid: Lauryn Hill y Wyclef Jean, con YG Marley de invitado.\n🎟️ Entradas ya a la venta en movistararena.es.\n\n¿Cuál de las tres te pones primero? 👇\n\nMás rumores y anuncios en elbolometro.es (enlace en la bio).\n\n#Fugees #LaurynHill #BobMarley #ConciertosMadrid #Bolazo"
+}

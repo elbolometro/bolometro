@@ -1,5 +1,5 @@
 // Objetos en 3D, todos centrados y de 1,2 de ancho aproximado. `r` es el rótulo que llevan escrito.
-import { T, COLOR, aro, bola, caja, cartel, cilindro, luz, mat, oro, pieza } from "./base.js";
+import { T, COLOR, aro, azar, bola, caja, cartel, cilindro, luz, mat, oro, pieza } from "./base.js";
 
 const papel = { fondo: "#fff4e0", color: "#14101c" }, rojo = { fondo: "#ff2e63", color: "#fff" };
 const tumbado = (m) => { m.rotation.x = Math.PI / 2; return m; };
@@ -140,6 +140,24 @@ export const OBJETOS = {
     cilindro(0.39, 0.39, 0.04, mat(COLOR.tinta), g, 0, 0.5, 0);
     cilindro(0.035, 0.035, 0.7, mat(COLOR.rosa), g, 0.14, 0.75, 0).rotation.z = -0.22;
     cartel(r || "FEST", 0.5, 0.36, g, 0, 0.02, 0.385, { color: "#16120f" });
+  },
+  oveja(g) {
+    const lana = mat("#fff8ec", { roughness: 1 }), t = mat("#3a3040", { roughness: 0.7 }), r = azar(5);
+    bola(0.4, lana, g, -0.08, 0, 0).scale.set(1.15, 0.9, 0.9);
+    for (let i = 0; i < 26; i++) { const y = 1 - (2 * (i + 0.5)) / 26, q = Math.sqrt(1 - y * y), a = i * 2.4; bola(0.13 + r() * 0.05, lana, g, -0.08 + Math.cos(a) * q * 0.46, y * 0.36, Math.sin(a) * q * 0.36); }
+    for (const x of [-0.32, 0.14]) for (const z of [-0.16, 0.16]) cilindro(0.06, 0.055, 0.36, t, g, x, -0.5, z);
+    const k = new T.Group();
+    k.position.set(0.16, 0.16, 0.44);
+    k.rotation.y = -1.25;
+    g.add(k);
+    bola(0.23, t, k).scale.set(1.25, 1, 0.85);
+    for (const [x, y, z] of [[-0.08, 0.22, 0], [0.02, 0.2, 0.11], [0.02, 0.2, -0.11]]) bola(0.12, lana, k, x, y, z);
+    for (const s of [-1, 1]) {
+      bola(0.085, mat(COLOR.blanco), k, 0.15, 0.06, s * 0.14);
+      bola(0.04, mat(COLOR.tinta), k, 0.215, 0.05 + s * 0.02, s * 0.165);
+      bola(0.11, t, k, -0.06, 0.04, s * 0.27).scale.set(0.6, 0.4, 1.4);
+    }
+    g.scale.set(-0.95, 0.95, 0.95); // mira hacia Bolazo
   },
   cabra(g) {
     const pelo = mat("#f4efe6", { roughness: 0.9 }), t = mat(COLOR.tinta), cuerno = mat("#b08a5a");

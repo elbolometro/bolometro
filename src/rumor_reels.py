@@ -28,12 +28,13 @@ from urllib.parse import urlsplit
 
 from src.hechos import _MONTHS, _dates, _fold, _https, _quoted, _site
 from src.rumor_collector import RUMORS_FILE, USER_AGENT, allowed_by_robots
+from src.rumors import MADRID, sale_moment, sale_text
 from src.source_reader import read_text
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "rrss" / "bolazo" / "rumores"
 PROPS = ("casete vinilo carta hoja trofeo micro guitarra altavoz maleta telefono corona candado corazon dinero reloj furgoneta mazo "
-         "calendario tele bocadillo vaso fotos cabra tijeras bombilla cohete").split()
+         "calendario tele bocadillo vaso fotos cabra tijeras bombilla cohete oveja").split()
 GESTURES = "feliz risa sorpresa grito miedo pena sospecha guino chulo lengua chicle serio".split()
 ACTIONS = "coger equipo montana letrero lluvia ensenar gigante persecucion hablar".split()
 PLACES = "festival estudio sotano calle juzgado".split()
@@ -411,13 +412,51 @@ def review_sheet(script):
     return "\n".join(out) + "\n"
 
 
-def make_scripts(rumors, out, config, today, write=write_script):
+SLOTS = (10, 12, 19)  # Madrid hours at which reels go out
+WEB_LINE = "M\u00e1s rumores y anuncios"
+
+
+def publish_plan(on_sale_at, now):
+    """(proposed time or None, what the person has to know) so that the reel comes out before the tickets."""
+    sale = sale_moment(on_sale_at)
+    if sale is None:
+        return None, "No consta cu\u00e1ndo salen las entradas: compru\u00e9balo antes de programarlo."
+    text = sale_text(on_sale_at)
+    if sale <= now:
+        return None, f"\u26a0\ufe0f **Llegamos tarde:** las entradas salieron el {text}. El texto dice que ya est\u00e1n a la venta."
+    days = [now.date() + dt.timedelta(days=n) for n in range((sale.date() - now.date()).days + 1)]
+    slots = [dt.datetime.combine(d, dt.time(h), MADRID) for d in days for h in SLOTS]
+    usable = [s for s in slots if now + dt.timedelta(hours=1) <= s <= sale - dt.timedelta(hours=2)]
+    if not usable:
+        return None, f"\u26a0\ufe0f **Muy justo:** las entradas salen el {text} y no queda hueco antes. Publ\u00edcalo en cuanto lo veas."
+    calm = [s for s in usable if s <= sale - dt.timedelta(hours=12)]  # better the evening before than the same morning
+    due = (calm or usable)[-1]
+    return due, f"Las entradas salen el {text}. Hora propuesta en el borrador: {due:%d/%m a las %H:%M}. Despu\u00e9s de esa venta ya no avisa a nadie."
+
+
+def with_sale(script, rumor, now):
+    """The sale is written here and not by the model: it is the one date that cannot be wrong."""
+    due, note = publish_plan(rumor.get("on_sale_at"), now)
+    script, sale = dict(script, plan=note), sale_moment(rumor.get("on_sale_at"))
+    if due:
+        script["publicar"] = due.isoformat()
+    if sale:
+        line = "\U0001f39f\ufe0f " + ("Entradas ya a la venta." if sale <= now else f"Entradas a la venta el {sale_text(rumor['on_sale_at'])}.")
+        before, web, after = script["caption"].partition(WEB_LINE)
+        script["caption"] = f"{before.rstrip()}\n\n{line}\n\n{web}{after}".strip()
+    return script
+
+
+def make_scripts(rumors, out, config, today, write=write_script, now=None):
     """One folder per reel (guion.json, ficha.md) and informe.md with everything, also what was left out."""
     out.mkdir(parents=True, exist_ok=True)
-    report = []
+    report, now = [], now or dt.datetime.now(MADRID)
+    # The ones with tickets about to go on sale first: there is a limit per run
+    far = dt.datetime.max.replace(tzinfo=MADRID)
+    rumors = sorted(rumors, key=lambda r: s if (s := sale_moment(r.get("on_sale_at"))) and s > now else far)
     for rumor in rumors[:config["max_reels"]]:
         try:
-            script = write(rumor, config, today)
+            script = with_sale(write(rumor, config, today), rumor, now)
         except ReelError as error:
             report.append(f"### {rumor['band']}: sin reel\n\n{error}\n".replace("@", "@\u200b"))
             print(f"::warning::{' '.join(rumor['band'].split())}: sin reel, el motivo est\u00e1 en el resumen")
@@ -425,7 +464,7 @@ def make_scripts(rumors, out, config, today, write=write_script):
         folder = out / script["id"]
         folder.mkdir(exist_ok=True)
         (folder / "guion.json").write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        report.append(review_sheet(script))
+        report.append(review_sheet(script) + f"\n**Cu\u00e1ndo publicarlo**\n\n{script['plan']}\n")
     report += [f"### {r['band']}: sin reel\n\nYa hay {config['max_reels']} en esta tanda. Se puede lanzar a mano con el id `{r['id']}`.\n"
                for r in rumors[config["max_reels"]:]]
     (out / "informe.md").write_text("\n".join(report), encoding="utf-8")
@@ -517,15 +556,17 @@ def read_cover(folder):
         return 0
 
 
-def draft_input(channel, asset, caption, cover=0):
-    """Always a draft: there is no parameter, variable or flag to publish."""
-    return {"channelId": channel, "text": caption, "schedulingType": "automatic", "mode": "addToQueue", "saveToDraft": True,
+def draft_input(channel, asset, caption, cover=0, due=None):
+    """Always a draft: there is no parameter, variable or flag to publish. `due` is only the time it proposes."""
+    when = {"mode": "customScheduled", "dueAt": due} if due else {"mode": "addToQueue"}
+    return {**when, "channelId": channel, "text": caption, "schedulingType": "automatic", "saveToDraft": True,
             "needsApproval": False, "aiAssisted": True, "assets": [{"video": {"id": asset, "metadata": {"thumbnailOffset": cover}}}],
             "metadata": {"instagram": {"type": "reel", "shouldShareToFeed": True}}}
 
 
-def save_draft(video, caption, key, organization, channel, post=_post, *, cover=0):
-    """Uploads the video and creates the draft. Not retried: a doubtful answer could leave it twice."""
+def save_draft(video, caption, key, organization, channel, post=_post, *, cover=0, due=None):
+    """Uploads the video and creates the draft. Not retried: a doubtful answer could leave it twice. Only when Buffer
+    clearly refuses the proposed time is it asked for again without one."""
     auth, content = {"Authorization": f"Bearer {key}"}, video.read_bytes()
     b64 = lambda s: base64.b64encode(s.encode()).decode()  # noqa: E731
     try:
@@ -534,14 +575,24 @@ def save_draft(video, caption, key, organization, channel, post=_post, *, cover=
             "Upload-Metadata": f"filename {b64(video.name)},organizationId {b64(organization)}"})
         query = ("mutation($i: CreatePostInput!){createPost(input:$i){... on PostActionSuccess{post{id}} "
                  "... on MutationError{message}}}")
-        answer = post("https://api.buffer.com", json.dumps({"query": query, "variables": {"i": draft_input(channel, asset["id"], caption, cover)}}).encode(),
-                      {**auth, "Content-Type": "application/json"})
+
+        def create(when):
+            body = {"query": query, "variables": {"i": draft_input(channel, asset["id"], caption, cover, when)}}
+            return post("https://api.buffer.com", json.dumps(body).encode(), {**auth, "Content-Type": "application/json"})
+        answer = create(due)
+        if due and ((answer.get("data") or {}).get("createPost") or {}).get("message"):
+            answer = create(None)
     except (OSError, ValueError, KeyError) as error:
         raise ReelError(f"Buffer no ha aceptado el borrador ({getattr(error, 'code', type(error).__name__)})") from None
     result = (answer.get("data") or {}).get("createPost") or {}
     if not result.get("post"):
         raise ReelError("Buffer no ha aceptado el borrador: " + str(result.get("message") or answer.get("errors"))[:200])
     return result["post"]["id"]
+
+
+def still_ahead(due, now=None):
+    """The proposed time, unless it has gone by while the video was being made."""
+    return due if due and dt.datetime.fromisoformat(due) > (now or dt.datetime.now(MADRID)) else None
 
 
 # --- CLI ---
@@ -589,7 +640,7 @@ def main(argv=None):
     for folder in folders(args.out):
         script = json.loads((folder / "guion.json").read_text(encoding="utf-8"))
         try:
-            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env, cover=read_cover(folder))
+            save_draft(folder / f"{script['id']}.mp4", script["caption"], *env, cover=read_cover(folder), due=still_ahead(script.get("publicar")))
             line = f"\nBorrador de {script['banda']} guardado en Buffer, sin publicar.\n"
         except ReelError as error:
             failed, line = True, f"\n{script['banda']}: {error}. El v\u00eddeo est\u00e1 en los artefactos.\n"

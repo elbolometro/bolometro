@@ -11,6 +11,10 @@ nuevo (máximo 2 por tanda). **Nunca publica**: lo deja como borrador en Buffer 
    pinta a Bolazo en 3D (`reel.js`, con Three.js) hasta el MP4 (1080x1920).
 5. **Borrador.** Se sube a Buffer con el gancho completo como portada; una persona lo mira y lo publica. El vídeo también queda 30 días en la ejecución.
 
+**Antes de la venta (BOLO-294).** Si el rumor trae `on_sale_at`, el texto dice cuándo salen las entradas y el borrador lleva
+propuesta una hora anterior (10:00, 12:00 o 19:00; mejor la tarde de antes). La ficha avisa si va muy justo, si las entradas
+ya han salido o si no consta la fecha. Proponer la hora no programa nada: sigue siendo un borrador.
+
 Dice «anunciado» solo si la noticia está en dos sitios independientes; si no, «se rumorea». Cuando el guion
 solo cita un sitio y otra página descargada trae el grupo y la fecha, se le pide una vez la segunda cita. Los rumores que solo salen
 en medios del 28 de diciembre o del 1 de abril se descartan por si son inocentadas.
@@ -49,4 +53,4 @@ sigue el volumen de la voz (`boca` en `voz.json`).
   Chromium de Playwright, ffmpeg, `motor/requirements.txt` y la voz: los archivos de Supertonic 3 que descarga el
   workflow, en la carpeta que diga `BOLAZO_VOZ`).
 - Ver fotogramas sueltos: `node motor/render.mjs <trabajo> <salida> --hoja 0.5,3,8`.
-- `guiones/` tiene un ejemplo comprobado a mano, que sirve de referencia de tono.
+- `guiones/` tiene ejemplos comprobados a mano, que sirven de referencia de tono.

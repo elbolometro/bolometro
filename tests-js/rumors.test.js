@@ -18,6 +18,10 @@ describe("rumors", () => {
     expect(validateRumor({ ...r, summary: { es: "x".repeat(201), en: "ok" } })).toContain("summary");
     expect(validateRumor({ ...r, status: "expired" })).toContain("status");
   });
+  it("accepts a sale date with or without the hour and rejects the rest", () => {
+    for (const ok of ["2026-12-30", "2026-12-30T13:00", undefined]) expect(validateRumor({ ...base[1], on_sale_at: ok })).toEqual([]);
+    for (const bad of ["30/12/2026", "2026-02-31", "2026-12-30T25:00"]) expect(validateRumor({ ...base[1], on_sale_at: bad })).toEqual(["on_sale_at"]);
+  });
   it("lists only active ones by default and computes expiry", () => {
     expect(listRumors(base, "2026-12-12").map((r) => r.id)).toEqual(["ejemplo-gira-oficial", "ejemplo-album-medios"]);
     const all = listRumors(base, "2027-03-01", true);

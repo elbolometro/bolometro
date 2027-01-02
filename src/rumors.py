@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 from src.concerts import DATA_DIR, SLUG_PATTERN, is_https
 from src.ticketing import unwrap_affiliate
@@ -16,6 +17,8 @@ STORED_STATUSES = ("rumor", "confirmed", "denied")  # `expired` is computed, nev
 TEXT_MAX = 200
 DEFAULT_TTL_DAYS = 60
 LANGUAGES = ("es", "en")
+MADRID = ZoneInfo("Europe/Madrid")
+_ON_SALE = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?")
 _TRACKING = re.compile(r"(utm_.*|affid|aff_id|affiliate|affiliate_id|aff_sub|clickref|awc|irclickid|gclid|fbclid)", re.I)
 
 
@@ -41,6 +44,23 @@ class Rumor:
     expires_on: dt.date
     confirmed_concert: Optional[str] = None
     cities: tuple = ()
+    on_sale_at: Optional[str] = None
+
+
+def sale_moment(value):
+    """When tickets go on sale, in Madrid. Without an hour, 09:00: the earliest it could reasonably be. None if it is not valid."""
+    if not isinstance(value, str) or not _ON_SALE.fullmatch(value):
+        return None
+    try:
+        return dt.datetime.fromisoformat(value if "T" in value else value + "T09:00").replace(tzinfo=MADRID)
+    except ValueError:
+        return None
+
+
+def sale_text(value):
+    """\u00ab30/12 a las 13:00\u00bb, or only the day when the hour is not known."""
+    when = sale_moment(value)
+    return f"{when:%d/%m}" + (f" a las {when:%H:%M}" if "T" in value else "")
 
 
 def effective_status(rumor, today):
@@ -141,11 +161,14 @@ def _rumor(record, position, official_hosts):
     cities = record.get("cities", [])
     if not isinstance(cities, list):
         raise ValueError(f"{where}: 'cities' must be a list")
+    on_sale = record.get("on_sale_at")
+    if on_sale is not None and sale_moment(on_sale) is None:
+        raise ValueError(f"{where}: 'on_sale_at' must be AAAA-MM-DD or AAAA-MM-DDTHH:MM (Madrid time): {on_sale!r}")
     return Rumor(
         id=rid, kind=kind, band=band, title=_i18n(record, "title", where), summary=_i18n(record, "summary", where),
         reliability=reliability, status=status, sources=sources, first_seen=first_seen,
         checked_on=_date(record, "checked_on", where), expires_on=expires, confirmed_concert=confirmed,
-        cities=tuple(_plain(c, "cities", where, 100) for c in cities),
+        cities=tuple(_plain(c, "cities", where, 100) for c in cities), on_sale_at=on_sale,
     )
 
 

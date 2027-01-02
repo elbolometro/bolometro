@@ -312,6 +312,55 @@ def test_a_missing_or_broken_cover_does_not_lose_the_drafts(tmp_path, monkeypatc
     for key in ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID"):
         monkeypatch.setenv(key, "x")
     covers = []
-    monkeypatch.setattr(rr, "save_draft", lambda *_, cover: covers.append(cover))
+    monkeypatch.setattr(rr, "save_draft", lambda *_, cover, due: covers.append(cover))
     assert rr.main(["borrador", str(tmp_path)]) == 0
     assert covers == [0, 0, 1500]
+
+
+NOW = dt.datetime(2026, 12, 29, 20, tzinfo=rr.MADRID)
+
+
+@pytest.mark.parametrize("sale,now,due,note", [
+    ("2026-12-30T13:00", NOW.replace(day=27), "2026-12-29T19:00", "Hora propuesta"),
+    ("2026-12-30T13:00", NOW, "2026-12-30T10:00", "Hora propuesta"),
+    ("2026-12-30T13:00", NOW.replace(day=30, hour=10), None, "Muy justo"),
+    ("2026-12-30T13:00", NOW.replace(day=30, hour=15), None, "Llegamos tarde"),
+    ("2026-12-31", NOW, "2026-12-30T19:00", "31/12. Hora"),
+    (None, NOW, None, "No consta"),
+])
+def test_the_reel_is_proposed_before_the_tickets(sale, now, due, note):
+    when, text = rr.publish_plan(sale, now)
+    assert (when and when.strftime("%Y-%m-%dT%H:%M")) == due and note in text
+
+
+def test_the_caption_says_when_the_tickets_go_on_sale():
+    script = {"caption": "Gancho.\n\nM\u00e1s rumores y anuncios en elbolometro.es (enlace en la bio).\n\n#A"}
+    out = rr.with_sale(script, {"on_sale_at": "2026-12-30T13:00"}, NOW)
+    assert "Entradas a la venta el 30/12 a las 13:00.\n\nM\u00e1s rumores" in out["caption"] and out["publicar"].startswith("2026-12-30T10:00")
+    assert "ya a la venta" in rr.with_sale(script, {"on_sale_at": "2026-12-29"}, NOW)["caption"]
+    assert rr.with_sale(script, {}, NOW)["caption"] == script["caption"]
+
+
+def test_the_most_urgent_rumor_goes_first(tmp_path):
+    order = []
+
+    def write(rumor, *_):
+        order.append(rumor["id"])
+        raise rr.ReelError("x")
+    rumors = [{"id": "a", "band": "A"}, {"id": "b", "band": "B", "on_sale_at": "2026-12-31"}, {"id": "c", "band": "C", "on_sale_at": "2026-12-30T13:00"}]
+    rr.make_scripts(rumors, tmp_path, CONFIG, TODAY, write=write, now=NOW)
+    assert order == ["c", "b"]
+
+
+def test_a_proposed_time_is_still_a_draft_and_can_be_refused_by_buffer(tmp_path):
+    due, sent = "2026-12-30T10:00:00+01:00", []
+    (tmp_path / "v.mp4").write_bytes(b"x")
+
+    def post(url, data, headers):
+        if "uploads" in url:
+            return {"id": "asset"}
+        sent.append(json.loads(data)["variables"]["i"])
+        return {"data": {"createPost": {"message": "no"} if "dueAt" in sent[-1] else {"post": {"id": "p"}}}}
+    assert rr.save_draft(tmp_path / "v.mp4", "t", "k", "o", "c", post, due=due) == "p"
+    assert [s.get("dueAt") for s in sent] == [due, None] and all(s["saveToDraft"] is True for s in sent)
+    assert rr.still_ahead(due, NOW) == due and rr.still_ahead(due, NOW.replace(year=2027)) is None
