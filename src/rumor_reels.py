@@ -426,15 +426,22 @@ def make_scripts(rumors, out, config, today, write=write_script):
 LEAD, LOOP = .12, .2  # silence before each phrase; seconds of the first shot at the end, so that the repeat does not jump
 
 
+def _pairs(first, second):
+    """zip(strict=True), which needs Python 3.10."""
+    if len(first) != len(second):
+        raise ValueError(f"Distinta longitud: {len(first)} y {len(second)}")
+    return zip(first, second)
+
+
 def timeline(script, voice):
     """Start, length, key moment and seconds of each word, from how long each phrase takes to say."""
     shots, start = [], 0.0
-    for shot, said in zip(script["planos"], voice, strict=True):
+    for shot, said in _pairs(script["planos"], voice):
         rest = {"noticia": .9, "cierre": .45}.get(shot["tipo"], .28) + (.35 if shot.get("cifra") else 0)
         lead = LEAD + (.25 if shot.get("accion") == "letrero" else 0)
         length = max(1.7, lead + said["dur"] + rest)
         words, passed, inside, total = [], 0, False, sum(said["pesos"])
-        for word, weight in zip(shot["frase"].split(), said["pesos"], strict=True):
+        for word, weight in _pairs(shot["frase"].split(), said["pesos"]):
             key = inside or "*" in word
             if word.count("*") == 1:
                 inside = not inside
@@ -567,7 +574,7 @@ def main(argv=None):
     names = ("BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_CHANNEL_ID")
     env = [os.environ.get(k) for k in names]
     if not all(env):
-        missing = ", ".join(k for k, value in zip(names, env, strict=True) if not value)
+        missing = ", ".join(k for k, value in zip(names, env) if not value)
         print(f"::warning::Falta {missing}: el v\u00eddeo se queda en los artefactos de la ejecuci\u00f3n")
         return 0
     failed = False
