@@ -55,6 +55,31 @@
       "cities": [
         "Madrid"
       ]
+    },
+    {
+      "id": "lana-del-rey-album-202701",
+      "kind": "album",
+      "band": "Lana del Rey",
+      "title": {
+        "es": "Lana del Rey anuncia dos discos: 'Stove' y 'You've got a friend'",
+        "en": "Lana del Rey announces two albums: 'Stove' and 'You've got a friend'"
+      },
+      "summary": {
+        "es": "Lana del Rey anuncia los discos 'Stove' y 'You've got a friend', que saldrán el 16 de abril. La información de preventa de las ediciones físicas llegará el 14 de enero.",
+        "en": "Lana del Rey has announced the albums 'Stove' and 'You've got a friend', due April 16. Pre-order details for the physical editions arrive January 14."
+      },
+      "reliability": "rumor",
+      "status": "rumor",
+      "sources": [
+        {
+          "url": "https://jenesaispop.com/2026/12/31/536117/lana-del-rey-anuncio-stove/",
+          "outlet": "Jenesaispop",
+          "published_on": "2026-12-31"
+        }
+      ],
+      "first_seen": "2027-01-02",
+      "checked_on": "2027-01-02",
+      "expires_on": "2027-03-03"
     }
   ]
 }
