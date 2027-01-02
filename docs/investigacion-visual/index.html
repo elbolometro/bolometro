@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolómetro</title>
+<link rel="stylesheet" href="cartel.css">
+<script defer src="locales/es.js"></script>
+<script defer src="locales/en.js"></script>
+<script defer src="muestra.js"></script>
+<script defer src="cartel.js"></script>
+<header>
+  <img src="../../web/public/logo.svg" width="51" height="72" alt="">
+  <h1>Bolómetro</h1>
+  <a id="language" href="?lang=en" lang="en" hreflang="en">English</a>
+</header>
+<nav class="rail" aria-labelledby="variants">
+  <h2 id="variants" data-text="variants"></h2>
+  <a href="#bento">Bento grid</a>
+  <a href="#glass">Glassmorphism</a>
+  <a href="#neo">Neumorphism</a>
+  <a href="#parallax">Parallax</a>
+  <a href="#mesh">Gradient mesh</a>
+</nav>
+<main>
+  <section class="poster" aria-labelledby="variant">
+    <div class="ink-layer" aria-hidden="true"></div>
+    <div class="headline">
+      <h2 id="variant"></h2>
+      <p id="description"></p>
+      <button id="animate" type="button" data-text="animate" hidden></button>
+    </div>
+  </section>
+  <section class="agenda" aria-labelledby="agenda">
+    <div class="toolbar">
+      <h2 id="agenda" data-text="agenda"></h2>
+      <button type="button" id="filters" data-text="filters"></button>
+      <p id="status" role="status"></p>
+    </div>
+    <ol id="concerts" class="concerts"></ol>
+  </section>
+</main>
+<footer>
+  <p data-text="snapshot"></p>
+  <a href="comparativa.md" data-text="report"></a>
+</footer>
+<dialog class="sheet" id="filter-sheet" aria-labelledby="filter-title">
+  <form method="dialog">
+    <h2 id="filter-title" data-text="filters"></h2>
+    <label for="city" data-text="city"></label>
+    <select id="city" autofocus></select>
+    <div class="actions">
+      <button value="close" data-text="close"></button>
+      <button class="primary" value="apply" data-text="apply"></button>
+    </div>
+  </form>
+</dialog>
+<dialog class="sheet" id="detail-sheet" aria-labelledby="artist">
+  <h2 id="artist"></h2>
+  <p id="when"></p>
+  <p id="where"></p>
+  <p><a id="source" data-text="source"></a></p>
+  <form method="dialog"><button autofocus data-text="close"></button></form>
+</dialog>
+<template id="row">
+  <li class="concert"><time></time><h3></h3><p></p><button type="button" data-text="details"></button></li>
+</template>
+</html>

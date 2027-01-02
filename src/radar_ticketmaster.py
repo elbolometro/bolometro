@@ -11,6 +11,7 @@ from src.source_reader import sanitize
 BASE_URL = "https://app.ticketmaster.com/discovery/v2/events.json"
 MADRID = ZoneInfo("Europe/Madrid")
 KEY_ENV = "TICKETMASTER_API_KEY"
+MAX_BYTES = 8_000_000  # 100 events (with their image lists) exceed the reader's default limit
 
 
 @dataclass(frozen=True)
@@ -26,9 +27,13 @@ class TmEvent:
 
 
 def build_url(key, today, sort="onSaleStartDate,asc", size=100):
+    midnight = dt.datetime.combine(today, dt.time(), MADRID).astimezone(dt.timezone.utc)
     params = {
         "apikey": key, "countryCode": "ES", "classificationName": "music",
         "sort": sort, "size": size, "startDateTime": f"{today.isoformat()}T00:00:00Z",
+        # Public sale starting from today (Madrid). Discovery v2 "Event Search" query parameters:
+        # https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/
+        "onsaleStartDateTime": midnight.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     return f"{BASE_URL}?{urlencode(params)}"
 
@@ -80,6 +85,14 @@ def parse(data):
             on_sale_at=_stamp((sales.get("public") or {}).get("startDateTime")), presales=tuple(presales),
         ))
     return events
+
+
+def is_incomplete(data):
+    """True when the response `page` block says there are more results than the ones read."""
+    page = data.get("page") or {}
+    read = len((data.get("_embedded") or {}).get("events") or [])
+    total, pages, number = (page.get(k) or 0 for k in ("totalElements", "totalPages", "number"))
+    return total > read or pages > number + 1
 
 
 def api_key(environ=None):

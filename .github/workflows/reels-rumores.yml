@@ -1,0 +1,120 @@
+# Reels de rumores (BOLO-271): when a merge adds rumors to data/rumors.json, researches the band, writes a script with
+# literal quotes, renders the video and leaves it as a DRAFT in Buffer. It never publishes: a person does, in Buffer.
+# It runs on the merge and not on the bot PR because merging is the human check that the rumor is real.
+# Uses the Claude plan (CLAUDE_CODE_OAUTH_TOKEN, only in the script step). Optional: BUFFER_API_KEY (secret, scope
+# assets:write and posts:write), BUFFER_ORG_ID and BUFFER_CHANNEL_ID (variables or secrets). Without them the video stays as an artifact.
+name: Reels de rumores
+
+on:
+  push:
+    branches: [main]
+    paths: [data/rumors.json]
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Id del rumor en data/rumors.json"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: reels-rumores
+  cancel-in-progress: false
+
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: write # comment with the result on the merged PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 50
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Ver si faltan los ids de Buffer
+        env:
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID || secrets.BUFFER_ORG_ID }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID || secrets.BUFFER_CHANNEL_ID }}
+        run: |
+          for name in BUFFER_ORG_ID BUFFER_CHANNEL_ID; do
+            if [ -z "${!name}" ]; then echo "::warning::Falta $name: el video se queda sin borrador en Buffer"; else echo "$name: ok"; fi
+          done
+      - name: Guion con fuentes comprobadas
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASE: ${{ github.event.before }}
+          RUMOR: ${{ inputs.id }}
+        run: |
+          if [ -n "$RUMOR" ]; then
+            python3 -m src.rumor_reels guion --id "$RUMOR" --out salida
+          else
+            python3 -m src.rumor_reels guion --base "$BASE" --out salida
+          fi
+          cat salida/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Ver si hay reels
+        id: hay
+        run: |
+          if compgen -G "salida/*/guion.json" > /dev/null; then echo "reels=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.hay.outputs.reels == 'si'
+        with:
+          node-version-file: .nvmrc
+      - name: Dependencias de video
+        if: steps.hay.outputs.reels == 'si'
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install -r rrss/bolazo/rumores/motor/requirements.txt
+      - name: Voz de Bolazo
+        id: voz
+        if: steps.hay.outputs.reels == 'si'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/voz
+          key: supertonic-3-int8-2026-05-11
+      - name: Descargar la voz
+        if: steps.hay.outputs.reels == 'si' && steps.voz.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/voz && cd ~/voz
+          f=sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+          curl -fsSL --retry 3 -O "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$f.tar.bz2"
+          echo "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427  $f.tar.bz2" | sha256sum -c -
+          tar xjf "$f.tar.bz2" --strip-components=1 && rm "$f.tar.bz2"
+      - name: Video
+        if: steps.hay.outputs.reels == 'si'
+        run: BOLAZO_VOZ=~/voz python3 -m src.rumor_reels render salida --esperar 12
+      - name: Guardar los videos
+        if: always() && steps.hay.outputs.reels == 'si'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reels
+          path: salida
+          retention-days: 30
+      - name: Borrador en Buffer
+        if: steps.hay.outputs.reels == 'si'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID || secrets.BUFFER_ORG_ID }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID || secrets.BUFFER_CHANNEL_ID }}
+        run: python3 -m src.rumor_reels borrador salida
+      - name: Avisar en el PR de rumores
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -s salida/informe.md ]; then echo "Nada que contar"; exit 0; fi
+          pr="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].number // empty')"
+          if [ -z "$pr" ]; then echo "Este commit no viene de un PR"; exit 0; fi
+          printf '## Reels de rumores\n\nV\u00eddeos y fichas: %s\n\n' "$RUN" > aviso.md
+          cat salida/informe.md >> aviso.md
+          gh pr comment "$pr" --repo "$REPO" --body-file aviso.md

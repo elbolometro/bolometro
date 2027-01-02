@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Publishes Bolometro to Cloudflare Workers (https://bolometro.agentes-lab.workers.dev):
+# Publishes Bolometro to Cloudflare Workers (https://elbolometro.es):
 # the Worker (worker/, with the /api/concerts API) and the front built with Vite (dist/).
 # Usage: ./scripts/publish.sh   (requires having run first: npx wrangler login)
 set -euo pipefail

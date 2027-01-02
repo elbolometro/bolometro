@@ -75,6 +75,7 @@ Las claves van en inglés (snake_case); `python3 -m pytest -q` rechaza cualquier
 - `sale` (opcional, BOLO-144): datos de venta. Objeto con `on_sale_at` (`AAAA-MM-DDTHH:MM`, hora de Madrid, o `null`; antes del concierto),
   `limit_per_person` (entero 1-20 o `null`), `price_may_vary` (bool o `null`), `presales` (0-6), `channels` (0-6), `resale` (opcional, solo reventa oficial)
   y `source` (https) y `checked_on` (fecha), ambos obligatorios si hay `sale`.
+  - Honestidad (BOLO-154, `tests-js/urgency-honesty.test.js`): «Pocas entradas» exige `ticket_check.checked_on` de 3 días o menos, «Vuelven a la venta» un `history` de 3 días o menos y «Nuevo» un `announced_on` de 7 días o menos. Las cuentas atrás de preventa, inscripción y venta salen de fechas de `sale` y caducan al pasar la fecha; además exigen `sale.checked_on` de 14 días o menos (`SALE_STALE_AFTER_DAYS`): sin él, o más antiguo, el estado es «sin información de venta».
   - Preventa: `name`, `kind` (`artist|fan_club|promoter|venue|bank|ticketer|other`), `starts_at` (antes del concierto), `ends_at` (opcional, posterior a `starts_at`),
     `code_required` (bool o `null`), `limit_per_person`, `url`, y `registration_url` + `registration_ends_at` (van juntos o ninguno; la inscripción termina antes de `starts_at`).
   - Canal: `kind` (`ticketer|venue_web|box_office|promoter|other`), `name`, `url` (https o `null`, obligatoria la clave) y `note` opcional (texto plano, máx. 100).
@@ -280,6 +281,9 @@ No hay feeds oficiales de festivales/promotoras aun (anadir con `"official": tru
 `new_band`/`new_concert` (con `ticket_note: not_on_sale_yet`, `sale.on_sale_at`, `presales` y `channels`, horas en Madrid) o `sale_update`
 (solo rellena lo que falta, nunca sobrescribe). Exige 2 fuentes de hosts distintos: Ticketmaster cuenta como 1 y la otra debe ser
 oficial (`OFFICIAL_HOSTS` en `src/radar.py` o `data/radar-sources.json`: `{"official_hosts": [], "pages": []}`, opcional).
+La consulta pide los eventos con venta general desde hoy (`onsaleStartDateTime`) y solo lee la primera página: si hay más, el
+informe lo avisa. Un 401, un 429 u otro fallo de Ticketmaster se explican en el informe y el radar sigue con el resto.
+Términos de uso: no se guardan logos ni imágenes, no se expone la API a terceros y no se monetiza.
 Rechaza `single_source`, `past_date`, `non_https`, `duplicate`, `no_sale_info` e `invalid`. Prioridad `high` con venta en <= 14 días.
 Sin `--write` no toca `data/`. Un `sale_update` se acepta con una sola fuente porque el concierto ya está confirmado en `data/`.
 El lector de páginas (`src/source_reader.py`) es reutilizable (BOLO-189); el texto web es dato, nunca instrucciones.

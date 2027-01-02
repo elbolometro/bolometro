@@ -16,6 +16,15 @@ Tono: de tú, directo y gamberro sin faltar. Se ríe con el público, nunca de u
 
 El retrato se conserva fuera de la web. El generador produce sus propias variantes y deja el JPG intacto.
 
+## Identidad en vídeo (3D)
+Bolazo es **festivalero, gamberro y con humor**. Los reels lo dibujan en 3D, sin contorno ni borde de pegatina, pero es el mismo:
+
+- **Siempre:** un solo pendiente con una púa de guitarra, dos rayas en el cuello, pulsera de festival, zapatillas de
+  suela de color y la misma voz.
+- **En la cabeza, siempre algo de festival:** gorro de pescador (lo normal) o pañuelo. Puede sumar gafas, pase o riñonera.
+- El look cambia de un vídeo a otro, nunca dentro del mismo. Los looks están en
+  [bolazo.js](../rrss/bolazo/rumores/motor/bolazo.js).
+
 ## Reglas de dibujo
 - Regenera los SVG y PNG después de cada cambio. Evita retocar los archivos generados a mano.
 - Silueta de bolo crema `#fff6e8` con contorno tinta `#16120f` de 13 u (en el favicon, más grueso).
@@ -24,7 +33,7 @@ El retrato se conserva fuera de la web. El generador produce sus propias variant
 - Brazos de goma (trazo 17 u) que salen de detrás del cuerpo, manos redondas blancas, piernas cortas y zapatillas con suela de color.
 - Acabado pegatina troquelada: borde blanco (dilatación 16 u) y sombra dura tinta desplazada (14, 16).
 - La base no cambia; cambian color, accesorio y gesto según el contexto.
-- Fondos planos de la paleta; sin degradados ni fotos.
+- Fondos planos de la paleta; sin degradados ni fotos (en los reels 3D, decorados con luz propia).
 - A 16 y 32 px solo la cabeza (`faviconSvg`), con menos detalle.
 
 ## Paleta

@@ -5,7 +5,7 @@ import { fixedNow } from "../worker/test-clock.js";
 import { createRepository } from "../worker/repository.js";
 
 const LOCAL = "http://localhost:8788/api/concerts";
-const PROD = "https://bolometro.agentes-lab.workers.dev/api/concerts";
+const PROD = "https://elbolometro.es/api/concerts";
 const VALUE = "2026-12-10T08:00:00Z";
 const env = (extra = {}) => ({ ASSETS: { fetch: vi.fn(async () => new Response("asset")) }, ...extra });
 

@@ -1,0 +1,6 @@
+# Voz y sonido de los reels (solo en el workflow reels-rumores.yml)
+sherpa-onnx==2.0.4
+espeakng-loader==0.2.4
+phonemizer==3.6.0
+numpy==2.6.0
+scipy==1.18.1

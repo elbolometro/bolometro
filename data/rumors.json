@@ -27,6 +27,34 @@
       "cities": [
         "Córdoba"
       ]
+    },
+    {
+      "id": "fugees-concert-202612",
+      "kind": "concert",
+      "band": "Fugees",
+      "title": {
+        "es": "Fugees ofrecerán un único concierto en Madrid",
+        "en": "Fugees announce a single concert in Madrid"
+      },
+      "summary": {
+        "es": "Fugees tocarán en el Movistar Arena de Madrid el 15 de marzo por el 30 aniversario de 'The Score', con Lauryn Hill y Wyclef Jean como maestros de ceremonias.",
+        "en": "Fugees will play Madrid's Movistar Arena on March 15 to mark 30 years of 'The Score', with Lauryn Hill and Wyclef Jean hosting as Pras is in prison."
+      },
+      "reliability": "rumor",
+      "status": "rumor",
+      "sources": [
+        {
+          "url": "https://jenesaispop.com/2026/12/29/535971/fugees-concierto-madrid/",
+          "outlet": "Jenesaispop",
+          "published_on": "2026-12-29"
+        }
+      ],
+      "first_seen": "2026-12-30",
+      "checked_on": "2026-12-30",
+      "expires_on": "2027-02-28",
+      "cities": [
+        "Madrid"
+      ]
     }
   ]
 }

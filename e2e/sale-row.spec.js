@@ -11,10 +11,10 @@ const concert = (n, extra = {}) => ({
 const FIXTURE = [
   concert(0), // the earliest one is shown as the featured block, not as a row
   concert(1), // no sale data: the reference row (what every row looked like before)
-  concert(2, { sale: { on_sale_at: "2026-12-10T10:00" } }), // opens at 10:00 Madrid
-  concert(3, { sale: { presales: [{ starts_at: "2026-12-09T10:00", ends_at: "2026-12-11T10:00", url: "https://pre.example/3" }] } }),
-  concert(4, { status: "sold_out", sale: { resale: { name: "Reventa", url: "https://reventa.example/4" } } }),
-  concert(5, { sale: { presales: [{ starts_at: "2027-01-10T10:00", registration_ends_at: "2026-12-12T22:00", registration_url: "https://reg.example/5" }] } }),
+  concert(2, { sale: { checked_on: "2026-12-09", on_sale_at: "2026-12-10T10:00" } }), // opens at 10:00 Madrid
+  concert(3, { sale: { checked_on: "2026-12-09", presales: [{ starts_at: "2026-12-09T10:00", ends_at: "2026-12-11T10:00", url: "https://pre.example/3" }] } }),
+  concert(4, { status: "sold_out", sale: { checked_on: "2026-12-09", resale: { name: "Reventa", url: "https://reventa.example/4" } } }),
+  concert(5, { sale: { checked_on: "2026-12-09", presales: [{ starts_at: "2027-01-10T10:00", registration_ends_at: "2026-12-12T22:00", registration_url: "https://reg.example/5" }] } }),
 ];
 // BOLO-116: "do not make the row worse". Height at 375 px of every row of THIS fixture on main (v0.91.1), measured
 // before the change (with the real data the same rows measure ~285 px: the 210 px budget is still pending).
