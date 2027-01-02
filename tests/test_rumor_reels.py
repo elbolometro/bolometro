@@ -269,6 +269,23 @@ def test_a_second_page_with_the_news_is_asked_for_only_once():
     assert "cita literal" in ask.calls[2][1]
 
 
+def test_the_second_source_is_not_asked_for_in_the_last_attempt():
+    pages = {A: PAGES[A], B: PAGES[B].replace("Arrancan", "Los Ficticios arrancan")}
+    single = copy.deepcopy(SCRIPT)
+    single["hechos"] = single["hechos"][:3]
+    single["planos"][-2]["hechos"] = ["n1"]
+    ask = fake_claude([single])
+    assert rr.write_script(RUMOR, dict(CONFIG, max_intentos=1), TODAY, ask, pages.get)["certeza"] == "rumor"
+
+
+def test_a_number_spelled_out_in_the_quote_backs_the_figure():
+    script = {"planos": [{"frase": "Te tiras *8 meses* encerrado."}], "caption": ""}
+    backing = lambda quote: [e for e in rr.claims_without_backing(script, [quote]) if "cifras" in e]  # noqa: E731
+    assert backing("Estuvimos Ocho meses encerrados") == []
+    assert backing("Estuvimos dieciocho meses encerrados") != []
+    assert backing("Estuvimos unos meses encerrados") != []
+
+
 def test_only_a_close_up_can_go_without_prop():
     assert errors(lambda s: s["planos"][2].pop("objeto")) == []
     assert "objeto desconocido" in " ".join(errors(lambda s: s["planos"][3].pop("objeto")))

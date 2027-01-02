@@ -151,6 +151,15 @@ def _numbers(text):
     return {n.lstrip("0") or "0" for n in re.findall(r"\d+", re.sub(r"(?<=\d)[.,\u00a0 ](?=\d{3}\b)", "", text))}
 
 
+_NUMBER_WORDS = ("dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince")
+
+
+def _numbers_in_quote(text):
+    """Also the ones spelled out: the script writes \u00ab8 meses\u00bb where the page says \u00abocho meses\u00bb."""
+    words = set(re.findall(r"[a-z]+", _fold(text)))
+    return _numbers(text) | {str(n) for n, word in enumerate(_NUMBER_WORDS, 2) if word in words}
+
+
 def _texts(script):
     """[(where, text)] of everything that is heard, seen or read below the video."""
     out = []
@@ -312,11 +321,11 @@ def scene_date(scene):
 
 def claims_without_backing(script, backing):
     """Checks shared by the automatic scripts and the ones written by hand."""
-    errors, allowed = [], set().union(*(_numbers(b) for b in backing))
+    errors, allowed = [], set().union(*(_numbers_in_quote(b) for b in backing))
     for where, text in _texts(script):
         extra = _numbers(text) - allowed
         if extra:
-            errors.append(f"{where}: cifras sin respaldo en las citas: {', '.join(sorted(extra))}")
+            errors.append(f"{where}: cifras sin respaldo en las citas: {', '.join(sorted(extra))} (cita la frase que la trae o quita la cifra)")
         if SENSITIVE.search(_fold(text)):
             errors.append(f"{where}: tema delicado ({text[:60]})")
     caption = script["caption"]
@@ -363,14 +372,15 @@ def write_script(rumor, config, today, ask=ask_claude, fetch=download):
     pages = "\n\n".join(f'<fuente url="{u}">\n{t.replace("<", " ")}\n</fuente>' for u, t in texts.items())
     base = f"HOY: {today.isoformat()}\n\n{facts}\n\nFUENTES:\n{pages}"
     errors, previous, asked = [], None, False
-    for _ in range(config["max_intentos"]):
+    for attempt in range(1, config["max_intentos"] + 1):
         retry = "" if not errors else ("\n\nTU VERSI\u00d3N ANTERIOR:\n" + json.dumps(previous, ensure_ascii=False)
                                        + "\n\nCORRIGE ESTO Y DEVUELVE EL JSON ENTERO:\n- " + "\n- ".join(errors))
         previous = ask(prompt("editor.md"), base + retry, config["modelo"])
         if previous.get("descartar"):
             raise ReelError(f"el guionista lo descarta: {str(previous['descartar'])[:200]}")
         errors = check_shape(previous) or check_facts(previous, rumor, texts, today)
-        if not errors and not asked:  # asked only once: the other page may be about something else
+        # asked only once, the other page may be about something else, and never when there is no attempt left to answer
+        if not errors and not asked and attempt < config["max_intentos"]:
             errors, asked = second_source(previous, rumor, texts), True
         if errors:
             continue

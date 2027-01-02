@@ -4,7 +4,7 @@
   "styles": {
     "primary": "funk"
   },
-  "updated_on": "2026-12-04",
+  "updated_on": "2027-01-02",
   "sources": [
     "https://www.laganzua.net/conciertos/entradas-the-next-movement",
     "https://jamboreejazz.com/en/event/the-next-movement/"
@@ -30,7 +30,33 @@
         "door_min": null,
         "source": "https://www.laganzua.net/conciertos/the-next-movement-barcelona-1016865",
         "checked_on": "2026-12-04"
-      }
+      },
+      "status": "sold_out",
+      "sale": {
+        "channels": [
+          {
+            "kind": "ticketer",
+            "name": "Jamboree (Onebox)",
+            "url": "https://tickets.oneboxtds.com/jamboree/events/59020?hl=ca-ES"
+          }
+        ],
+        "source": "https://jamboreejazz.com/en/event/the-next-movement/",
+        "checked_on": "2027-01-02"
+      },
+      "history": [
+        {
+          "on": "2027-01-02",
+          "change": "channel",
+          "from": null,
+          "to": "Jamboree (Onebox)"
+        },
+        {
+          "on": "2027-01-02",
+          "change": "status",
+          "from": null,
+          "to": "sold_out"
+        }
+      ]
     }
   ]
 }
