@@ -163,3 +163,16 @@ Sin `ticket_url` y sin nada que añadir (no oficial localizado): Celtas Cortos x
 - Estilo: `latin` principal y `pop` secundario (Wikipedia: «Latin pop»; Shazam: «Pop Latino»).
 - Homónimos: es Camilo Echeverri Correa (Medellín, Sony Latin), el del enlace de Spotify de la sugerencia. Descartado el grupo mexicano Camila, que aparece en las mismas búsquedas.
 - Coordenadas de las 5 ciudades nuevas: de conocimiento general, sin contrastar en línea.
+
+## BOLO-262: venta, lote 6 (revisión documental del 2026-12-27)
+
+Se revisaron las fichas locales de los cuatro conciertos futuros. Para cada fecha se buscó evidencia de anuncio, preventas, inicio de venta general, límite por persona, canales y reventa oficial. La revisión se limita a las referencias y comprobaciones conservadas en el repositorio. La consulta en directo del artista, sus redes, el recinto y la ticketera queda pendiente.
+
+| Concierto | Evidencia local y fuentes | Datos de venta sin verificar |
+|---|---|---|
+| Viva Suecia · Barcelona · 2027-01-16 | La comprobación de entradas del 2026-12-15 registra venta abierta en [Fever](https://feverup.com/m/531128). Es el único canal registrado. | Fecha de anuncio, preventas, inicio de venta, límite, otros canales y reventa oficial. |
+| Thin Picks · Villamalea · 2027-01-15 | La ficha remite al [Instagram del festival](https://www.instagram.com/elpuntazo_gorrinodesananton/p/DewzGuKRtC9/) y registra el precio de [TicketVIP](https://www.ticketvip.es/evento-entradas-festival-gorrino-villamalea-2027). La ficha también menciona taquilla. | Fecha de anuncio, preventas, inicio de venta, límite, confirmación de la taquilla como canal oficial y reventa oficial. |
+| Supersubmarina · Madrid · 2027-03-02 | BOLO-185 documentó la venta general del 2026-12-16 a las 10:00 en el [blog de Baila.fm](https://www.baila.fm/es/blog/supersubmarina-en-el-movistar-arena-de-madrid-2027-fecha-invitados-y-cuando-salen-las-entradas), que ya figura en `sale.source`. El [Movistar Arena](https://www.movistararena.es/programacion/evento/supersubmarina-el-despertar-de-los-bichos) indicaba agotado y la [ficha de Baila.fm](https://www.baila.fm/es/evento/supersubmarina-el-despertar-de-los-bichos-02-mar-madrid-entradas-2027) indicaba venta pausada el 2026-12-24. | Fecha de anuncio, preventas, límite, otros canales y reventa oficial. |
+| The Next Movement · Barcelona · 2027-04-08 | La ficha identifica el [Jamboree](https://jamboreejazz.com/en/event/the-next-movement/) como confirmación del concierto y [Entradas.com](https://www.entradas.com/event/the-next-movement-jamboree-jazz-dance-club-21996633/) como enlace de entradas. | Fecha de anuncio, preventas, inicio de venta, límite, confirmación del canal por el recinto y reventa oficial. |
+
+Se mantiene la venta documentada de Supersubmarina. Los demás conciertos quedan sin `sale` y los cuatro sin `announced_on` hasta disponer de evidencia adicional.
