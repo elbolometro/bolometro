@@ -284,8 +284,24 @@ def test_sale_date_is_revalidated(value, expected):
     assert rc.sanitize_sale(value, SALE_ITEM) == expected
 
 
-def test_sale_date_has_to_be_in_the_article():
-    assert rc.sanitize_sale("2026-12-23", rc.replace(SALE_ITEM, tickets="Entradas el 20.")) is None
+@pytest.mark.parametrize("value,tickets,expected", [
+    ("2027-01-13", "Entradas a la venta a las 13h.", None),  # the 13 is an hour
+    ("2027-01-05", "Entradas ya a la venta para sus 5 conciertos.", None),
+    ("2026-12-23", "Entradas el 20 de diciembre.", None),
+    ("2027-01-20", "Entradas el 20 de diciembre.", None),  # right day, wrong month
+    ("2026-12-21", "Entradas ma\u00f1ana.", None),
+    ("2026-12-20", "Entradas por la ma\u00f1ana.", None),
+    ("2026-12-19", "Entradas hoy.", "2026-12-19"),
+    ("2026-12-23T10:00", "Entradas el 23/12 a las 10:00.", "2026-12-23T10:00"),
+    ("2026-12-23T10:00", "Entradas el 23 de diciembre.", "2026-12-23"),  # the hour is not written
+])
+def test_sale_date_has_to_be_written_about_the_tickets(value, tickets, expected):
+    assert rc.sanitize_sale(value, rc.replace(SALE_ITEM, tickets=tickets)) == expected
+
+
+def test_a_date_about_something_else_is_not_the_sale():
+    item = rc.replace(SALE_ITEM, text="Tocan el 23 de diciembre. Las entradas se anunciar\u00e1n.", tickets="")
+    assert rc.sanitize_sale("2026-12-23", item) is None
 
 
 def sale_run(env, pending=(), rejected=()):

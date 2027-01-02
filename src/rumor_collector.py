@@ -27,6 +27,7 @@ from urllib.parse import urlparse
 
 from src.concerts import DATA_DIR, is_https, load_bands
 from src.festivals import load_festivals
+from src.hechos import _dates, _fold, _times
 from src.rumors import DEFAULT_TTL_DAYS, KINDS, MADRID, TEXT_MAX, _host, _is_official, official_hosts_of, sale_moment, sale_text, validate_rumors
 from src.source_reader import read_text
 
@@ -157,8 +158,11 @@ def ticket_lines(url, fetch):
     """The sentences of the article about tickets: feeds usually cut the text before them. Empty if it cannot be read."""
     if not is_https(url) or not allowed_by_robots(url, fetch):
         return ""
-    sentences = re.split(r"(?<=[.!?])\s+", read_text(fetch(url) or ""))
-    return " ".join(s for s in sentences if _TICKETS.search(s) and len(s) < 400)[:MAX_TICKET_CHARS]
+    return _about_tickets(read_text(fetch(url) or ""))[:MAX_TICKET_CHARS]
+
+
+def _about_tickets(text):
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text) if _TICKETS.search(s) and len(s) < 400)
 
 
 # --- Claude classification -------------------------------------------------------------------------------------
@@ -227,13 +231,18 @@ def _plain(value):
 
 
 def sanitize_sale(value, item):
-    """The sale date, only if it is near the article and the article names that day (or says today, tomorrow or already)."""
+    """The sale date, only if a sentence about tickets writes that day and month (or today or tomorrow, counted from the
+    article). An hour that is not written is dropped. It ends up in the caption of the reel, so Claude's word is not enough."""
     when = sale_moment(value)
     if when is None or not -60 <= (when.date() - item.published_on).days <= 200:
         return None
-    text = f"{item.title} {item.text} {item.tickets}".lower()
-    days = {int(n) for n in re.findall(r"\d+", text) if len(n) < 3}
-    return value if when.day in days or re.search(r"\b(hoy|ma\u00f1ana|ya)\b", text) else None
+    text = _fold(f"{_about_tickets(item.title)} {_about_tickets(item.text)} {item.tickets}")
+    written = any((d, m) == (when.day, when.month) and y in (None, when.year) for d, m, y in _dates(text))
+    for word, days in ((r"\bhoy\b", 0), (r"(?<!por la )(?<!de la )(?<!esta )\bmanana\b", 1)):
+        written = written or (bool(re.search(word, text)) and when.date() == item.published_on + dt.timedelta(days=days))
+    if not written:
+        return None
+    return value if "T" in value and (when.hour, when.minute) in _times(text) else value[:10]
 
 
 def sanitize_classification(raw, item=None):
